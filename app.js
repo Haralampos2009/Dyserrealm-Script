@@ -85,7 +85,7 @@ async function showCommentProfile(userId,anchor){
  }
  if(!profile){card.innerHTML='<div class="comment-profile-value">NO PUBLIC PROFILE FOUND.</div>';return}
  const display=profile.display_name||"Realm member",avatar=String(profile.avatar_url||"");
- const avatarHtml=/^(https:\/\/|data:image\/)/i.test(avatar)?'<img src="'+esc(avatar)+'" alt="">':esc((display.trim()[0]||"R").toUpperCase());
+ const avatarHtml=/^(https:\/\/|data:image\/)/i.test(avatar)?'<img src="'+esc(avatar)+'" alt="" width="28" height="28" loading="eager" decoding="async">':esc((display.trim()[0]||"R").toUpperCase());
  const section=(label,value)=>'<div class="comment-profile-section"><div class="comment-profile-label">'+label+'</div><div class="comment-profile-value">'+esc(value||"Not added yet")+'</div></div>';
  card.innerHTML='<div class="comment-profile-head"><div class="comment-profile-avatar">'+avatarHtml+'</div><div><div class="comment-profile-name">'+esc(display)+'</div><div class="comment-profile-roblox">'+(profile.roblox_username?'ROBLOX / @'+esc(profile.roblox_username):'ROBLOX USERNAME NOT SET')+'</div></div></div>'+section("ABOUT",profile.bio)+section("FAVOURITE GAME",profile.favorite_game)+section("GAMES I PLAY",profile.games)+'<a class="comment-profile-link" href="profiles.html?id='+encodeURIComponent(userId)+'">VIEW FULL PROFILE ↗</a>';
  positionCommentProfileCard(card,anchor);
