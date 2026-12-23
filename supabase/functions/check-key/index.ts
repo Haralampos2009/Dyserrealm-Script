@@ -32,6 +32,12 @@ Deno.serve(async (req) => {
     if (limit.error) return reply(invalid("rate_limited"));
     if (!limit.data?.[0]?.allowed) return reply(invalid("rate_limited"));
 
+    const keyCheckHash = await sha256(IP_HASH_SECRET + ":check:" + key + ":" + uid);
+    const keyCheckLimit = await admin.rpc("consume_key_rate_limit", {
+      p_bucket: "check_key_6h", p_subject_hash: keyCheckHash, p_limit: 1, p_window_seconds: 21600,
+    });
+    if (keyCheckLimit.error || !keyCheckLimit.data?.[0]?.allowed) return reply(invalid("rate_limited"));
+
     const { data, error } = await admin.rpc("validate_realm_key", { p_key: key, p_roblox_id: uid });
     if (error || !data?.length) return reply(invalid("not_found"));
     const result = data[0];
