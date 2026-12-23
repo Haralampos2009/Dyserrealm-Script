@@ -1425,3 +1425,14 @@ body.executors-page .topbar .account #user-label {
   line-height: 1.2 !important;
   text-transform: uppercase !important;
 }
+
+/* FINAL FIX: identical username typography on every page. */
+.topbar .account #user-label{
+  font-family: "IBM Plex Mono", monospace !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  font-style: normal !important;
+  letter-spacing: .3px !important;
+  line-height: 1.2 !important;
+  text-transform: none !important;
+}
