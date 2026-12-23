@@ -28,3 +28,6 @@ $$;
 
 revoke all on function public.creator_delete_post(bigint) from public, anon;
 grant execute on function public.creator_delete_post(bigint) to authenticated;
+
+-- Refresh the PostgREST schema cache so the RPC is available immediately.
+notify pgrst, 'reload schema';
