@@ -1507,3 +1507,12 @@ body.executors-page .topbar .account #user-label {
 #comments-list .comment-author-avatar{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:28px!important;max-height:28px!important;flex:0 0 28px!important;overflow:hidden!important;border-radius:50%!important}
 #comments-list .comment-author-avatar img{display:block!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important}
 #comments-list .comment-author-name{display:inline-block!important;max-width:180px!important;text-align:left!important;overflow-wrap:anywhere!important}
+
+
+/* Preserve the shared script preview sizing and active navigation styles. */
+#detail-modal .modal-card.wide{width:min(1240px,96vw)!important;max-width:1240px!important;max-height:94vh!important;overflow-y:auto!important}
+#detail-modal .script-code-view{width:100%!important;min-height:360px!important;max-height:54vh!important;overflow:auto!important;padding:18px!important;margin:16px 0!important;background:#05070c!important;border:1px solid rgba(181,255,59,.25)!important}
+#detail-modal #detail-code{display:block!important;min-height:320px!important;white-space:pre!important;overflow:visible!important;font-size:12px!important;line-height:1.55!important;tab-size:4}
+#script-modal #script-code{min-height:320px!important;font-family:"IBM Plex Mono",monospace!important;font-size:12px!important;line-height:1.55!important}
+@media(max-width:650px){#detail-modal .modal-card.wide{width:96vw!important;padding:16px!important}#detail-modal .script-code-view{min-height:260px!important;max-height:52vh!important;padding:12px!important}#detail-modal #detail-code{min-height:230px!important;font-size:11px!important}}
+.topbar nav.site-tabs a.active-tab,.topbar nav.site-tabs a[aria-current="page"]{color:var(--season-emphasis,var(--green,#b7f36b))!important;border:1px solid color-mix(in srgb,var(--season-emphasis,var(--green,#b7f36b)) 72%,transparent)!important;background:color-mix(in srgb,var(--season-emphasis,var(--green,#b7f36b)) 15%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--season-emphasis,var(--green,#b7f36b)) 12%,transparent),0 0 14px color-mix(in srgb,var(--season-emphasis,var(--green,#b7f36b)) 12%,transparent)!important}
