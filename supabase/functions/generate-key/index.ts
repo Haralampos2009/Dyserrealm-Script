@@ -4,7 +4,7 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const TURNSTILE_SECRET = Deno.env.get("TURNSTILE_SECRET_KEY")!;
 const IP_HASH_SECRET = Deno.env.get("IP_HASH_SECRET")!;
-const KEY_TTL_HOURS = Math.max(1, Math.min(168, Number(Deno.env.get("KEY_TTL_HOURS") || "24")));
+const KEY_TTL_HOURS = 12;
 const cors = {
   "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_SITE_ORIGIN") || "https://haralampos2009.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -60,6 +60,21 @@ Deno.serve(async (req) => {
       return reply({ error: "captcha_failed", message: "Complete the CAPTCHA and try again." }, 400);
     }
 
+    // Enforce the per-account limit first so rejected attempts do not consume shared IP quota.
+    const userHash = await sha256(IP_HASH_SECRET + ":user:" + authData.user.id);
+    const userLimit = await admin.rpc("consume_key_rate_limit", {
+      p_bucket: "generate_user_12h", p_subject_hash: userHash, p_limit: 1, p_window_seconds: 43200,
+    });
+    if (userLimit.error) return reply({ error: "temporarily_unavailable" }, 503);
+    if (!userLimit.data?.[0]?.allowed) return reply({ error: "user_limit", retry_after: userLimit.data[0].retry_after }, 429);
+
+    // A higher shared-IP limit avoids blocking ordinary users on the same network.
+    const ipLimit = await admin.rpc("consume_key_rate_limit", {
+      p_bucket: "generate_ip_12h", p_subject_hash: ipHash, p_limit: 20, p_window_seconds: 43200,
+    });
+    if (ipLimit.error) return reply({ error: "temporarily_unavailable" }, 503);
+    if (!ipLimit.data?.[0]?.allowed) return reply({ error: "ip_limit", retry_after: ipLimit.data[0].retry_after }, 429);
+
     // Return the signed-in user's own active key instead of issuing duplicates.
     const { data: existing, error: existingError } = await admin.from("keys")
       .select("key,created_at,expires_at")
@@ -71,21 +86,6 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (existingError) return reply({ error: "temporarily_unavailable" }, 503);
     if (existing) return reply({ key: existing.key, created_at: existing.created_at, expires_at: existing.expires_at, format: "DS-XXXX-XXXX-XXXX-XXXX", existing: true });
-
-    // Enforce the per-account limit first so rejected attempts do not consume shared IP quota.
-    const userHash = await sha256(IP_HASH_SECRET + ":user:" + authData.user.id);
-    const userLimit = await admin.rpc("consume_key_rate_limit", {
-      p_bucket: "generate_user_12h", p_subject_hash: userHash, p_limit: 3, p_window_seconds: 43200,
-    });
-    if (userLimit.error) return reply({ error: "temporarily_unavailable" }, 503);
-    if (!userLimit.data?.[0]?.allowed) return reply({ error: "user_limit", retry_after: userLimit.data[0].retry_after }, 429);
-
-    // A higher shared-IP limit avoids blocking ordinary users on the same network.
-    const ipLimit = await admin.rpc("consume_key_rate_limit", {
-      p_bucket: "generate_ip_12h", p_subject_hash: ipHash, p_limit: 20, p_window_seconds: 43200,
-    });
-    if (ipLimit.error) return reply({ error: "temporarily_unavailable" }, 503);
-    if (!ipLimit.data?.[0]?.allowed) return reply({ error: "ip_limit", retry_after: ipLimit.data[0].retry_after }, 429);
 
     const expiresAt = new Date(Date.now() + KEY_TTL_HOURS * 3600_000).toISOString();
     for (let attempt = 0; attempt < 5; attempt++) {
