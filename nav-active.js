@@ -3,23 +3,25 @@
 
   function syncActiveTab() {
     var path = window.location.pathname || "/";
-    var cleanPath = path.replace(/\/+$/, "");
-    var current = cleanPath.split("/").pop().toLowerCase();
+    var current = path.replace(/\\/+$/, "").split("/").pop().toLowerCase();
 
-    // GitHub Pages serves this project from /Dyserrealm-Script/, not from the domain root.
-    // Treat the project root and /index.html as the same HOME page.
-    if (!current || current === "dyserrealmscript" || current === "index.html") {
+    // GitHub Pages project root and index.html both represent HOME.
+    if (!current || current === "dyserrealm-script" || current === "index.html") {
       current = "index.html";
     }
 
     document.querySelectorAll("nav.site-tabs a").forEach(function (link) {
-      var href = (link.getAttribute("href") || "").split("#")[0].split("?")[0];
-      var target = href.replace(/\/+$/, "").split("/").pop().toLowerCase();
+      var targetPath;
+      try {
+        targetPath = new URL(link.getAttribute("href") || "index.html", window.location.href).pathname;
+      } catch (_) {
+        targetPath = link.getAttribute("href") || "index.html";
+      }
+      var target = targetPath.replace(/\\/+$/, "").split("/").pop().toLowerCase();
       if (!target) target = "index.html";
 
       var active = target === current;
       link.classList.toggle("active-tab", active);
-
       if (active) {
         link.setAttribute("aria-current", "page");
       } else {
@@ -33,7 +35,5 @@
   } else {
     syncActiveTab();
   }
-
-  // Re-check after navigation scripts have finished modifying the header.
   window.addEventListener("pageshow", syncActiveTab);
 })();
