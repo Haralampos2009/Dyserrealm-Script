@@ -17,15 +17,19 @@
     },
     "files": [
       "desktop/**/*",
+      "assets/dyserrealm.ico",
       "package.json"
     ],
     "win": {
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
-      ]
+      ],
+      "icon": "assets/dyserrealm.ico"
     },
     "nsis": {
       "oneClick": false,
