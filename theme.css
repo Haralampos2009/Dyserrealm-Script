@@ -1423,7 +1423,7 @@ body.executors-page .topbar .account #user-label {
   font-style: normal !important;
   letter-spacing: .3px !important;
   line-height: 1.2 !important;
-  text-transform: uppercase !important;
+  text-transform: none !important;
 }
 
 /* FINAL FIX: identical username typography on every page. */
