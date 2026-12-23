@@ -1528,3 +1528,28 @@ html[data-season-theme] body::after {
   display: none !important;
   animation: none !important;
 }
+
+
+/* FIX: keep Feed and Script Library filter-chip labels readable after selection. */
+html body .filters .filter,
+html body .filters .filter:hover,
+html body .filters .filter:focus,
+html body .filters .filter:active {
+  color:#e7edf5!important;
+  -webkit-text-fill-color:#e7edf5!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body .filters .filter.active,
+html body .filters .filter[aria-pressed="true"] {
+  color:#b7f36b!important;
+  -webkit-text-fill-color:#b7f36b!important;
+  background:#202b38!important;
+  border-color:#b7f36b!important;
+  opacity:1!important;
+}
+html[data-season-theme="halloween"] body .filters .filter.active {color:#ff9b35!important;-webkit-text-fill-color:#ff9b35!important;border-color:#ff9b35!important}
+html[data-season-theme="winter"] body .filters .filter.active {color:#7ce7ff!important;-webkit-text-fill-color:#7ce7ff!important;border-color:#7ce7ff!important}
+html[data-season-theme="summer"] body .filters .filter.active {color:#8cf0a5!important;-webkit-text-fill-color:#8cf0a5!important;border-color:#8cf0a5!important}
+html[data-season-theme="easter"] body .filters .filter.active {color:#b9f2c5!important;-webkit-text-fill-color:#b9f2c5!important;border-color:#b9f2c5!important}
+html[data-season-theme="newyear"] body .filters .filter.active {color:#ffd36e!important;-webkit-text-fill-color:#ffd36e!important;border-color:#ffd36e!important}
