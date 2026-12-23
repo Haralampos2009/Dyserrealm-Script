@@ -72,7 +72,20 @@ Deno.serve(async (req) => {
       }
 
       const id = typeof body.id === "string" ? body.id : "";
-      if (!id || !["revoke", "reset_binding"].includes(action)) return reply({ error: "bad_request" }, 400);
+      if (!id) return reply({ error: "bad_request" }, 400);
+      if (action === "set_expiry") {
+        const duration = String(body.duration || "");
+        const hours: Record<string, number> = { "1h": 1, "12h": 12, "24h": 24, "7d": 168, "30d": 720 };
+        if (duration !== "forever" && !(duration in hours)) return reply({ error: "bad_request" }, 400);
+        const expiresAt = duration === "forever" ? "9999-12-31T23:59:59.000Z" : new Date(Date.now() + hours[duration] * 3600000).toISOString();
+        const { data: target, error: targetError } = await admin.from("keys").select("id").eq("id", id).maybeSingle();
+        if (targetError) return reply({ error: "temporarily_unavailable" }, 503);
+        if (!target) return reply({ error: "key_not_found" }, 404);
+        const { data: updated, error } = await admin.from("keys").update({ expires_at: expiresAt }).eq("id", id).select("id,expires_at").single();
+        if (error || !updated) return reply({ error: "temporarily_unavailable" }, 503);
+        return reply({ success: true, key: updated });
+      }
+      if (!["revoke", "reset_binding"].includes(action)) return reply({ error: "bad_request" }, 400);
       const patch = action === "revoke" ? { revoked: true } : { bound_roblox_id: null };
       const { error } = await admin.from("keys").update(patch).eq("id", id);
       if (error) return reply({ error: "temporarily_unavailable" }, 503);
