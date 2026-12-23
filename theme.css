@@ -1436,3 +1436,49 @@ body.executors-page .topbar .account #user-label {
   line-height: 1.2 !important;
   text-transform: none !important;
 }
+
+/* FINAL GLOBAL HEADER + COMMENT AVATAR FIX */
+.topbar .account #user-label{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  max-width:180px !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  white-space:nowrap !important;
+  text-overflow:ellipsis !important;
+  color:var(--season-copy,#f5f0ff) !important;
+  font-family:"IBM Plex Mono",monospace !important;
+  font-size:11px !important;
+  font-weight:600 !important;
+  font-style:normal !important;
+  line-height:1.2 !important;
+  letter-spacing:.3px !important;
+  text-transform:none !important;
+}
+/* The comment avatar must be constrained before the profile popup is ever opened. */
+#comments-list .comment-author-avatar{
+  display:inline-grid !important;
+  place-items:center !important;
+  width:25px !important;
+  height:25px !important;
+  min-width:25px !important;
+  min-height:25px !important;
+  max-width:25px !important;
+  max-height:25px !important;
+  flex:0 0 25px !important;
+  overflow:hidden !important;
+  border-radius:50% !important;
+  line-height:1 !important;
+}
+#comments-list .comment-author-avatar img{
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:none !important;
+  max-height:none !important;
+  object-fit:cover !important;
+  border-radius:50% !important;
+}
