@@ -21,11 +21,11 @@ async function sha256(value: string) {
 }
 function randomKey() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  const groups = Array.from({ length: 4 }, (_, group) =>
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  const groups = Array.from({ length: 3 }, (_, group) =>
     Array.from(bytes.slice(group * 4, group * 4 + 4), (b) => alphabet[b % alphabet.length]).join("")
   );
-  return "DS-" + groups.join("-");
+  return "DYSER-" + groups.join("-");
 }
 async function verifyTurnstile(token: string, ip: string) {
   if (!TURNSTILE_SECRET || !token) return false;
@@ -85,7 +85,7 @@ Deno.serve(async (req) => {
       .limit(1)
       .maybeSingle();
     if (existingError) return reply({ error: "temporarily_unavailable" }, 503);
-    if (existing) return reply({ key: existing.key, created_at: existing.created_at, expires_at: existing.expires_at, format: "DS-XXXX-XXXX-XXXX-XXXX", existing: true });
+    if (existing) return reply({ key: existing.key, created_at: existing.created_at, expires_at: existing.expires_at, format: "DYSER-XXXX-XXXX-XXXX", existing: true });
 
     const expiresAt = new Date(Date.now() + KEY_TTL_HOURS * 3600_000).toISOString();
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
       });
       if (error) return reply({ error: "temporarily_unavailable" }, 503);
       const result = data?.[0];
-      if (result?.issued) return reply({ key, created_at: new Date().toISOString(), expires_at: result.expires_at, format: "DS-XXXX-XXXX-XXXX-XXXX" });
+      if (result?.issued) return reply({ key, created_at: new Date().toISOString(), expires_at: result.expires_at, format: "DYSER-XXXX-XXXX-XXXX" });
       if (result?.reason === "active_key_exists") {
         // A key may have been created by a parallel request; return it instead of an error.
         const { data: activeKey, error: activeKeyError } = await admin.from("keys")
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
           .limit(1)
           .maybeSingle();
         if (activeKeyError) return reply({ error: "temporarily_unavailable" }, 503);
-        if (activeKey) return reply({ key: activeKey.key, created_at: activeKey.created_at, expires_at: activeKey.expires_at, format: "DS-XXXX-XXXX-XXXX-XXXX", existing: true });
+        if (activeKey) return reply({ key: activeKey.key, created_at: activeKey.created_at, expires_at: activeKey.expires_at, format: "DYSER-XXXX-XXXX-XXXX", existing: true });
         return reply({ error: "active_key_exists" }, 409);
       }
       if (result?.reason !== "collision") return reply({ error: "temporarily_unavailable" }, 503);
