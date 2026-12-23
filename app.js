@@ -19,11 +19,11 @@ function scriptCard(s){let is=saved.has(s.id),pics=scriptImages(s),vids=scriptVi
 async function loadSaved(){saved=new Set();if(!user)return;let{data,error}=await db.from("script_favorites").select("script_id").eq("user_id",user.id);if(!error)(data||[]).forEach(x=>saved.add(Number(x.script_id)))}
 async function loadScripts(){
  const queries=[
-  "id,title,description,code,category,author_id,author_name,roblox_username,images,price,price_currency,created_at",
-  "id,title,description,code,category,author_id,author_name,roblox_username,images,created_at",
-  "id,title,description,code,category,author_id,author_name,created_at",
-  "id,title,description,code,category,author_id,created_at",
-  "id,title,description,code,category,created_at"
+  "id,title,description,category,author_id,author_name,roblox_username,images,price,price_currency,created_at",
+  "id,title,description,category,author_id,author_name,roblox_username,images,created_at",
+  "id,title,description,category,author_id,author_name,created_at",
+  "id,title,description,category,author_id,created_at",
+  "id,title,description,category,created_at"
  ];
  let result;
  for(const columns of queries){
@@ -33,13 +33,24 @@ async function loadScripts(){
  }
  const{data,error}=result;
  if(error){$("#scripts-grid").innerHTML="";$("#scripts-empty").classList.remove("hidden");notice(errMsg(error));return}
- scripts=(data||[]).map(s=>({...s,author_name:s.author_name||"Realm member",roblox_username:s.roblox_username||"",images:Array.isArray(s.images)?s.images:[],price:Number(s.price||0),price_currency:s.price_currency||"Robux"}));
+ scripts=(data||[]).map(s=>({...s,author_name:s.author_name||"Realm member",roblox_username:s.roblox_username||"",images:Array.isArray(s.images)?s.images:[],price:Number(s.price||0),price_currency:s.price_currency||"Robux",code:""}));
  renderScripts()
 }
-function renderScripts(){let q=$("#script-search").value.trim().toLowerCase(),list=scripts.filter(s=>(scriptFilter==="All"||(scriptFilter==="Saved"?saved.has(s.id):scriptFilter==="Mine"?s.author_id===user?.id:s.category===scriptFilter))&&(!q||[s.title,s.description,s.author_name,s.category,s.code].join(" ").toLowerCase().includes(q)));$("#scripts-grid").innerHTML=list.map(scriptCard).join("");$("#script-result-count").textContent=list.length+" FILE"+(list.length===1?"":"S");$("#scripts-empty").classList.toggle("hidden",!!list.length)}
+function renderScripts(){let q=$("#script-search").value.trim().toLowerCase(),list=scripts.filter(s=>(scriptFilter==="All"||(scriptFilter==="Saved"?saved.has(s.id):scriptFilter==="Mine"?s.author_id===user?.id:s.category===scriptFilter))&&(!q||[s.title,s.description,s.author_name,s.category].join(" ").toLowerCase().includes(q)));$("#scripts-grid").innerHTML=list.map(scriptCard).join("");$("#script-result-count").textContent=list.length+" FILE"+(list.length===1?"":"S");$("#scripts-empty").classList.toggle("hidden",!!list.length)}
 async function loadCurrentSiteRole(){siteRole="user";if(!user||!db)return;try{const{data,error}=await db.from("site_roles").select("role").eq("user_id",user.id).maybeSingle();if(!error)siteRole=data?.role||"user"}catch{} }
 async function refresh(){await loadCurrentSiteRole();await loadPosts();await loadSaved();await loadScripts()}
-function showScript(id){let s=scripts.find(x=>Number(x.id)===Number(id));if(!s)return;activeScript=s;$("#detail-title").textContent=s.title;$("#detail-price").textContent=formatPrice(s);$("#detail-price").classList.toggle("is-free",Number(s.price||0)===0);$("#detail-description").textContent=(s.category||"Other")+" // by "+(s.author_name||"Realm member")+" — "+s.description;$("#detail-images").innerHTML=scriptImages(s).map((p,i)=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(p.url)+'" alt="'+esc(s.title+" image "+(i+1))+'" loading="lazy"></a>').join("")+scriptVideos(s).map((p,i)=>'<div class="media-video"><video src="'+esc(p.url)+'" controls playsinline preload="metadata" aria-label="'+esc(s.title+" video "+(i+1))+'"></video></div>').join("");$("#detail-code").textContent=s.code||"";$("#detail-delete").classList.toggle("hidden",s.author_id!==user?.id);$("#comment-form").classList.toggle("hidden",!user);$("#comments-signin").classList.toggle("hidden",!!user);$("#comment-message").textContent="";$("#comment-body").value="";open("detail-modal");loadComments(s.id)}
+async function showScript(id){
+ let s=scripts.find(x=>Number(x.id)===Number(id));if(!s)return;
+ activeScript=s;$("#detail-title").textContent=s.title;$("#detail-price").textContent=formatPrice(s);$("#detail-price").classList.toggle("is-free",Number(s.price||0)===0);
+ $("#detail-description").textContent=(s.category||"Other")+" // by "+(s.author_name||"Realm member")+" — "+s.description;
+ $("#detail-images").innerHTML=scriptImages(s).map((p,i)=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(p.url)+'" alt="'+esc(s.title+" image "+(i+1))+'" loading="lazy"></a>').join("")+scriptVideos(s).map((p,i)=>'<div class="media-video"><video src="'+esc(p.url)+'" controls playsinline preload="metadata" aria-label="'+esc(s.title+" video "+(i+1))+'"></video></div>').join("");
+ $("#detail-code").textContent="LOADING SCRIPT CODE…";$("#detail-delete").classList.toggle("hidden",s.author_id!==user?.id);$("#comment-form").classList.toggle("hidden",!user);$("#comments-signin").classList.toggle("hidden",!!user);$("#comment-message").textContent="";$("#comment-body").value="";
+ open("detail-modal");loadComments(s.id);
+ const{data,error}=await db.from("scripts").select("code").eq("id",s.id).single();
+ if(activeScript?.id!==s.id)return;
+ if(error){$("#detail-code").textContent="Could not load script code. Close and try again.";notice(errMsg(error));return}
+ s.code=data?.code||"";$("#detail-code").textContent=s.code||"";
+}
 
 async function loadComments(scriptId){
  const list=$("#comments-list");list.innerHTML='<p class="loading">LOADING COMMENTS…</p>';
