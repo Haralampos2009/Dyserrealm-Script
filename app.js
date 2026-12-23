@@ -38,7 +38,7 @@ async function loadScripts(){
 }
 function renderScripts(){let q=$("#script-search").value.trim().toLowerCase(),list=scripts.filter(s=>(scriptFilter==="All"||(scriptFilter==="Saved"?saved.has(s.id):scriptFilter==="Mine"?s.author_id===user?.id:s.category===scriptFilter))&&(!q||[s.title,s.description,s.author_name,s.category].join(" ").toLowerCase().includes(q)));$("#scripts-grid").innerHTML=list.map(scriptCard).join("");$("#script-result-count").textContent=list.length+" FILE"+(list.length===1?"":"S");$("#scripts-empty").classList.toggle("hidden",!!list.length)}
 async function loadCurrentSiteRole(){siteRole="user";if(!user||!db)return;try{const{data,error}=await db.from("site_roles").select("role").eq("user_id",user.id).maybeSingle();if(!error)siteRole=data?.role||"user"}catch{} }
-async function refresh(){await loadCurrentSiteRole();await loadPosts();await loadSaved();await loadScripts()}
+async function refresh(){await loadCurrentSiteRole();const results=await Promise.allSettled([loadPosts(),loadSaved(),loadScripts()]);for(const result of results){if(result.status==="rejected")console.error("Dyserrealm page data loading failed:",result.reason)}}
 async function showScript(id){
  let s=scripts.find(x=>Number(x.id)===Number(id));if(!s)return;
  activeScript=s;$("#detail-title").textContent=s.title;$("#detail-price").textContent=formatPrice(s);$("#detail-price").classList.toggle("is-free",Number(s.price||0)===0);
