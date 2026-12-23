@@ -86,6 +86,12 @@
  <p id="issued-keys-status" class="key-history-value" role="status">Loading your keys…</p>
  <div id="issued-keys-rows" style="display:grid;gap:10px"></div>
 </section>
+<section id="owner-keys-panel" class="key-history" hidden>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2>ISSUED KEY CONTROL.</h2><button id="owner-keys-refresh" class="btn outline" type="button">REFRESH</button></div>
+ <p>Creator control: change the expiration of keys issued to players. Changes are saved on the server.</p>
+ <p id="owner-keys-status" class="key-history-value" role="status">Checking creator access…</p>
+ <div id="owner-keys-rows" style="display:grid;gap:10px"></div>
+</section>
 </div>
 </main>
 <footer><span class="brand"><b>D<span>_</span></b> DYSERREALM <small>/SCRIPT</small></span><span>© 2026 DYSERREALM SCRIPT</span><div class="footer-links"><span>SERVER-VALIDATED KEYS.</span></div></footer>
@@ -146,6 +152,41 @@ function setMember(user){currentUser=user||null;window.dispatchEvent(new CustomE
    panel.hidden=false;status.textContent="Could not load your keys: "+error.message;
   }
  }
+
+async function loadOwnerKeys(){
+ const panel=$("#owner-keys-panel"),status=$("#owner-keys-status"),rows=$("#owner-keys-rows");
+ if(!client||!currentUser){panel.hidden=true;return}
+ try{
+  const {data:{session}}=await client.auth.getSession();
+  if(!session){panel.hidden=true;return}
+  const response=await fetch(URL+"/functions/v1/owner-keys",{headers:{"apikey":KEY,"Authorization":"Bearer "+session.access_token}});
+  const data=await response.json().catch(()=>({error:"invalid_response"}));
+  if(response.status===401||response.status===403){panel.hidden=true;return}
+  if(!response.ok)throw new Error(data.error||"request_failed");
+  panel.hidden=false;
+  const list=data.keys||[];
+  const safe=v=>String(v??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  rows.innerHTML=list.length?list.map((k,i)=>{
+   const expiry=k.expires_at&&new Date(k.expires_at).getUTCFullYear()>=9999?"Never":(k.expires_at?new Date(k.expires_at).toLocaleString():"—");
+   const state=k.revoked?"REVOKED":(new Date(k.expires_at)<=new Date()?"EXPIRED":"ACTIVE");
+   return '<div class="key-history-item"><strong>'+state+'</strong><div class="key-history-key">'+safe(k.key)+'</div><p class="key-history-value">ROBLOX ID: '+safe(k.bound_roblox_id)+'<br>EXPIRES: '+safe(expiry)+'</p><select class="owner-duration" data-i="'+i+'" style="width:100%;padding:10px;background:#041013;color:#e9fffb;border:1px solid #335054;border-radius:8px"><option value="1h">1 hour</option><option value="12h">12 hours</option><option value="24h">24 hours</option><option value="7d">7 days</option><option value="30d">30 days</option><option value="forever">Forever</option></select><button class="btn primary owner-save" data-i="'+i+'" type="button" style="width:100%;margin-top:10px">SAVE NEW EXPIRATION</button></div>';
+  }).join(""):"<p>No keys found.</p>";
+  rows.querySelectorAll(".owner-save").forEach(button=>button.addEventListener("click",async()=>{
+   const i=Number(button.dataset.i),k=list[i],select=rows.querySelector('.owner-duration[data-i="'+i+'"]');
+   button.disabled=true;status.textContent="SAVING…";
+   try{
+    const {data:{session}}=await client.auth.getSession();
+    const res=await fetch(URL+"/functions/v1/owner-keys",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"set_expiry",id:String(k.id),duration:select.value})});
+    const result=await res.json().catch(()=>({error:"invalid_response"}));
+    if(!res.ok||!result.success)throw new Error(result.error||"update_failed");
+    status.textContent="EXPIRATION UPDATED.";
+    await loadOwnerKeys();
+   }catch(error){status.textContent="Update failed: "+(error.message||"request_failed")}
+   finally{button.disabled=false}
+  }));
+  status.textContent="CREATOR ACCESS VERIFIED • "+list.length+" KEY(S).";
+ }catch(error){panel.hidden=false;status.textContent="Could not load keys: "+(error.message||"request_failed")}
+}
  function explainError(error){
  const message=error?.message||"Request failed.";
  if(/active_key_exists/i.test(message))return "You already have an active key. It expires before a new key can be generated.";
@@ -202,6 +243,7 @@ $("#key-auth-form").addEventListener("submit",async e=>{
 });
 $("#generate-key").addEventListener("click",generate);
  $("#issued-keys-refresh").addEventListener("click",loadIssuedKeys);
+ $("#owner-keys-refresh").addEventListener("click",loadOwnerKeys);
 $("#copy-key").addEventListener("click",async()=>{if(!currentUser){setMember(null);return showAuth("signup")}try{const value=$("#key-output").textContent;if(!/^(?:DYSER-[A-Z0-9]{4}(?:-[A-Z0-9]{4}){2}|DS-[A-Z0-9]{4}(?:-[A-Z0-9]{4}){3})$/.test(value))throw new Error("No key to copy");await navigator.clipboard.writeText(value);$("#key-message").textContent="COPIED TO CLIPBOARD"}catch{$("#key-message").textContent="CLIPBOARD ACCESS DENIED — SELECT AND COPY MANUALLY"}});
 
 async function init(){
@@ -209,7 +251,7 @@ async function init(){
  client=window.dyserrealmSupabaseClient||(window.dyserrealmSupabaseClient=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
  try{const{data,error}=await client.auth.getSession();if(error)throw error;setMember(data.session?.user||null)}
  catch(error){setMember(null);$("#key-user-status").textContent="SESSION CHECK FAILED";$("#key-auth-message").textContent=error?.message||"Could not check your session."}
- client.auth.onAuthStateChange((_event,session)=>{setMember(session?.user||null);if(session?.user)loadIssuedKeys();else $("#issued-keys-panel").hidden=true;});const{data:sessionData}=await client.auth.getSession();if(sessionData.session?.user)await loadIssuedKeys();
+ client.auth.onAuthStateChange((_event,session)=>{setMember(session?.user||null);if(session?.user){loadIssuedKeys();loadOwnerKeys()}else{$("#issued-keys-panel").hidden=true;$("#owner-keys-panel").hidden=true;}});const{data:sessionData}=await client.auth.getSession();if(sessionData.session?.user){await loadIssuedKeys();await loadOwnerKeys()}
 }
 document.addEventListener("DOMContentLoaded",init);
 })();
