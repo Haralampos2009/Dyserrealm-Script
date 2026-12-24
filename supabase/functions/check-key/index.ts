@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
 
     const keyCheckHash = await sha256(IP_HASH_SECRET + ":check:" + key + ":" + uid);
     const keyCheckLimit = await admin.rpc("consume_key_rate_limit", {
-      p_bucket: "check_key_6h", p_subject_hash: keyCheckHash, p_limit: 1, p_window_seconds: 21600,
+      p_bucket: "check_key_6h", p_subject_hash: keyCheckHash, p_limit: 60, p_window_seconds: 21600,
     });
     if (keyCheckLimit.error || !keyCheckLimit.data?.[0]?.allowed) return reply(invalid("rate_limited"));
 
