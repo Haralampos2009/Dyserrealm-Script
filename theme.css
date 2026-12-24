@@ -2405,3 +2405,38 @@ html[data-ui-theme="light"][data-season-theme] body.key-generator-page .key-hist
   color:#475569!important;
   -webkit-text-fill-color:#475569!important;
 }
+
+
+/* HIGH-SPECIFICITY overrides for key generator elements that have legacy
+   dark-theme rules with stronger selectors. */
+html[data-ui-theme="light"] body.key-generator-page main.generator-page .generator-wrap .key-history-key,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page main.generator-page .generator-wrap .key-history-key,
+html[data-ui-theme="light"] body.key-generator-page main.generator-page .generator-wrap #key-output,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page main.generator-page .generator-wrap #key-output {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #cbd5e1!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html[data-ui-theme="light"] body.key-generator-page main.generator-page .generator-wrap .key-history-key *,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page main.generator-page .generator-wrap .key-history-key *,
+html[data-ui-theme="light"] body.key-generator-page main.generator-page .generator-wrap #key-output *,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page main.generator-page .generator-wrap #key-output * {
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+}
+/* The warning/status pill below the generator must also be readable. */
+html[data-ui-theme="light"] body.key-generator-page main.generator-page .generator-wrap #key-message,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page main.generator-page .generator-wrap #key-message {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #cbd5e1!important;
+  text-shadow:none!important;
+}
