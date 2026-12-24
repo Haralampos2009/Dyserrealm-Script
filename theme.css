@@ -1591,3 +1591,7 @@ html[data-season-theme="newyear"] body .filters .filter.active {color:#ffd36e!im
 .realm-user-avatar .realm-selected-avatar{font-size:inherit;line-height:1}
 .header-cosmetic-avatar{display:grid!important;place-items:center;width:100%;height:100%;font-size:22px;line-height:1}
 .header-profile[data-cosmetic-symbol]:not([data-cosmetic-symbol=''])::after{content:none!important}
+
+/* Prevent the account avatar from painting before auth + equipped cosmetics are resolved. */
+.header-profile.hidden{display:none!important}
+html:not(.avatar-session-ready) .header-profile{visibility:hidden!important}
