@@ -11,7 +11,7 @@ function avatarMarkup(p){
  const frameClass=safeStyle(frame,["frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose"]);
  const avatarClass=safeStyle(avatar,["avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox"]);
  const valid=p.avatar_url&&(String(p.avatar_url).startsWith("data:image/")||String(p.avatar_url).startsWith("https://"));
- const image=avatar?'<span class="profile-avatar-symbol">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':'<span>'+esc(safeInitial(p))+'</span>';
+ const image=avatar?.id==="avatar-uploaded"&&valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':avatar?'<span class="profile-avatar-symbol">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':'<span>'+esc(safeInitial(p))+'</span>';
  return '<div class="profile-avatar '+(avatar||!valid?"cosmetic-avatar ":"has-avatar ")+frameClass+' '+avatarClass+'">'+image+'</div>';
 }
 function backgroundClass(p){const item=cosmeticsById[loadoutFor(p).background_cosmetic_id];return safeStyle(item,["background-nebula","background-matrix","background-dusk","background-aurora","background-sunset","background-ocean","background-crimson"])}
