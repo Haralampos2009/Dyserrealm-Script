@@ -2164,3 +2164,17 @@ html[data-ui-theme="light"][data-season-theme] body.feed-page #script-filters .f
   color:#087f72!important;-webkit-text-fill-color:#087f72!important;
   border:1px solid #17212b!important;
 }
+
+
+/* HOME: the secondary hero action must invert in Light mode too. */
+html[data-ui-theme="light"] body #home .hero .actions #hero-write,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .actions #hero-write {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #17212b!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
