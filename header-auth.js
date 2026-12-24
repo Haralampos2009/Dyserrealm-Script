@@ -3,14 +3,16 @@ const URL="https://krractyhrblivsejrpdm.supabase.co",KEY="sb_publishable_tFu5Dd0
 const $=id=>document.getElementById(id);let db,lookToken=0,currentUser=null;
 const clearImage=img=>{if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}};
 async function paint(user){
- const token=++lookToken;currentUser=user||null;
+ const previousId=currentUser?.id||null,nextId=user?.id||null,identityChanged=previousId!==nextId,token=++lookToken;currentUser=user||null;
  const signed=!!user,name=user?.user_metadata?.display_name||user?.user_metadata?.username||user?.email?.split("@")[0]||"";
  const label=$("user-label"),profile=$("header-profile"),settings=$("settings-open"),login=$("login-open"),signup=$("signup-open"),logout=$("logout-button"),avatar=$("header-avatar-image"),fallback=$("header-avatar-fallback");
- document.documentElement.classList.remove("avatar-session-ready");
+ if(identityChanged){
+  document.documentElement.classList.remove("avatar-session-ready");
+  if(profile){profile.classList.add("hidden");profile.classList.remove("avatar-ready","frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose","avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox");delete profile.dataset.cosmeticSymbol}
+  clearImage(avatar);
+  if(fallback){fallback.hidden=!signed;fallback.textContent=(name.trim()[0]||"U").toUpperCase();fallback.classList.remove("header-cosmetic-avatar")}
+ }
  if(label)label.textContent=signed?name:"";
- if(profile){profile.classList.add("hidden");profile.classList.remove("avatar-ready","frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose","avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox");delete profile.dataset.cosmeticSymbol}
- clearImage(avatar);
- if(fallback){fallback.hidden=!signed;fallback.textContent=(name.trim()[0]||"U").toUpperCase();fallback.classList.remove("header-cosmetic-avatar")}
  if(settings)settings.classList.toggle("hidden",!signed);if(login)login.classList.toggle("hidden",signed);if(signup)signup.classList.toggle("hidden",signed);if(logout)logout.classList.toggle("hidden",!signed);
  const reveal=()=>{if(token!==lookToken||currentUser?.id!==user?.id)return;if(profile){profile.classList.remove("hidden");profile.classList.add("avatar-ready")}document.documentElement.classList.add("avatar-session-ready")};
  if(!signed){document.documentElement.classList.add("avatar-session-ready");return}
@@ -28,6 +30,7 @@ async function paint(user){
    if(frame?.style_key)profile.classList.add(frame.style_key);
    if(item?.style_key)profile.classList.add(item.style_key);
    if(item&&item.id!=="avatar-uploaded"){
+    if(avatar)clearImage(avatar);
     if(fallback){fallback.textContent=item.symbol||"✦";fallback.hidden=false;fallback.classList.add("header-cosmetic-avatar")}
     reveal();return;
    }
@@ -35,11 +38,11 @@ async function paint(user){
   if(savedPhoto){
    const preloader=new Image();
    preloader.onload=()=>{if(token!==lookToken||currentUser?.id!==user.id)return;if(avatar){avatar.src=savedPhoto;avatar.hidden=false}if(fallback)fallback.hidden=true;reveal()};
-   preloader.onerror=()=>{if(token!==lookToken||currentUser?.id!==user.id)return;clearImage(avatar);if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}reveal()};
+   preloader.onerror=()=>{if(token!==lookToken||currentUser?.id!==user.id)return;if(!profile.classList.contains("avatar-ready")){clearImage(avatar);if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}}reveal()};
    preloader.src=savedPhoto;
-  }else{if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}reveal()}
+  }else{if(avatar)clearImage(avatar);if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}reveal()}
  }catch{
-  if(token===lookToken&&currentUser?.id===user.id){clearImage(avatar);if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}reveal()}
+  if(token===lookToken&&currentUser?.id===user.id){if(!profile.classList.contains("avatar-ready")){clearImage(avatar);if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}}reveal()}
  }
 }
 async function init(){
