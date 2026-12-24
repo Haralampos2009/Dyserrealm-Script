@@ -2072,3 +2072,62 @@ html[data-ui-theme="light"] body.executors-page .executor-filter.active {
   color:#087f72!important;
   -webkit-text-fill-color:#087f72!important;
 }
+
+
+/* FINAL PRIORITY FIX: seasonal header rules were overriding Light mode.
+   Keep the complete header white on every tab, including seasonal themes. */
+html[data-ui-theme="light"][data-season-theme] body .topbar,
+html[data-ui-theme="light"][data-season-theme] body .topbar nav.site-tabs,
+html[data-ui-theme="light"][data-season-theme] body .topbar nav.site-tabs.open {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  border-color:#cbd5e1!important;
+  box-shadow:0 5px 22px rgba(15,23,42,.08)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html[data-ui-theme="light"][data-season-theme] body .topbar .brand,
+html[data-ui-theme="light"][data-season-theme] body .topbar .brand *,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account *,
+html[data-ui-theme="light"][data-season-theme] body .topbar nav.site-tabs a {
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+}
+html[data-ui-theme="light"][data-season-theme] body .topbar .account .btn.ghost,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account .btn.outline,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account #settings-open,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account #logout-button,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account #login-open {
+  background:#ffffff!important;
+  background-image:none!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #17212b!important;
+  box-shadow:none!important;
+}
+html[data-ui-theme="light"][data-season-theme] body .topbar nav.site-tabs a {
+  background:#ffffff!important;
+  border:1px solid #17212b!important;
+}
+html[data-ui-theme="light"][data-season-theme] body .topbar nav.site-tabs a.active-tab,
+html[data-ui-theme="light"][data-season-theme] body .topbar nav.site-tabs a[aria-current="page"] {
+  background:#e7f5f2!important;
+  color:#087f72!important;
+  -webkit-text-fill-color:#087f72!important;
+  border:1px solid #17212b!important;
+}
+html[data-ui-theme="light"][data-season-theme] body .topbar .account .btn.primary {
+  background:var(--season-accent,#b7f36b)!important;
+  color:#10231f!important;
+  -webkit-text-fill-color:#10231f!important;
+  border-color:#17212b!important;
+}
+html[data-ui-theme="light"][data-season-theme] body .topbar .account #user-label .user-profile,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account #user-label .user-profile-name {
+  background:#f8fafc!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border-color:#cbd5e1!important;
+}
