@@ -182,7 +182,7 @@ async function persistAvatarImmediately(prepared){if(avatarSaving)throw new Erro
  if(metaError)msg.textContent="AVATAR SAVED TO PROFILE. Account display sync warning: "+metaError.message;
  else msg.textContent=prepared?"AVATAR UPDATED AND SAVED AUTOMATICALLY.":"AVATAR REMOVED AND SAVED AUTOMATICALLY.";
  // Re-render current site data so avatar/name changes appear without a reload.
- await refresh();await loadHeaderAvatar(user);
+ await refresh();await loadHeaderAvatar(user);const cosmeticsFrame=document.querySelector('iframe[src*="cosmetics.html"]');cosmeticsFrame?.contentWindow?.postMessage({type:"realm-profile-avatar-updated"},location.origin);
 }finally{avatarSaving=false;if(saveButton)saveButton.disabled=false;if(fileInput)fileInput.disabled=false;if(removeButton)removeButton.disabled=false;}
 }
 async function saveSettingsProfile(){
