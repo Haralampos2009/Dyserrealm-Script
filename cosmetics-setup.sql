@@ -119,6 +119,7 @@ declare
   v_balance bigint;
 begin
   if v_user is null then raise exception 'not_authenticated'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_user::text,0));
 
   select * into v_item
   from public.realm_cosmetics
