@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08060e">
+<title>Realm Cosmetics · Dyserrealm Script</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261024-seasonal1"><link rel="stylesheet" href="theme.css?v=20261223-script-discounts1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cosmetics.js?v=20261224-realm-cosmetics1" defer></script>
+<script src="season-theme.js?v=20261026-shared1"></script>
+<style>
+.cosmetics-hero{padding:58px max(6vw,22px) 32px;border-bottom:1px solid #ffffff12;background:radial-gradient(ellipse at 82% 5%,#b071ff20,transparent 45%)}
+.cosmetics-hero h1{font-size:clamp(38px,6vw,68px);line-height:1;margin:15px 0;letter-spacing:-3px}
+.cosmetics-hero p{color:var(--muted);max-width:650px;font-size:13px}
+.cosmetics-main{max-width:1200px;margin:auto;padding:30px max(5vw,18px) 80px}
+.cosmetics-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.wallet-card{display:flex;align-items:center;gap:14px;padding:13px 17px;border:1px solid #b5ff3b55;background:#b5ff3b0b}
+.wallet-coin{font-size:25px}.wallet-value{font:600 22px var(--mono);color:var(--green)}.wallet-label{font:9px var(--mono);color:var(--muted);letter-spacing:1px}
+.daily-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border:1px solid #b071ff44;background:#b071ff0b}
+.cosmetic-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.cosmetic-tab{padding:10px 14px;border:1px solid #ffffff20;background:#ffffff05;color:#bdb2ca;font:10px var(--mono);cursor:pointer}
+.cosmetic-tab.active{border-color:var(--green);color:var(--green);background:#b5ff3b0d}
+.cosmetic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cosmetic-card{min-width:0;padding:16px;border:1px solid #352442;background:linear-gradient(145deg,#171022,#0d0a15);display:flex;flex-direction:column;gap:10px}
+.cosmetic-preview{height:142px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#b071ff30,transparent 60%),#090710;border:1px solid #ffffff17}
+.cosmetic-preview .preview-symbol{font-size:55px;filter:drop-shadow(0 0 15px #b071ff88)}
+.cosmetic-preview.frame-lime{outline:3px solid #b5ff3b;outline-offset:-8px;box-shadow:inset 0 0 25px #b5ff3b55}
+.cosmetic-preview.frame-violet{outline:3px solid #b071ff;outline-offset:-8px;box-shadow:inset 0 0 25px #b071ff66}
+.cosmetic-preview.frame-gold{outline:3px solid #ffd36b;outline-offset:-8px;box-shadow:inset 0 0 25px #ffd36b55}
+.cosmetic-preview.background-nebula{background:radial-gradient(ellipse at 25% 30%,#b071ff99,transparent 45%),radial-gradient(ellipse at 80% 75%,#4353a8aa,transparent 50%),#080713}
+.cosmetic-preview.background-matrix{background:repeating-linear-gradient(90deg,#0b2414 0 2px,#07100b 2px 9px);box-shadow:inset 0 0 30px #43ff7a66}
+.cosmetic-preview.background-dusk{background:linear-gradient(135deg,#25133c,#6b3b82 55%,#11101d)}
+.cosmetic-name{font-weight:700;font-size:15px}.cosmetic-desc{color:var(--muted);font-size:11px;min-height:32px}
+.cosmetic-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font:10px var(--mono);color:#c6a6ff}
+.cosmetic-actions{display:flex;gap:7px;margin-top:auto}.cosmetic-actions button{flex:1}
+.cosmetic-status{min-height:20px;color:var(--green);font:10px var(--mono);margin:10px 0}
+.cosmetic-owned{color:var(--green);font:9px var(--mono);letter-spacing:.7px}
+.cosmetic-empty{grid-column:1/-1;padding:26px;text-align:center;border:1px dashed #ffffff25;color:var(--muted)}
+@media(max-width:900px){.cosmetic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.cosmetic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cosmetic-preview{height:120px}.cosmetics-hero{padding-top:40px}}
+@media(max-width:390px){.cosmetic-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><div class="scanlines"></div>
+<header class="topbar"><a class="brand" href="index.html"><img class="brand-logo" src="Gemini_Generated_Image_3f7mq63f7mq63f7m.jpg" alt="Dyserrealm logo"><b>D<span>_</span></b> DYSERREALM<small>/SCRIPT</small></a>
+<nav class="site-tabs" aria-label="Main navigation"><a href="index.html">HOME</a><a href="feed.html">FEED</a><a href="library.html">SCRIPT LIBRARY</a><a href="key-generator.html">KEY GENERATOR</a><a href="executors.html">EXECUTORS</a><a href="profiles.html">PROFILES</a></nav>
+<div class="account"><span id="cosmetics-user-label"></span><a id="cosmetics-profile" class="btn ghost" href="profiles.html">PROFILE</a><a id="cosmetics-login" class="btn ghost" href="index.html">LOG IN</a><button id="cosmetics-menu" class="btn ghost menu" type="button">☰</button></div></header>
+<main><section class="cosmetics-hero"><div class="kicker"><span class="status-dot"></span> REALM / PERSONALIZATION</div><h1>Realm <em>cosmetics.</em></h1><p>Collect avatars, frames and profile backgrounds. Earn Realm Coins with your daily check-in and build a look that is yours.</p></section>
+<div class="cosmetics-main"><div class="cosmetics-toolbar"><div class="wallet-card"><span class="wallet-coin">◈</span><div><div class="wallet-value" id="wallet-balance">—</div><div class="wallet-label">REALM COINS</div></div></div><div class="daily-card"><span>✦ DAILY DROP</span><span id="daily-copy" class="wallet-label">Claim 25 coins once per day.</span><button id="daily-claim" class="btn primary" type="button">CLAIM +25</button></div></div>
+<div class="kicker">COLLECTION / STORE</div><div class="cosmetic-tabs" id="cosmetic-tabs"><button class="cosmetic-tab active" data-category="all">ALL ITEMS</button><button class="cosmetic-tab" data-category="avatar">AVATARS</button><button class="cosmetic-tab" data-category="frame">FRAMES</button><button class="cosmetic-tab" data-category="background">BACKGROUNDS</button><button class="cosmetic-tab" data-category="owned">MY INVENTORY</button></div>
+<div id="cosmetic-status" class="cosmetic-status" role="status">CONNECTING TO THE REALM…</div><div id="cosmetic-grid" class="cosmetic-grid"></div>
+</div></main><footer><span class="brand"><b>D<span>_</span></b> DYSERREALM <small>/SCRIPT</small></span><span>© 2026 DYSERREALM SCRIPT</span><div class="footer-links"><a class="footer-link" href="profiles.html">PROFILES</a><a class="footer-link" href="index.html">HOME</a></div></footer>
+</body></html>
