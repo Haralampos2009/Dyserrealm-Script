@@ -78,6 +78,7 @@ async function init(){
  });
  $("#daily-claim").addEventListener("click",async()=>{if(!user){status("Log in first to claim your daily reward.");return}const b=$("#daily-claim");b.disabled=true;const r=await db.rpc("claim_daily_realm_coins");if(r.error){status(r.error.message||"Could not claim daily reward.");b.disabled=false;return}if(!r.data?.success){status("Daily reward already claimed. Come back tomorrow.");}else{status("+"+r.data.reward+" DRTY ADDED.");}await refreshAccount();loadRoleRewards()});
  await loadRoleRewards();
+ window.addEventListener("message",event=>{if(event.origin!==location.origin||event.data?.type!=="realm-profile-avatar-updated")return;refreshAccount()});
  $("#cosmetics-menu").onclick=()=>document.querySelector(".site-tabs").classList.toggle("open");
  document.querySelectorAll(".site-tabs a").forEach(a=>a.onclick=()=>document.querySelector(".site-tabs").classList.remove("open"));
  db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$("#cosmetics-login").classList.toggle("hidden",!!user);$("#cosmetics-user-label").textContent=user?.user_metadata?.display_name||user?.email?.split("@")[0]||"";refreshAccount()});
