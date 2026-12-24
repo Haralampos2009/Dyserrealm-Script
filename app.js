@@ -11,8 +11,8 @@ function realmLookClass(item){const key=String(item?.style_key||"");return /^[a-
 function realmAvatarMarkup(userId,displayName,avatarUrl,sizeClass=""){
  const l=realmLoadoutsByUser[userId]||{},avatar=realmCosmeticsById[l.avatar_cosmetic_id],frame=realmCosmeticsById[l.frame_cosmetic_id],valid=/^(https:\/\/|data:image\/)/i.test(String(avatarUrl||"")),initial=String(displayName||"R").trim()[0]||"R";
  const classes=["realm-user-avatar",sizeClass,realmLookClass(frame),realmLookClass(avatar)].filter(Boolean).join(" ");
- const image=valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':'<span class="realm-user-avatar-fallback">'+esc(avatar?.symbol||initial.toUpperCase())+'</span>';
- return '<span class="'+classes+'">'+image+(valid&&avatar?.symbol?'<i class="realm-avatar-cosmetic-mark">'+esc(avatar.symbol)+'</i>':"")+'</span>';
+ const image=avatar?'<span class="realm-user-avatar-fallback realm-selected-avatar">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':'<span class="realm-user-avatar-fallback">'+esc(initial.toUpperCase())+'</span>';
+ return '<span class="'+classes+'">'+image+'</span>';
 }
 function realmBackgroundClass(userId){const l=realmLoadoutsByUser[userId]||{};return realmLookClass(realmCosmeticsById[l.background_cosmetic_id])}
 function installRealmLookStyles(){
