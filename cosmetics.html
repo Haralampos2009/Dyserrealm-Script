@@ -8,7 +8,15 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="cosmetics.js?v=20261224-realm-cosmetics1" defer></script>
 <script src="season-theme.js?v=20261026-shared1"></script>
+<script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("cosmetics-embed");</script>
 <style>
+html.cosmetics-embed,html.cosmetics-embed body{background:transparent!important;min-width:0!important}
+html.cosmetics-embed .topbar,html.cosmetics-embed footer,html.cosmetics-embed .cosmetics-hero{display:none!important}
+html.cosmetics-embed .cosmetics-main{max-width:none;padding:18px 10px 28px}
+html.cosmetics-embed .cosmetics-toolbar{align-items:stretch}
+html.cosmetics-embed .cosmetic-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+@media(max-width:500px){html.cosmetics-embed .cosmetic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html.cosmetics-embed .cosmetic-card{padding:10px}html.cosmetics-embed .cosmetic-preview{height:105px}}
+
 .cosmetics-hero{padding:58px max(6vw,22px) 32px;border-bottom:1px solid #ffffff12;background:radial-gradient(ellipse at 82% 5%,#b071ff20,transparent 45%)}
 .cosmetics-hero h1{font-size:clamp(38px,6vw,68px);line-height:1;margin:15px 0;letter-spacing:-3px}
 .cosmetics-hero p{color:var(--muted);max-width:650px;font-size:13px}
