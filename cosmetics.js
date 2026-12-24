@@ -14,19 +14,19 @@ function render(){
  }).join(""):'<div class="cosmetic-empty">Nothing here yet. Check another collection.</div>';
 }
 async function refreshAccount(){
- if(!user){$("#wallet-balance").textContent="LOG IN";$("#daily-claim").disabled=true;$("#daily-copy").textContent="Log in to collect daily coins.";return}
+ if(!user){$("#wallet-balance").textContent="LOG IN";$("#daily-claim").disabled=true;$("#daily-copy").textContent="Log in to collect daily coins.";return true}
  const [wallet,inventory,equipment]=await Promise.all([
   db.from("realm_wallets").select("balance,last_daily_claim").eq("user_id",user.id).maybeSingle(),
   db.from("realm_user_cosmetics").select("cosmetic_id").eq("user_id",user.id),
   db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id").eq("user_id",user.id).maybeSingle()
  ]);
- if(wallet.error||inventory.error||equipment.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return}
+ if(wallet.error||inventory.error||equipment.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return false}
  balance=Number(wallet.data?.balance||0);owned=new Set((inventory.data||[]).map(x=>x.cosmetic_id));loadout=equipment.data||{};
  $("#wallet-balance").textContent=balance.toLocaleString();
  const today=new Date().toISOString().slice(0,10),claimed=wallet.data?.last_daily_claim===today;
  $("#daily-claim").disabled=claimed;$("#daily-claim").textContent=claimed?"CLAIMED TODAY":"CLAIM +25";
  $("#daily-copy").textContent=claimed?"Come back tomorrow for another reward.":"Claim 25 coins once per day.";
- render();
+ render();return true;
 }
 async function init(){
  if(!window.supabase?.createClient){status("Supabase could not load. Refresh and try again.");return}
@@ -35,7 +35,7 @@ async function init(){
  if(user){$("#cosmetics-user-label").textContent=user.user_metadata?.display_name||user.email?.split("@")[0]||"Realm member";$("#cosmetics-login").classList.add("hidden")}
  const catalog=await db.from("realm_cosmetics").select("id,name,category,price,symbol,style_key,description").eq("active",true).order("price");
  if(catalog.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return}
- items=catalog.data||[];await refreshAccount();if(!user)render();status("CATALOG ONLINE · "+items.length+" ITEMS");
+ items=catalog.data||[];const accountReady=await refreshAccount();if(!user)render();if(accountReady!==false)status("CATALOG ONLINE · "+items.length+" ITEMS");
  $("#cosmetic-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".cosmetic-tab").forEach(x=>x.classList.toggle("active",x===b));render()});
  $("#cosmetic-grid").addEventListener("click",async e=>{
   const buy=e.target.closest("[data-buy]"),equip=e.target.closest("[data-equip]");if(!buy&&!equip)return;
