@@ -1553,3 +1553,22 @@ html[data-season-theme="winter"] body .filters .filter.active {color:#7ce7ff!imp
 html[data-season-theme="summer"] body .filters .filter.active {color:#8cf0a5!important;-webkit-text-fill-color:#8cf0a5!important;border-color:#8cf0a5!important}
 html[data-season-theme="easter"] body .filters .filter.active {color:#b9f2c5!important;-webkit-text-fill-color:#b9f2c5!important;border-color:#b9f2c5!important}
 html[data-season-theme="newyear"] body .filters .filter.active {color:#ffd36e!important;-webkit-text-fill-color:#ffd36e!important;border-color:#ffd36e!important}
+
+/* Realm cosmetics: shared profile avatar frames and new background collections */
+.profile-avatar{position:relative;overflow:visible}
+.profile-avatar.has-avatar img,.profile-avatar.cosmetic-avatar>span{width:100%;height:100%;border-radius:inherit;object-fit:cover;display:grid;place-items:center}
+.profile-avatar-cosmetic-mark{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#100d18;border:1px solid #b5ff3b;color:#b5ff3b;font-size:12px;font-style:normal;box-shadow:0 0 10px #b5ff3b66}
+.profile-avatar.frame-cyber{border:4px solid #48f4e8;box-shadow:0 0 16px #48f4e8aa}
+.profile-avatar.frame-crystal{border:4px double #c9b8ff;box-shadow:0 0 16px #c9b8ffaa}
+.profile-avatar.frame-flame{border:4px solid #ff704f;box-shadow:0 0 16px #ff704faa}
+.profile-avatar.frame-ice{border:4px solid #83dfff;box-shadow:0 0 16px #83dfffaa}
+.profile-avatar.frame-rose{border:4px solid #ff83c8;box-shadow:0 0 16px #ff83c8aa}
+.profile-avatar.avatar-circuit{box-shadow:0 0 18px #47f6e8aa}
+.profile-avatar.avatar-ember{box-shadow:0 0 18px #ff754faa}
+.profile-avatar.avatar-void{box-shadow:0 0 18px #9d68ffaa}
+.profile-avatar.avatar-frost{box-shadow:0 0 18px #8bdfffff}
+.profile-avatar.avatar-orbit{box-shadow:0 0 18px #d6a5ffcc}
+.background-aurora{background:radial-gradient(ellipse at 20% 20%,#42e6d955,transparent 48%),linear-gradient(135deg,#10172a,#28143c)!important}
+.background-sunset{background:linear-gradient(135deg,#411c42,#b45b49 52%,#171326)!important}
+.background-ocean{background:radial-gradient(ellipse at 50% 0%,#287fae88,transparent 60%),linear-gradient(135deg,#071d32,#101327)!important}
+.background-crimson{background:radial-gradient(ellipse at 80% 10%,#ff4d6d66,transparent 55%),linear-gradient(135deg,#260b18,#120d19)!important}
