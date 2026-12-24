@@ -11,7 +11,7 @@ function realmLookClass(item){const key=String(item?.style_key||"");return /^[a-
 function realmAvatarMarkup(userId,displayName,avatarUrl,sizeClass=""){
  const l=realmLoadoutsByUser[userId]||{},avatar=realmCosmeticsById[l.avatar_cosmetic_id],frame=realmCosmeticsById[l.frame_cosmetic_id],valid=/^(https:\/\/|data:image\/)/i.test(String(avatarUrl||"")),initial=String(displayName||"R").trim()[0]||"R";
  const classes=["realm-user-avatar",sizeClass,realmLookClass(frame),realmLookClass(avatar)].filter(Boolean).join(" ");
- const image=avatar?'<span class="realm-user-avatar-fallback realm-selected-avatar">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':'<span class="realm-user-avatar-fallback">'+esc(initial.toUpperCase())+'</span>';
+ const image=avatar?.id==="avatar-uploaded"&&valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':avatar?'<span class="realm-user-avatar-fallback realm-selected-avatar">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':'<span class="realm-user-avatar-fallback">'+esc(initial.toUpperCase())+'</span>';
  return '<span class="'+classes+'">'+image+'</span>';
 }
 function realmBackgroundClass(userId){const l=realmLoadoutsByUser[userId]||{};return realmLookClass(realmCosmeticsById[l.background_cosmetic_id])}
@@ -182,7 +182,7 @@ async function persistAvatarImmediately(prepared){if(avatarSaving)throw new Erro
  if(metaError)msg.textContent="AVATAR SAVED TO PROFILE. Account display sync warning: "+metaError.message;
  else msg.textContent=prepared?"AVATAR UPDATED AND SAVED AUTOMATICALLY.":"AVATAR REMOVED AND SAVED AUTOMATICALLY.";
  // Re-render current site data so avatar/name changes appear without a reload.
- await refresh();
+ await refresh();await loadHeaderAvatar(user);
 }finally{avatarSaving=false;if(saveButton)saveButton.disabled=false;if(fileInput)fileInput.disabled=false;if(removeButton)removeButton.disabled=false;}
 }
 async function saveSettingsProfile(){
