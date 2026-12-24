@@ -2213,3 +2213,62 @@ html[data-ui-theme="light"][data-season-theme] #home .hero .actions button#hero-
   opacity:1!important;
   visibility:visible!important;
 }
+
+
+/* HOME LIGHT THEME — these branded areas stay transparent, not white cards. */
+html[data-ui-theme="light"] body #home .hero,
+html[data-ui-theme="light"][data-season-theme] body #home .hero {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  border-color:transparent!important;
+}
+html[data-ui-theme="light"] body #home .hero .orb-area,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .orb-area {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border-color:transparent!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html[data-ui-theme="light"] body #home .hero .orb,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .orb {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  color:#19a879!important;
+  -webkit-text-fill-color:#19a879!important;
+  border-color:#19c995!important;
+  box-shadow:none!important;
+}
+html[data-ui-theme="light"] body #home .hero .orb span,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .orb span {
+  color:#19a879!important;
+  -webkit-text-fill-color:#19a879!important;
+}
+html[data-ui-theme="light"] body #home .closing,
+html[data-ui-theme="light"][data-season-theme] body #home .closing {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border-color:transparent!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html[data-ui-theme="light"] body #home .closing #footer-signup,
+html[data-ui-theme="light"][data-season-theme] body #home .closing #footer-signup {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #17212b!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
