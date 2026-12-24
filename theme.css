@@ -1869,3 +1869,100 @@ html[data-ui-theme="light"] body.executors-page .executor-add-form :is(input,tex
   color:#202833!important;
   border-color:#cbd5e1!important;
 }
+
+
+/* COMPLETE LIGHT THEME: swap dark interface surfaces to white while keeping
+   the site background image and intentionally transparent sections untouched. */
+html[data-ui-theme="light"] {
+  color-scheme: light;
+  --bg:#ffffff!important;
+  --panel:#ffffff!important;
+  --line:#cbd5e1!important;
+  --text:#17212b!important;
+  --muted:#526171!important;
+}
+html[data-ui-theme="light"] body { color:#17212b!important; }
+html[data-ui-theme="light"] :is(
+  .topbar, footer, .modal-card, .policy-card, .contact-card,
+  .post-card, .script-card, .key-panel, .key-output, .key-history-item,
+  .key-auth-card, .executor-admin-panel, .executor-add-form, .executor-card,
+  .comments-panel, .comments-heading, .search-row input, .key-controls input,
+  .key-controls select, .modal-card input, .modal-card select, .modal-card textarea,
+  .script-image-upload, .image-preview-item, .detail-images a, pre,
+  .toast, .empty, .notice, .executor-toolbar, .executor-search,
+  .executor-filter, .filter, .filter.active, .mini-btn, .key-lock-actions,
+  .generator-top, .generator-wrap, .key-history, .settings-avatar-editor
+) {
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#17212b!important;
+  border-color:#cbd5e1!important;
+  box-shadow:0 4px 18px rgba(15,23,42,.06)!important;
+}
+html[data-ui-theme="light"] :is(
+  .post-card, .script-card, .key-panel, .key-auth-card, .key-history-item,
+  .executor-admin-panel, .executor-add-form, .executor-card, .modal-card,
+  .comments-panel, .key-output, .script-image-upload, .image-preview-item,
+  .toast, .empty, .notice
+) :is(h1,h2,h3,h4,p,span,small,strong,b,label,div,code,a) {
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  text-shadow:none!important;
+}
+html[data-ui-theme="light"] :is(
+  .topbar .brand, .topbar .brand *, .topbar .account *,
+  footer, footer *, .hero h1, .hero p, .section-head, .section-head *,
+  .executor-hero, .executor-hero *, .generator-page, .generator-page *,
+  .key-panel *, .key-history *, .key-auth-card *, .executor-card *,
+  .executor-admin-panel *, .executor-add-form *, .modal-card *,
+  .comments-panel *, .post-card *, .script-card *
+) { text-shadow:none!important; }
+html[data-ui-theme="light"] :is(
+  input,textarea,select
+) {
+  background:#ffffff!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border-color:#cbd5e1!important;
+}
+html[data-ui-theme="light"] :is(input,textarea,select)::placeholder {
+  color:#64748b!important;
+  -webkit-text-fill-color:#64748b!important;
+}
+html[data-ui-theme="light"] :is(
+  .btn.ghost,.btn.outline,.ghost,.outline,.mini-btn,
+  .filter,.executor-filter,.settings-nav-item
+) {
+  background:#ffffff!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #17212b!important;
+}
+html[data-ui-theme="light"] :is(
+  .btn.primary,.filter.active,.executor-filter.active
+) {
+  color:#10231f!important;
+  -webkit-text-fill-color:#10231f!important;
+}
+html[data-ui-theme="light"] :is(a,button):not(.btn.primary):not(.active-tab) {
+  text-decoration-color:#64748b;
+}
+html[data-ui-theme="light"] .site-tabs a {
+  background:#ffffff!important;
+  color:#17212b!important;
+  border:1px solid #17212b!important;
+}
+html[data-ui-theme="light"] .site-tabs a.active-tab,
+html[data-ui-theme="light"] .site-tabs a[aria-current="page"] {
+  background:#e7f5f2!important;
+  color:#087f72!important;
+  border-color:#17212b!important;
+}
+/* Keep the chosen seasonal/photo background exactly as it is. */
+html[data-ui-theme="light"] body {
+  background-image:linear-gradient(180deg,rgba(0,20,23,.12),rgba(0,19,22,.30)),url("./17510201291307.jpg")!important;
+  background-position:center center!important;
+  background-size:cover!important;
+  background-attachment:fixed!important;
+  background-repeat:no-repeat!important;
+}
