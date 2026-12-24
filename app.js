@@ -37,6 +37,20 @@ async function loadHeaderAvatar(u){
  // Keep the avatar container hidden until the final choice is resolved and, for photos, decoded.
   // Keep the currently displayed avatar visible during token refreshes and repeated auth events.
   const alreadyReady=!!profile?.classList.contains("avatar-ready");
+  const reveal=()=>{
+   if(token!==headerAvatarLookupToken||user?.id!==userId)return;
+   if(profile){profile.classList.remove("hidden");profile.classList.add("avatar-ready")}
+   document.documentElement.classList.add("avatar-session-ready");
+  };
+  const showInitial=()=>{
+   if(token!==headerAvatarLookupToken||user?.id!==userId)return;
+   // If an avatar is already visible, keep it instead of replacing it during a failed refresh.
+   if(!profile?.classList.contains("avatar-ready")){
+    if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}
+    if(fallback){fallback.textContent=(name(u).trim()[0]||"R").toUpperCase();fallback.hidden=false}
+   }
+   reveal();
+  };
   if(!alreadyReady&&profile)profile.classList.add("hidden");
   if(!alreadyReady&&img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}
   if(!alreadyReady&&fallback){fallback.textContent=(name(u).trim()[0]||"R").toUpperCase();fallback.hidden=false}
