@@ -8,12 +8,13 @@ function loadoutFor(p){return loadoutsByUser[p.user_id]||{}}
 function safeStyle(item,allowed){return item&&allowed.includes(item.style_key)?item.style_key:""}
 function avatarMarkup(p){
  const l=loadoutFor(p),avatar=cosmeticsById[l.avatar_cosmetic_id],frame=cosmeticsById[l.frame_cosmetic_id];
- const frameClass=safeStyle(frame,["frame-lime","frame-violet","frame-gold"]);
- const avatarClass=safeStyle(avatar,["avatar-neon","avatar-ghost","avatar-dragon","avatar-star"]);
- if(avatar)return '<div class="profile-avatar cosmetic-avatar '+frameClass+' '+avatarClass+'"><span>'+esc(avatar.symbol||"✦")+'</span></div>';
- return p.avatar_url&&(String(p.avatar_url).startsWith("data:image/")||String(p.avatar_url).startsWith("https://"))?'<div class="profile-avatar has-avatar '+frameClass+'"><img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'"></div>':'<div class="profile-avatar '+frameClass+'">'+esc(safeInitial(p))+'</div>';
+ const frameClass=safeStyle(frame,["frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose"]);
+ const avatarClass=safeStyle(avatar,["avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit"]);
+ const valid=p.avatar_url&&(String(p.avatar_url).startsWith("data:image/")||String(p.avatar_url).startsWith("https://"));
+ const image=valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':'<span>'+esc(avatar?.symbol||safeInitial(p))+'</span>';
+ return '<div class="profile-avatar '+(valid?"has-avatar ":"cosmetic-avatar ")+frameClass+' '+avatarClass+'">'+image+(valid&&avatar?.symbol?'<i class="profile-avatar-cosmetic-mark">'+esc(avatar.symbol)+'</i>':"")+'</div>';
 }
-function backgroundClass(p){const item=cosmeticsById[loadoutFor(p).background_cosmetic_id];return safeStyle(item,["background-nebula","background-matrix","background-dusk"])}
+function backgroundClass(p){const item=cosmeticsById[loadoutFor(p).background_cosmetic_id];return safeStyle(item,["background-nebula","background-matrix","background-dusk","background-aurora","background-sunset","background-ocean","background-crimson"])}
 function equippedSummary(p){const l=loadoutFor(p);return [l.avatar_cosmetic_id,l.frame_cosmetic_id,l.background_cosmetic_id].map(id=>cosmeticsById[id]?.name).filter(Boolean)}
 function card(p){const games=tags(p.games);return '<a class="realm-profile-card '+backgroundClass(p)+'" href="profiles.html?id='+encodeURIComponent(p.user_id)+'">'+avatarMarkup(p)+'<div class="profile-card-name">'+esc(p.display_name||"Realm member")+'</div><div class="profile-card-roblox">'+(p.roblox_username?'@'+esc(p.roblox_username):'ROBLOX USERNAME NOT SET')+'</div><p class="profile-card-bio">'+esc((p.bio||"This player has not added a bio yet.").slice(0,130))+'</p>'+(p.favorite_game?'<div class="profile-card-game">★ '+esc(p.favorite_game)+'</div>':'')+'<div class="profile-tags">'+games.slice(0,4).map(g=>'<span class="profile-tag">'+esc(g)+'</span>').join("")+'</div></a>'}
 function renderDirectory(){const query=($("#profile-search").value||"").trim().toLowerCase();const filtered=profiles.filter(p=>[p.display_name,p.roblox_username,p.favorite_game,p.games,p.bio].some(v=>String(v||"").toLowerCase().includes(query)));const html=filtered.length?filtered.map(card).join(""):'<div class="profile-empty">No profiles match your search.</div>';$("#profile-directory").innerHTML=html;$("#profile-directory-filtered").innerHTML=html}
