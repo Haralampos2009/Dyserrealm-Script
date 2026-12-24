@@ -396,16 +396,26 @@ function validateScriptImages(files){if(files.length>MAX_SCRIPT_IMAGES)return"Ch
 function validateScriptVideos(files){if(files.length>MAX_SCRIPT_VIDEOS)return"Choose up to 2 videos.";for(const file of files){if(!["video/mp4","video/webm"].includes(file.type))return"Use MP4 or WEBM videos.";if(file.size>MAX_SCRIPT_VIDEO_BYTES)return"Each video must be 50 MB or smaller."}return""}
 function renderImagePreviews(){clearImagePreviews();const input=$("#script-images"),videoInput=$("#script-videos"),preview=$("#script-image-preview"),files=[...input.files],videos=videoInput?[...videoInput.files]:[],problem=validateScriptImages(files)||validateScriptVideos(videos);if(problem){input.value="";if(videoInput)videoInput.value="";preview.textContent=problem;return}files.concat(videos).forEach(file=>{const url=URL.createObjectURL(file);imagePreviewUrls.push(url);const item=document.createElement("div");item.className="image-preview-item";const media=file.type.startsWith("video/")?document.createElement("video"):document.createElement("img");media.src=url;media.alt=file.name;if(media.tagName==="VIDEO"){media.muted=true;media.controls=true;media.playsInline=true}const caption=document.createElement("span");caption.textContent=file.name;item.append(media,caption);preview.append(item)})}
 function setActiveTab(){const current=location.pathname.split("/").pop()||"index.html";$$(".site-tabs a").forEach(a=>{const active=(a.getAttribute("href")||"").split("#")[0]===current;a.classList.toggle("active-tab",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});document.querySelector(".topbar nav")?.classList.remove("open")}
-function initButtonColorSettings(){
- const defaults={primary:"#b5ff3b",secondary:"#c7a0ff"};
+function initAppearanceThemeSettings(){
  const root=document.documentElement;
- const primary=$("#button-primary-color"),secondary=$("#button-secondary-color"),message=$("#button-colors-message");
- const read=()=>{try{return JSON.parse(localStorage.getItem("dyserrealm-button-colors")||"{}")}catch{return {}}};
- const apply=(values)=>{const p=/^#[0-9a-f]{6}$/i.test(values.primary||"")?values.primary:defaults.primary;const s=/^#[0-9a-f]{6}$/i.test(values.secondary||"")?values.secondary:defaults.secondary;root.style.setProperty("--button-primary-color",p);root.style.setProperty("--button-secondary-color",s);root.style.setProperty("--button-secondary-border",s+"88");if(primary)primary.value=p;if(secondary)secondary.value=s};
- const save=()=>{const values={primary:primary?.value||defaults.primary,secondary:secondary?.value||defaults.secondary};apply(values);try{localStorage.setItem("dyserrealm-button-colors",JSON.stringify(values));if(message)message.textContent="BUTTON COLORS SAVED IN THIS BROWSER."}catch{if(message)message.textContent="COLORS APPLIED, BUT THIS BROWSER BLOCKED LOCAL SAVING."}};
- apply(read());
- primary?.addEventListener("input",save);secondary?.addEventListener("input",save);
- $("#button-colors-reset")?.addEventListener("click",()=>{apply(defaults);try{localStorage.removeItem("dyserrealm-button-colors");if(message)message.textContent="DEFAULT COLORS RESTORED."}catch{save()}});
+ const radios=Array.from(document.querySelectorAll('input[name="ui-theme"]'));
+ const message=$("#ui-theme-message");
+ const allowed=["dark","light"];
+ const apply=value=>{
+  const theme=allowed.includes(value)?value:"dark";
+  root.dataset.uiTheme=theme;
+  radios.forEach(r=>r.checked=r.value===theme);
+  if(message)message.textContent=theme==="light"?"LIGHT THEME ACTIVE — SAVED IN THIS BROWSER.":"DARK THEME ACTIVE — SAVED IN THIS BROWSER.";
+ };
+ let saved="dark";
+ try{const value=localStorage.getItem("dyserrealm-ui-theme");if(allowed.includes(value))saved=value}catch{}
+ apply(saved);
+ radios.forEach(r=>r.addEventListener("change",()=>{
+  if(!r.checked)return;
+  apply(r.value);
+  try{localStorage.setItem("dyserrealm-ui-theme",r.value)}
+  catch{if(message)message.textContent="THEME APPLIED, BUT THIS BROWSER BLOCKED LOCAL SAVING."}
+ }));
 }
 async function initSeasonThemeSettings(){
  const allowed=["default","halloween","winter","summer","easter","newyear"];
@@ -453,7 +463,7 @@ async function initSeasonThemeSettings(){
  });
 }
 function events(){const avatarInput=$("#settings-avatar-file"),avatarFileName=$("#settings-avatar-file-name");if(avatarInput){avatarInput.addEventListener("click",()=>{avatarInput.value=""});avatarInput.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;const msg=$("#settings-profile-message");const previousAvatar=profileAvatarData;if(avatarFileName)avatarFileName.textContent=file.name;let instantUrl="";try{instantUrl=URL.createObjectURL(file);profileAvatarData=instantUrl;renderSettingsAvatar();msg.textContent="AVATAR PREVIEW UPDATED — CHECKING AND SAVING…";const prepared=await prepareAvatar(file);await persistAvatarImmediately(prepared);if(instantUrl)URL.revokeObjectURL(instantUrl);toast("Avatar updated.")}catch(error){msg.textContent="AVATAR SHOWN IN PREVIEW, BUT NOT SAVED: "+(error.message||"Could not save avatar.");if(avatarFileName)avatarFileName.textContent=file.name;/* Keep the selected local preview visible so image processing or cloud errors do not make the avatar appear unselected. */}})}const removeAvatarButton=$("#settings-avatar-remove");if(removeAvatarButton)removeAvatarButton.onclick=async()=>{const previousAvatar=profileAvatarData;profileAvatarData="";if(avatarFileName)avatarFileName.textContent="No image selected";if(avatarInput)avatarInput.value="";renderSettingsAvatar();try{await persistAvatarImmediately(null);toast("Avatar removed.")}catch(error){profileAvatarData=previousAvatar;renderSettingsAvatar();$("#settings-profile-message").textContent="AVATAR NOT REMOVED: "+(error.message||"Could not save change.")}};
-initButtonColorSettings();initSeasonThemeSettings();
+initAppearanceThemeSettings();initSeasonThemeSettings();
 /* Register close controls first so they still work if a later page-specific handler fails. */
 document.addEventListener("click",e=>{const button=e.target.closest("[data-close]");if(!button)return;const id=button.dataset.close;if(!id||!$("#"+id))return;e.preventDefault();e.stopImmediatePropagation();close(id)},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".modal:not(.hidden)").forEach(m=>close(m.id))});
