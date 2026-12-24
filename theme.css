@@ -1690,3 +1690,106 @@ html[data-ui-theme="light"] #settings-modal :is(input,textarea,select)::placehol
 html[data-ui-theme="light"] #settings-modal .settings-separator {
   border-color:#E2E8F0!important;
 }
+
+
+/* LIGHT THEME — target the real settings form and its actual panel elements. */
+html[data-ui-theme="light"] .topbar,
+html[data-ui-theme="light"] .topbar nav.site-tabs,
+html[data-ui-theme="light"] .topbar nav.site-tabs.open {
+  background:#fff!important;
+  background-image:none!important;
+  border-color:#e2e8f0!important;
+  box-shadow:0 6px 24px rgba(15,23,42,.08)!important;
+  backdrop-filter:none!important;
+}
+html[data-ui-theme="light"] .topbar .brand,
+html[data-ui-theme="light"] .topbar .brand *,
+html[data-ui-theme="light"] .topbar nav.site-tabs a,
+html[data-ui-theme="light"] .topbar .account #user-label {
+  color:#1f2937!important;
+  -webkit-text-fill-color:#1f2937!important;
+}
+html[data-ui-theme="light"] .topbar nav.site-tabs a.active-tab,
+html[data-ui-theme="light"] .topbar nav.site-tabs a[aria-current="page"] {
+  color:#087f72!important;
+  -webkit-text-fill-color:#087f72!important;
+  background:#e7f5f2!important;
+  border-color:#159b91!important;
+}
+html[data-ui-theme="light"] #settings-form.modal-card,
+html[data-ui-theme="light"] #settings-form .settings-sidebar,
+html[data-ui-theme="light"] #settings-form .settings-workspace,
+html[data-ui-theme="light"] #settings-form .settings-page-heading,
+html[data-ui-theme="light"] #settings-form .settings-tab-panel,
+html[data-ui-theme="light"] #settings-form .settings-profile-card,
+html[data-ui-theme="light"] #settings-form .settings-appearance-card,
+html[data-ui-theme="light"] #settings-form .settings-security-card,
+html[data-ui-theme="light"] #settings-form .settings-role-area {
+  background:#fff!important;
+  background-image:none!important;
+  color:#202833!important;
+  border-color:#e2e8f0!important;
+  box-shadow:none!important;
+}
+html[data-ui-theme="light"] #settings-form .settings-sidebar {
+  border-right:1px solid #e2e8f0!important;
+}
+html[data-ui-theme="light"] #settings-form :is(h1,h2,h3,h4,strong,b,p,label,small,span,div,kbd,code) {
+  color:#202833!important;
+  -webkit-text-fill-color:#202833!important;
+  text-shadow:none!important;
+}
+html[data-ui-theme="light"] #settings-form .kicker,
+html[data-ui-theme="light"] #settings-form .settings-nav-label,
+html[data-ui-theme="light"] #settings-form .settings-avatar-controls small {
+  color:#64748b!important;
+  -webkit-text-fill-color:#64748b!important;
+}
+html[data-ui-theme="light"] #settings-form .settings-nav-item,
+html[data-ui-theme="light"] #settings-form button:not(.btn.primary):not(.x),
+html[data-ui-theme="light"] #settings-form .btn.ghost,
+html[data-ui-theme="light"] #settings-form .btn.outline {
+  background:#f8fafc!important;
+  color:#202833!important;
+  -webkit-text-fill-color:#202833!important;
+  border:1px solid #d5dce4!important;
+}
+html[data-ui-theme="light"] #settings-form .settings-nav-item.active,
+html[data-ui-theme="light"] #settings-form .settings-nav-item:hover,
+html[data-ui-theme="light"] #settings-form button:not(.btn.primary):not(.x):hover {
+  background:#eaf3f2!important;
+  color:#0f766e!important;
+  -webkit-text-fill-color:#0f766e!important;
+  border-color:#159b91!important;
+}
+html[data-ui-theme="light"] #settings-form .btn.primary {
+  color:#10231f!important;
+  -webkit-text-fill-color:#10231f!important;
+}
+html[data-ui-theme="light"] #settings-form :is(input,textarea,select) {
+  color:#202833!important;
+  -webkit-text-fill-color:#202833!important;
+  background:#fff!important;
+  border-color:#cbd5e1!important;
+}
+html[data-ui-theme="light"] #settings-form :is(input,textarea,select)::placeholder {
+  color:#84909e!important;
+  -webkit-text-fill-color:#84909e!important;
+}
+html[data-ui-theme="light"] #settings-form .settings-avatar-editor {
+  background:#fff!important;
+  border:1px solid #e2e8f0!important;
+  box-shadow:0 4px 16px rgba(15,23,42,.05)!important;
+}
+html[data-ui-theme="light"] #settings-form .settings-avatar-preview {
+  border:1px solid #b8c5d1!important;
+  box-shadow:none!important;
+  background:#f1f5f9!important;
+  color:#334155!important;
+}
+html[data-ui-theme="light"] #settings-form .settings-avatar-file-name {
+  color:#475569!important;
+}
+html[data-ui-theme="light"] #settings-form .settings-separator {
+  border-color:#e2e8f0!important;
+}
