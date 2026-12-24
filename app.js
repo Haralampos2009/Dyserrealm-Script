@@ -26,30 +26,28 @@ function toast(s){let e=$("#toast");e.textContent=s;e.classList.remove("hidden")
 function open(id){$("#"+id).classList.remove("hidden");document.body.style.overflow="hidden"}function close(id){$("#"+id).classList.add("hidden");if($$(".modal:not(.hidden)").length===0)document.body.style.overflow=""}function requireUser(){if(user)return true;setMode("signup");open("auth-modal");toast("Log in or create an account to continue.");return false}
 function setMode(m){mode=m;let up=m==="signup";$("#auth-title").textContent=up?"JOIN THE REALM.":"WELCOME BACK.";$("#auth-subtitle").textContent=up?"Create an account to publish and save.":"Enter your username or email and password.";$("#name-label").classList.toggle("hidden",!up);$("#auth-name").required=up;$("#username-label").classList.toggle("hidden",!up);$("#auth-username").required=up;$("#login-identity-label").classList.toggle("hidden",up);$("#login-identity").required=!up;$("#login-identity").value="";$("#auth-email-label").classList.toggle("hidden",!up);$("#auth-email").required=up;$("#roblox-label").classList.toggle("hidden",!up);$("#auth-roblox").required=false;$("#auth-message").textContent="";$("#auth-submit").textContent=up?"CREATE ACCOUNT ↗":"LOG IN ↗";$("#auth-switch").textContent=up?"LOG IN":"CREATE ACCOUNT";$("#switch-copy").textContent=up?"Already connected?":"New to the realm?"}
 async function lookupRobloxAvatar(username,userId,token,label){try{const r=await fetch("https://users.roblox.com/v1/usernames/users",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usernames:[username],excludeBannedUsers:true})});if(!r.ok)throw new Error("Roblox lookup failed");const j=await r.json(),profile=j.data?.[0];if(!profile?.id)return;const t=await fetch("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds="+encodeURIComponent(profile.id)+"&size=150x150&format=Png&isCircular=true");if(!t.ok)throw new Error("Roblox avatar unavailable");const thumbs=await t.json(),url=thumbs.data?.[0]?.imageUrl;if(!url||token!==avatarLookupToken||user?.id!==userId)return;const img=label.querySelector(".roblox-avatar");if(!img)return;img.onload=()=>{if(token===avatarLookupToken&&user?.id===userId){img.classList.add("loaded");const fallback=label.querySelector(".roblox-avatar-fallback");if(fallback)fallback.classList.add("hidden")}};img.onerror=()=>{};img.src=url}catch(e){/* Keep the profile initials visible if Roblox is unavailable. */}}
-function header(u){user=u;$("#settings-open").classList.toggle("hidden",!u);const label=$("#user-label"),profile=$("#header-profile"),fallback=$("#header-avatar-fallback"),img=$("#header-avatar-image");label.replaceChildren();if(u){label.textContent=name(u);if(profile){profile.classList.remove("hidden");if(fallback)fallback.textContent=(name(u).trim()[0]||"R").toUpperCase();if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src");if(fallback)fallback.hidden=false}}}else if(profile){profile.classList.add("hidden");if(img){img.removeAttribute("src");img.hidden=true}if(fallback)fallback.hidden=false}$("#login-open").classList.toggle("hidden",!!u);$("#signup-open").classList.toggle("hidden",!!u);$("#logout-button").classList.toggle("hidden",!u)}
+function header(u){headerAvatarLookupToken++;user=u;$("#settings-open").classList.toggle("hidden",!u);const label=$("#user-label"),profile=$("#header-profile"),fallback=$("#header-avatar-fallback"),img=$("#header-avatar-image");label.replaceChildren();if(u){label.textContent=name(u);if(profile){profile.classList.add("hidden");profile.classList.remove("frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose","avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox");if(fallback){fallback.textContent=(name(u).trim()[0]||"R").toUpperCase();fallback.hidden=false}if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}}}else if(profile){profile.classList.add("hidden");if(img){img.onload=null;img.onerror=null;img.removeAttribute("src");img.hidden=true}if(fallback)fallback.hidden=false}$("#login-open").classList.toggle("hidden",!!u);$("#signup-open").classList.toggle("hidden",!!u);$("#logout-button").classList.toggle("hidden",!u)}
 let headerAvatarLookupToken=0;
 async function loadHeaderAvatar(u){
  if(!u?.id||!db)return;
  const token=++headerAvatarLookupToken,userId=u.id;
  const profile=$("#header-profile"),img=$("#header-avatar-image"),fallback=$("#header-avatar-fallback");
+ // Keep the avatar container hidden until the final choice is resolved and, for photos, decoded.
+ if(profile)profile.classList.add("hidden");
+ if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}
+ if(fallback){fallback.textContent=(name(u).trim()[0]||"R").toUpperCase();fallback.hidden=false}
+ const reveal=()=>{if(token===headerAvatarLookupToken&&user?.id===userId&&profile)profile.classList.remove("hidden")};
+ const showInitial=()=>{if(token!==headerAvatarLookupToken||user?.id!==userId)return;if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}if(fallback){fallback.textContent=(name(u).trim()[0]||"R").toUpperCase();fallback.hidden=false}reveal()};
  try{
-  // Fetch the saved photo and equipped avatar together. Never display the saved photo
-  // until the cosmetic choice for this exact user has also been resolved.
   const [profileResult,loadoutResult,catalogResult]=await Promise.all([
    db.from("realm_profiles").select("avatar_url").eq("user_id",userId).maybeSingle(),
    db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id").eq("user_id",userId).maybeSingle(),
    db.from("realm_cosmetics").select("id,category,symbol,style_key").eq("active",true)
   ]);
   if(token!==headerAvatarLookupToken||user?.id!==userId)return;
-  // Fail closed: never flash the old uploaded photo if cosmetic state could not be read.
-   if(profileResult.error||loadoutResult.error||catalogResult.error){
-    if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}
-    if(fallback){fallback.textContent=(name(u).trim()[0]||"R").toUpperCase();fallback.hidden=false}
-    return;
-   }
-   const savedPhoto=profileResult.data?.avatar_url||u.user_metadata?.avatar_url||"";
-  const loadout=loadoutResult.data||{};
-  const catalog=catalogResult.data||[];
+  if(profileResult.error||loadoutResult.error||catalogResult.error){showInitial();return}
+  const savedPhoto=profileResult.data?.avatar_url||u.user_metadata?.avatar_url||"";
+  const loadout=loadoutResult.data||{},catalog=catalogResult.data||[];
   const avatarItem=catalog.find(x=>x.id===loadout.avatar_cosmetic_id);
   const frameItem=catalog.find(x=>x.id===loadout.frame_cosmetic_id);
   const current={...u,user_metadata:{...(u.user_metadata||{}),avatar_url:savedPhoto}};
@@ -60,19 +58,26 @@ async function loadHeaderAvatar(u){
    if(frameClass)profile.classList.add(frameClass);
    if(avatarClass)profile.classList.add(avatarClass);
   }
-  if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}
   if(avatarItem&&avatarItem.id!=="avatar-uploaded"){
    if(fallback){fallback.textContent=avatarItem.symbol||"✦";fallback.hidden=false}
-  }else if(savedPhoto){
-   if(img){img.onload=()=>{if(token===headerAvatarLookupToken&&user?.id===userId){img.hidden=false;if(fallback)fallback.hidden=true}};img.onerror=()=>{if(token===headerAvatarLookupToken&&fallback)fallback.hidden=false};img.src=savedPhoto}
-   if(fallback){fallback.textContent=(name(current).trim()[0]||"R").toUpperCase();fallback.hidden=false}
-  }else if(fallback){
-   fallback.textContent=(name(current).trim()[0]||"R").toUpperCase();
-   fallback.hidden=false;
+   reveal();
+   return;
   }
- }catch(e){
-  if(token===headerAvatarLookupToken&&user?.id===userId&&fallback)fallback.hidden=false;
- }
+  if(savedPhoto&&(!loadout.avatar_cosmetic_id||avatarItem?.id==="avatar-uploaded")){
+   const preloader=new Image();
+   preloader.onload=()=>{
+    if(token!==headerAvatarLookupToken||user?.id!==userId)return;
+    if(img){img.onload=null;img.onerror=null;img.src=savedPhoto;img.hidden=false}
+    if(fallback)fallback.hidden=true;
+    reveal();
+   };
+   preloader.onerror=showInitial;
+   preloader.src=savedPhoto;
+   if(preloader.complete&&preloader.naturalWidth>0)preloader.onload();
+   return;
+  }
+  showInitial();
+ }catch(e){showInitial()}
 }
 function postCard(p){let n=p.author_name||"Realm member",body=p.body||"";return '<article class="post-card"><div class="post-meta"><span class="category-tag">'+esc(p.category)+'</span><span class="post-date">'+esc(date(p.created_at))+'</span></div><h3>'+esc(p.title)+'</h3><p class="post-excerpt">'+esc(body.length>210?body.slice(0,210).trimEnd()+"…":body)+'</p><div class="post-footer"><span class="author">'+realmAvatarMarkup(p.author_id,n,p.author_avatar_url)+'<span class="post-author-name">'+esc(n)+'</span></span><span class="post-footer-actions"><span class="read-label">TRANSMISSION ↗</span>'+(siteRole==="creator"?'<button type="button" class="mini-btn post-delete-btn" data-delete-post="'+esc(p.id)+'">DELETE</button>':"")+'</span></div></article>'}
 async function deletePost(id){if(siteRole!=="creator"){toast("Creator permission required.");return}if(!confirm("Delete this post permanently?"))return;const{error}=await db.rpc("creator_delete_post",{target_post_id:Number(id)});if(error){const message=String(error.message||"");if(/Could not find the function .*creator_delete_post|creator_delete_post.*schema cache|function .*creator_delete_post.*does not exist/i.test(message)){toast("Creator delete is not installed. Run creator-delete-post-setup.sql in Supabase SQL Editor.");return}toast(/Creator role required/i.test(message)?"Creator permission required.":(message||"Could not delete post."));return}toast("Post deleted.");await loadPosts()}
