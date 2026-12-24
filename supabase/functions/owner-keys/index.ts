@@ -85,6 +85,12 @@ Deno.serve(async (req) => {
         if (error || !updated) return reply({ error: "temporarily_unavailable" }, 503);
         return reply({ success: true, key: updated });
       }
+      if (action === "delete") {
+        const { data: deleted, error } = await admin.from("keys").delete().eq("id", id).select("id").maybeSingle();
+        if (error) return reply({ error: "temporarily_unavailable" }, 503);
+        if (!deleted) return reply({ error: "key_not_found" }, 404);
+        return reply({ success: true, deleted: true });
+      }
       if (!["revoke", "reset_binding"].includes(action)) return reply({ error: "bad_request" }, 400);
       const patch = action === "revoke" ? { revoked: true } : { bound_roblox_id: null };
       const { error } = await admin.from("keys").update(patch).eq("id", id);
