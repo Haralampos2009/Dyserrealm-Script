@@ -2008,3 +2008,67 @@ html[data-ui-theme="light"] #settings-form .x {
 
 /* Deliberately do not set body background/background-image here:
    the selected seasonal/site wallpaper must remain unchanged. */
+
+
+/* LIGHT THEME FIX: beat the seasonal opaque-surface overrides on non-Home pages.
+   Keep the seasonal wallpaper and transparent sections unchanged. */
+html[data-ui-theme="light"] body.feed-page .post-card,
+html[data-ui-theme="light"] body.library-page .script-card,
+html[data-ui-theme="light"] body.key-generator-page .key-panel,
+html[data-ui-theme="light"] body.key-generator-page .key-output,
+html[data-ui-theme="light"] body.key-generator-page .key-history,
+html[data-ui-theme="light"] body.key-generator-page .key-history-item,
+html[data-ui-theme="light"] body.key-generator-page .key-auth-card,
+html[data-ui-theme="light"] body.key-generator-page .key-locked,
+html[data-ui-theme="light"] body.executors-page .executor-hero,
+html[data-ui-theme="light"] body.executors-page .executor-toolbar,
+html[data-ui-theme="light"] body.executors-page .executor-filters,
+html[data-ui-theme="light"] body.executors-page .executor-filter,
+html[data-ui-theme="light"] body.executors-page .executor-card,
+html[data-ui-theme="light"] body.executors-page .executor-admin-panel,
+html[data-ui-theme="light"] body.executors-page .executor-add-form,
+html[data-ui-theme="light"][data-season-theme] body.feed-page .post-card,
+html[data-ui-theme="light"][data-season-theme] body.library-page .script-card,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page .key-panel,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page .key-output,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page .key-history,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page .key-history-item,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page .key-auth-card,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page .key-locked,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-hero,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-toolbar,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-filters,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-filter,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-card,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-admin-panel,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-add-form {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#202833!important;
+  border-color:#cbd5e1!important;
+  box-shadow:0 5px 20px rgba(15,23,42,.07)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+
+/* Make text dark inside those white panels, including the Executors hero. */
+html[data-ui-theme="light"] body.feed-page .post-card *,
+html[data-ui-theme="light"] body.library-page .script-card *,
+html[data-ui-theme="light"] body.key-generator-page :is(.key-panel,.key-output,.key-history,.key-history-item,.key-auth-card,.key-locked) *,
+html[data-ui-theme="light"] body.executors-page :is(.executor-hero,.executor-toolbar,.executor-filters,.executor-filter,.executor-card,.executor-admin-panel,.executor-add-form) * {
+  color:#202833!important;
+  -webkit-text-fill-color:#202833!important;
+  text-shadow:none!important;
+}
+
+/* Preserve the small status indicator and accent-colored active filter. */
+html[data-ui-theme="light"] body.executors-page .executor-hero .status-dot {
+  background:#0f9f8f!important;
+  box-shadow:0 0 12px rgba(15,159,143,.25)!important;
+}
+html[data-ui-theme="light"] body.executors-page .executor-filter.active {
+  background:#e7f5f2!important;
+  color:#087f72!important;
+  -webkit-text-fill-color:#087f72!important;
+}
