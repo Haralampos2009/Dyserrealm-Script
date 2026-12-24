@@ -41,7 +41,13 @@ async function loadHeaderAvatar(u){
    db.from("realm_cosmetics").select("id,category,symbol,style_key").eq("active",true)
   ]);
   if(token!==headerAvatarLookupToken||user?.id!==userId)return;
-  const savedPhoto=profileResult.data?.avatar_url||u.user_metadata?.avatar_url||"";
+  // Fail closed: never flash the old uploaded photo if cosmetic state could not be read.
+   if(profileResult.error||loadoutResult.error||catalogResult.error){
+    if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}
+    if(fallback){fallback.textContent=(name(u).trim()[0]||"R").toUpperCase();fallback.hidden=false}
+    return;
+   }
+   const savedPhoto=profileResult.data?.avatar_url||u.user_metadata?.avatar_url||"";
   const loadout=loadoutResult.data||{};
   const catalog=catalogResult.data||[];
   const avatarItem=catalog.find(x=>x.id===loadout.avatar_cosmetic_id);
