@@ -11,8 +11,8 @@ function avatarMarkup(p){
  const frameClass=safeStyle(frame,["frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose"]);
  const avatarClass=safeStyle(avatar,["avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit"]);
  const valid=p.avatar_url&&(String(p.avatar_url).startsWith("data:image/")||String(p.avatar_url).startsWith("https://"));
- const image=valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':'<span>'+esc(avatar?.symbol||safeInitial(p))+'</span>';
- return '<div class="profile-avatar '+(valid?"has-avatar ":"cosmetic-avatar ")+frameClass+' '+avatarClass+'">'+image+(valid&&avatar?.symbol?'<i class="profile-avatar-cosmetic-mark">'+esc(avatar.symbol)+'</i>':"")+'</div>';
+ const image=avatar?'<span class="profile-avatar-symbol">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':'<span>'+esc(safeInitial(p))+'</span>';
+ return '<div class="profile-avatar '+(avatar||!valid?"cosmetic-avatar ":"has-avatar ")+frameClass+' '+avatarClass+'">'+image+'</div>';
 }
 function backgroundClass(p){const item=cosmeticsById[loadoutFor(p).background_cosmetic_id];return safeStyle(item,["background-nebula","background-matrix","background-dusk","background-aurora","background-sunset","background-ocean","background-crimson"])}
 function equippedSummary(p){const l=loadoutFor(p);return [l.avatar_cosmetic_id,l.frame_cosmetic_id,l.background_cosmetic_id].map(id=>cosmeticsById[id]?.name).filter(Boolean)}
