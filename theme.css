@@ -2476,3 +2476,22 @@ html[data-ui-theme="light"][data-season-theme] body.library-page #script-filters
   -webkit-text-fill-color:#087f72!important;
   border-color:#17212b!important;
 }
+
+
+/* Preserve the original pink emphasis in the Script Library title. */
+html[data-ui-theme="light"] body.library-page #library .section-head h2 em,
+html[data-ui-theme="light"][data-season-theme] body.library-page #library .section-head h2 em {
+  color:#f19acb!important;
+  -webkit-text-fill-color:#f19acb!important;
+  text-shadow:0 0 18px rgba(241,154,203,.22)!important;
+}
+/* ALL FILES and the other library filters use the same light button style. */
+html[data-ui-theme="light"] body.library-page #library #script-filters .filter,
+html[data-ui-theme="light"][data-season-theme] body.library-page #library #script-filters .filter {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #17212b!important;
+  box-shadow:none!important;
+}
