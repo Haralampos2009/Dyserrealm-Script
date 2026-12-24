@@ -1793,3 +1793,79 @@ html[data-ui-theme="light"] #settings-form .settings-avatar-file-name {
 html[data-ui-theme="light"] #settings-form .settings-separator {
   border-color:#e2e8f0!important;
 }
+
+
+/* LIGHT THEME — white navigation strip with dark outlined navigation tabs. */
+html[data-ui-theme="light"] .topbar,
+html[data-ui-theme="light"] .topbar nav.site-tabs,
+html[data-ui-theme="light"] .topbar nav.site-tabs.open {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  border-color:#cbd5e1!important;
+  box-shadow:0 5px 22px rgba(15,23,42,.08)!important;
+  backdrop-filter:none!important;
+}
+html[data-ui-theme="light"] .topbar .site-tabs a {
+  color:#202833!important;
+  -webkit-text-fill-color:#202833!important;
+  border:1px solid #202833!important;
+  border-radius:6px!important;
+  background:#ffffff!important;
+}
+html[data-ui-theme="light"] .topbar .site-tabs a:hover {
+  color:#087f72!important;
+  -webkit-text-fill-color:#087f72!important;
+  background:#f1f5f9!important;
+  border-color:#111827!important;
+}
+html[data-ui-theme="light"] .topbar .site-tabs a.active-tab,
+html[data-ui-theme="light"] .topbar .site-tabs a[aria-current="page"] {
+  color:#087f72!important;
+  -webkit-text-fill-color:#087f72!important;
+  background:#e7f5f2!important;
+  border:1px solid #111827!important;
+}
+
+/* On non-Home pages, recolor only solid/opaque content panels.
+   Transparent sections and the page background remain untouched. */
+html[data-ui-theme="light"] body.feed-page .post-card,
+html[data-ui-theme="light"] body.library-page .script-card,
+html[data-ui-theme="light"] body.key-generator-page .key-panel,
+html[data-ui-theme="light"] body.key-generator-page .key-auth-card,
+html[data-ui-theme="light"] body.key-generator-page .key-history-item,
+html[data-ui-theme="light"] body.executors-page .executor-admin-panel,
+html[data-ui-theme="light"] body.executors-page .executor-add-form,
+html[data-ui-theme="light"] body.executors-page .executor-card {
+  background:#ffffff!important;
+  background-image:none!important;
+  color:#202833!important;
+  border-color:#d5dce4!important;
+  box-shadow:0 5px 20px rgba(15,23,42,.07)!important;
+}
+html[data-ui-theme="light"] body.feed-page .post-card :is(h1,h2,h3,h4,p,span,small,strong,b,div),
+html[data-ui-theme="light"] body.library-page .script-card :is(h1,h2,h3,h4,p,span,small,strong,b,div),
+html[data-ui-theme="light"] body.key-generator-page .key-panel :is(h1,h2,h3,h4,p,span,small,strong,b,div,label),
+html[data-ui-theme="light"] body.key-generator-page .key-auth-card :is(h1,h2,h3,h4,p,span,small,strong,b,div,label),
+html[data-ui-theme="light"] body.key-generator-page .key-history-item :is(h1,h2,h3,h4,p,span,small,strong,b,div),
+html[data-ui-theme="light"] body.executors-page .executor-admin-panel :is(h1,h2,h3,h4,p,span,small,strong,b,div,label),
+html[data-ui-theme="light"] body.executors-page .executor-add-form :is(h1,h2,h3,h4,p,span,small,strong,b,div,label),
+html[data-ui-theme="light"] body.executors-page .executor-card :is(h1,h2,h3,h4,p,span,small,strong,b,div,label) {
+  color:#202833!important;
+  -webkit-text-fill-color:#202833!important;
+  text-shadow:none!important;
+}
+html[data-ui-theme="light"] body.feed-page .post-card :is(a,button),
+html[data-ui-theme="light"] body.library-page .script-card :is(a,button),
+html[data-ui-theme="light"] body.key-generator-page .key-panel :is(a,button),
+html[data-ui-theme="light"] body.key-generator-page .key-auth-card :is(a,button),
+html[data-ui-theme="light"] body.executors-page .executor-card :is(a,button) {
+  color:#202833!important;
+}
+html[data-ui-theme="light"] body.key-generator-page .key-panel :is(input,textarea,select),
+html[data-ui-theme="light"] body.key-generator-page .key-auth-card :is(input,textarea,select),
+html[data-ui-theme="light"] body.executors-page .executor-add-form :is(input,textarea,select) {
+  background:#ffffff!important;
+  color:#202833!important;
+  border-color:#cbd5e1!important;
+}
