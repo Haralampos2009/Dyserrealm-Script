@@ -2440,3 +2440,39 @@ html[data-ui-theme="light"][data-season-theme] body.key-generator-page main.gene
   border:1px solid #cbd5e1!important;
   text-shadow:none!important;
 }
+
+
+/* SCRIPT LIBRARY LIGHT THEME: readable transparent hero text and filters. */
+html[data-ui-theme="light"] body.library-page #library .section-head .kicker,
+html[data-ui-theme="light"][data-season-theme] body.library-page #library .section-head .kicker,
+html[data-ui-theme="light"] body.library-page #library .section-head h2,
+html[data-ui-theme="light"][data-season-theme] body.library-page #library .section-head h2,
+html[data-ui-theme="light"] body.library-page #library .section-head h2 *,
+html[data-ui-theme="light"][data-season-theme] body.library-page #library .section-head h2 *,
+html[data-ui-theme="light"] body.library-page #library .section-head p,
+html[data-ui-theme="light"][data-season-theme] body.library-page #library .section-head p {
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.65)!important;
+}
+/* Filter buttons are white in light mode; selected filter uses a pale teal fill. */
+html[data-ui-theme="light"] body.library-page #script-filters .filter,
+html[data-ui-theme="light"][data-season-theme] body.library-page #script-filters .filter {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #17212b!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+html[data-ui-theme="light"] body.library-page #script-filters .filter.active,
+html[data-ui-theme="light"][data-season-theme] body.library-page #script-filters .filter.active {
+  background:#e7f5f2!important;
+  background-color:#e7f5f2!important;
+  color:#087f72!important;
+  -webkit-text-fill-color:#087f72!important;
+  border-color:#17212b!important;
+}
