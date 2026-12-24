@@ -57,7 +57,30 @@ Deno.serve(async (req) => {
             }
           }
         } catch {
-          // Keep the key list available even if Roblox lookup is temporarily down.
+          // Fall back to the single-user endpoint below.
+        }
+
+        // Fallback: resolve IDs individually if Roblox's batch endpoint rejects
+        // the request or omits users. This prevents valid bindings showing as Unknown.
+        const missingIds = userIds.filter((id) => !usernameById.has(id));
+        for (let i = 0; i < missingIds.length; i += 8) {
+          const batch = missingIds.slice(i, i + 8);
+          const results = await Promise.all(batch.map(async (id) => {
+            try {
+              const response = await fetch("https://users.roblox.com/v1/users/" + id);
+              if (!response.ok) return null;
+              const player = await response.json();
+              if (typeof player.name === "string" && player.name) {
+                return { id, name: player.name };
+              }
+            } catch {
+              // Preserve the key list if an individual lookup fails.
+            }
+            return null;
+          }));
+          for (const player of results) {
+            if (player) usernameById.set(player.id, player.name);
+          }
         }
       }
       return reply({
