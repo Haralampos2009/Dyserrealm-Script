@@ -27,12 +27,14 @@ async function loadProfiles(){
  const status=$("#profile-page-status");status.textContent="LOADING PLAYER CARDS…";
  const{data,error}=await db.from("realm_profiles").select("user_id,display_name,roblox_username,favorite_game,games,bio,avatar_url,social_links,created_at,updated_at").order("display_name",{ascending:true}).limit(500);
  if(error){status.textContent="Profiles database is not installed yet. Run profiles-setup.sql in Supabase SQL Editor.";$("#profile-directory").innerHTML='<div class="profile-empty">Setup required: open profiles-setup.sql in the repository and run it in Supabase SQL Editor.</div>';return}
- profiles=data||[];
  const [cosmeticResult,loadoutResult]=await Promise.all([db.from("realm_cosmetics").select("id,name,category,symbol,style_key").eq("active",true),db.from("realm_cosmetic_loadouts").select("user_id,avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id")]);
  cosmeticsById={};loadoutsByUser={};
+ const cosmeticsReady=!cosmeticResult.error&&!loadoutResult.error;
  if(!cosmeticResult.error)(cosmeticResult.data||[]).forEach(x=>cosmeticsById[x.id]=x);
  if(!loadoutResult.error)(loadoutResult.data||[]).forEach(x=>loadoutsByUser[x.user_id]=x);
- status.textContent=profiles.length+" PLAYER PROFILE"+(profiles.length===1?"":"S")+" IN THE REALM";renderDirectory();
+ // Do not render a saved photo until equipped cosmetics have been read successfully.
+ profiles=(data||[]).map(p=>cosmeticsReady?p:{...p,avatar_url:""});
+ status.textContent=profiles.length+" PLAYER PROFILE"+(profiles.length===1?"":"S")+" IN THE REALM"+(cosmeticsReady?"":" · COSMETICS NOT LOADED");renderDirectory();
  const id=new URLSearchParams(location.search).get("id");if(id){const p=profiles.find(x=>x.user_id===id);if(p)renderDetail(p);else status.textContent="Profile not found."}
 }
 async function loadOwnProfile(){if(!user)return;$("#profile-editor").hidden=false;$("#profile-settings-link").classList.remove("hidden");$("#profile-login-link").classList.add("hidden");const existing=profiles.find(p=>p.user_id===user.id);$("#profile-display-name").value=existing?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Realm member";$("#profile-roblox").value=existing?.roblox_username||user.user_metadata?.roblox_username||"";$("#profile-favorite-game").value=existing?.favorite_game||"";$("#profile-games").value=existing?.games||"";$("#profile-bio").value=existing?.bio||""}
