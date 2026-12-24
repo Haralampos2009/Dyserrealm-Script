@@ -2359,3 +2359,49 @@ html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-car
   background:#f1f5f9!important;
   background-color:#f1f5f9!important;
 }
+
+
+/* KEY GENERATOR LIGHT THEME: readable key fields and action buttons. */
+html[data-ui-theme="light"] body.key-generator-page .key-history-key,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page .key-history-key,
+html[data-ui-theme="light"] body.key-generator-page #key-output,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page #key-output {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #cbd5e1!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html[data-ui-theme="light"] body.key-generator-page button#issued-keys-refresh,
+html[data-ui-theme="light"] body.key-generator-page button#copy-key,
+html[data-ui-theme="light"] body.key-generator-page button.issued-copy,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page button#issued-keys-refresh,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page button#copy-key,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page button.issued-copy {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #17212b!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+html[data-ui-theme="light"] body.key-generator-page button#issued-keys-refresh *,
+html[data-ui-theme="light"] body.key-generator-page button#copy-key *,
+html[data-ui-theme="light"] body.key-generator-page button.issued-copy *,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page button#issued-keys-refresh *,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page button#copy-key *,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page button.issued-copy * {
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+}
+html[data-ui-theme="light"] body.key-generator-page .key-history-label,
+html[data-ui-theme="light"][data-season-theme] body.key-generator-page .key-history-label {
+  color:#475569!important;
+  -webkit-text-fill-color:#475569!important;
+}
