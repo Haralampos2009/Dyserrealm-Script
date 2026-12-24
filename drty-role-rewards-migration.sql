@@ -21,9 +21,10 @@ end; $$;
 
 create or replace function public.set_realm_role_daily_reward(p_role text,p_reward integer)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare v_role text;
+declare v_role text := 'user';
 begin
  select lower(coalesce(sr.role,'user')) into v_role from public.site_roles sr where sr.user_id=auth.uid();
+ v_role := coalesce(v_role,'user');
  if v_role not in ('creator','admin') then raise exception 'not_authorized'; end if;
  if p_role not in ('user','creator','admin') or p_reward is null or p_reward < 0 or p_reward > 1000000 then raise exception 'invalid_reward'; end if;
  insert into public.realm_role_daily_rewards(role,daily_reward,updated_at) values(p_role,p_reward,now())
