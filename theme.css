@@ -2178,3 +2178,38 @@ html[data-ui-theme="light"][data-season-theme] body #home .hero .actions #hero-w
   box-shadow:none!important;
   text-shadow:none!important;
 }
+
+
+/* HIGH-CONTRAST HOME CTA: force its label and surface to remain visible. */
+html[data-ui-theme="light"] #home .hero .actions button#hero-write,
+html[data-ui-theme="light"][data-season-theme] #home .hero .actions button#hero-write {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:190px!important;
+  min-height:62px!important;
+  padding:18px 22px!important;
+  opacity:1!important;
+  visibility:visible!important;
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#111827!important;
+  -webkit-text-fill-color:#111827!important;
+  font-size:13px!important;
+  font-weight:800!important;
+  letter-spacing:1px!important;
+  line-height:1.2!important;
+  border:1.5px solid #111827!important;
+  border-radius:12px!important;
+  box-shadow:0 2px 0 rgba(17,24,39,.12)!important;
+  text-shadow:none!important;
+  filter:none!important;
+}
+html[data-ui-theme="light"] #home .hero .actions button#hero-write *,
+html[data-ui-theme="light"][data-season-theme] #home .hero .actions button#hero-write * {
+  color:#111827!important;
+  -webkit-text-fill-color:#111827!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
