@@ -1,27 +1,28 @@
 (()=>{"use strict";
 const SUPABASE_URL="https://krractyhrblivsejrpdm.supabase.co",KEY="sb_publishable_tFu5Dd07GWrVAS7p6_rcFQ_rgKhNqSg";
 const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let db,user=null,items=[],owned=new Set(),balance=0,category="all",loadout={};
+let db,user=null,items=[],owned=new Set(),balance=0,category="all",loadout={},ownAvatarUrl="";
 const categoryName={avatar:"AVATAR",frame:"FRAME",background:"BACKGROUND"};
 function status(message){$("#cosmetic-status").textContent=message}
-function preview(item){const style=esc(item.style_key);return '<div class="cosmetic-preview '+style+'">'+(item.symbol?'<span class="preview-symbol">'+esc(item.symbol)+'</span>':'<span class="preview-symbol">D<span style="color:var(--green)">_</span></span>')+'</div>'}
+function preview(item){const style=esc(item.style_key);const image=item.id==="avatar-uploaded"&&ownAvatarUrl?'<img class="uploaded-avatar-preview" src="'+esc(ownAvatarUrl)+'" alt="Your uploaded avatar">':item.symbol?'<span class="preview-symbol">'+esc(item.symbol)+'</span>':'<span class="preview-symbol">D<span style="color:var(--green)">_</span></span>';return '<div class="cosmetic-preview '+style+'">'+image+'</div>'}
 function render(){
  const visible=items.filter(item=>(category==="all"||item.category===category||category==="owned"&&owned.has(item.id))&&(category!=="owned"||owned.has(item.id)));
  $("#cosmetic-grid").innerHTML=visible.length?visible.map(item=>{
   const isOwned=owned.has(item.id),equipped=loadout[item.category+"_cosmetic_id"]===item.id;
-  const action=isOwned?'<button class="btn '+(equipped?'primary':'outline')+'" data-equip="'+esc(item.id)+'" data-kind="'+esc(item.category)+'">'+(equipped?'EQUIPPED':'EQUIP')+'</button>':'<button class="btn primary" data-buy="'+esc(item.id)+'">BUY '+Number(item.price).toLocaleString()+' DRTY</button>';
+  const action=isOwned?'<button class="btn '+(equipped?'primary':'outline')+'" data-equip="'+esc(item.id)+'" data-kind="'+esc(item.category)+'">'+(equipped?'EQUIPPED':'EQUIP')+'</button>':'<button class="btn primary" data-buy="'+esc(item.id)+'">'+(Number(item.price)===0?'GET FREE':'BUY '+Number(item.price).toLocaleString()+' DRTY')+'</button>';
   return '<article class="cosmetic-card">'+preview(item)+'<div class="cosmetic-meta"><span>'+categoryName[item.category]+'</span><span>'+Number(item.price).toLocaleString()+' DRTY</span></div><div class="cosmetic-name">'+esc(item.name)+'</div><div class="cosmetic-desc">'+esc(item.description)+'</div>'+(isOwned?'<div class="cosmetic-owned">✓ IN YOUR INVENTORY</div>':'')+'<div class="cosmetic-actions">'+action+'</div></article>'
  }).join(""):'<div class="cosmetic-empty">Nothing here yet. Check another collection.</div>';
 }
 async function refreshAccount(){
  if(!user){$("#wallet-balance").textContent="LOG IN";$("#daily-claim").disabled=true;$("#daily-copy").textContent="Log in to collect daily coins.";return true}
- const [wallet,inventory,equipment]=await Promise.all([
+ const [wallet,inventory,equipment,profile]=await Promise.all([
   db.from("realm_wallets").select("balance,last_daily_claim").eq("user_id",user.id).maybeSingle(),
   db.from("realm_user_cosmetics").select("cosmetic_id").eq("user_id",user.id),
-  db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id").eq("user_id",user.id).maybeSingle()
+  db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id").eq("user_id",user.id).maybeSingle(),
+  db.from("realm_profiles").select("avatar_url").eq("user_id",user.id).maybeSingle()
  ]);
  if(wallet.error||inventory.error||equipment.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return false}
- balance=Number(wallet.data?.balance||0);owned=new Set((inventory.data||[]).map(x=>x.cosmetic_id));loadout=equipment.data||{};
+ balance=Number(wallet.data?.balance||0);owned=new Set((inventory.data||[]).map(x=>x.cosmetic_id));loadout=equipment.data||{};ownAvatarUrl=String(profile.data?.avatar_url||user.user_metadata?.avatar_url||"");if(ownAvatarUrl)owned.add("avatar-uploaded");else owned.delete("avatar-uploaded");
  $("#wallet-balance").textContent=balance.toLocaleString();
  const today=new Date().toISOString().slice(0,10),claimed=wallet.data?.last_daily_claim===today;
  $("#daily-claim").disabled=claimed;$("#daily-claim").textContent=claimed?"CLAIMED TODAY":"CLAIM DRTY";
@@ -66,7 +67,7 @@ async function init(){
  if(user){$("#cosmetics-user-label").textContent=user.user_metadata?.display_name||user.email?.split("@")[0]||"Realm member";$("#cosmetics-login").classList.add("hidden")}
  const catalog=await db.from("realm_cosmetics").select("id,name,category,price,symbol,style_key,description").eq("active",true).order("price");
  if(catalog.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return}
- items=catalog.data||[];const accountReady=await refreshAccount();if(!user)render();if(accountReady!==false)status("CATALOG ONLINE · "+items.length+" ITEMS");
+ items=(catalog.data||[]).filter(x=>x.id!=="avatar-uploaded");items.push({id:"avatar-uploaded",name:"My Previous Avatar",category:"avatar",price:0,symbol:"",style_key:"avatar-uploaded",description:"Your personal uploaded profile photo, saved here so you can equip it again anytime.",active:true});const accountReady=await refreshAccount();if(!user)render();if(accountReady!==false)status("CATALOG ONLINE · "+items.length+" ITEMS");
  $("#cosmetic-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".cosmetic-tab").forEach(x=>x.classList.toggle("active",x===b));render()});
  $("#cosmetic-grid").addEventListener("click",async e=>{
   const buy=e.target.closest("[data-buy]"),equip=e.target.closest("[data-equip]");if(!buy&&!equip)return;
