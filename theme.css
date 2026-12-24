@@ -1614,13 +1614,13 @@ html[data-ui-theme="light"] .empty,
 html[data-ui-theme="light"] .notice,
 html[data-ui-theme="light"] .toast,
 html[data-ui-theme="light"] .settings-sidebar {
- background:rgba(245,249,255,.88)!important;
- border-color:rgba(180,198,220,.72)!important;
+ background:#FFFFFF!important;
+ border-color:#E5E7EB!important;
  box-shadow:0 12px 35px rgba(0,0,0,.12)!important;
 }
 html[data-ui-theme="light"] .settings-appearance-card iframe,
 html[data-ui-theme="light"] .settings-key-embed iframe {
- border-color:rgba(180,198,220,.72)!important;
+ border-color:#E5E7EB!important;
 }
 .ui-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
 .ui-theme-option{position:relative;display:flex;flex-direction:column;gap:8px;padding:13px;border:1px solid rgba(100,130,145,.28);border-radius:12px;background:rgba(0,20,25,.22);cursor:pointer}
