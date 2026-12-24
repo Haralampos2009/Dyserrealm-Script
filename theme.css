@@ -2131,3 +2131,36 @@ html[data-ui-theme="light"][data-season-theme] body .topbar .account #user-label
   -webkit-text-fill-color:#17212b!important;
   border-color:#cbd5e1!important;
 }
+
+
+/* LIGHT THEME — header account buttons and Feed ALL filters. */
+html[data-ui-theme="light"] body .topbar .account button#login-open,
+html[data-ui-theme="light"] body .topbar .account button#signup-open,
+html[data-ui-theme="light"] body .topbar .account button#settings-open,
+html[data-ui-theme="light"] body .topbar .account button#logout-button,
+html[data-ui-theme="light"] body .topbar .account button#mobile-menu,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account button#login-open,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account button#signup-open,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account button#settings-open,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account button#logout-button,
+html[data-ui-theme="light"][data-season-theme] body .topbar .account button#mobile-menu {
+  background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;
+  color:#17212b!important;-webkit-text-fill-color:#17212b!important;
+  border:1px solid #17212b!important;box-shadow:none!important;text-shadow:none!important;
+}
+html[data-ui-theme="light"] body.feed-page #post-filters .filter,
+html[data-ui-theme="light"] body.feed-page #script-filters .filter,
+html[data-ui-theme="light"][data-season-theme] body.feed-page #post-filters .filter,
+html[data-ui-theme="light"][data-season-theme] body.feed-page #script-filters .filter {
+  background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;
+  color:#17212b!important;-webkit-text-fill-color:#17212b!important;
+  border:1px solid #17212b!important;box-shadow:none!important;text-shadow:none!important;
+}
+html[data-ui-theme="light"] body.feed-page #post-filters .filter.active,
+html[data-ui-theme="light"] body.feed-page #script-filters .filter.active,
+html[data-ui-theme="light"][data-season-theme] body.feed-page #post-filters .filter.active,
+html[data-ui-theme="light"][data-season-theme] body.feed-page #script-filters .filter.active {
+  background:#e7f5f2!important;background-color:#e7f5f2!important;
+  color:#087f72!important;-webkit-text-fill-color:#087f72!important;
+  border:1px solid #17212b!important;
+}
