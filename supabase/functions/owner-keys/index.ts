@@ -32,7 +32,40 @@ Deno.serve(async (req) => {
             if (search) query = query.or("key.ilike.%"+search+"%,bound_roblox_id.eq."+(/^\d+$/.test(search) ? search : "0"));
       const { data, error } = await query;
       if (error) return reply({ error: "temporarily_unavailable" }, 503);
-      return reply({ keys: data || [] });
+
+      // Keys store the Roblox UserId, not the player's display name.
+      // Resolve all IDs in one Roblox API request so the management table
+      // can show the actual username instead of "Unknown username".
+      const keys = data || [];
+      const userIds = [...new Set(keys
+        .map((item: { bound_roblox_id?: number | string | null }) => Number(item.bound_roblox_id))
+        .filter((id: number) => Number.isSafeInteger(id) && id > 0))];
+      const usernameById = new Map<number, string>();
+      if (userIds.length) {
+        try {
+          const robloxResponse = await fetch("https://users.roblox.com/v1/users", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ userIds, excludeBannedUsers: false }),
+          });
+          if (robloxResponse.ok) {
+            const robloxData = await robloxResponse.json();
+            for (const player of (Array.isArray(robloxData.data) ? robloxData.data : [])) {
+              if (Number.isSafeInteger(player.id) && typeof player.name === "string" && player.name) {
+                usernameById.set(player.id, player.name);
+              }
+            }
+          }
+        } catch {
+          // Keep the key list available even if Roblox lookup is temporarily down.
+        }
+      }
+      return reply({
+        keys: keys.map((item: { bound_roblox_id?: number | string | null }) => ({
+          ...item,
+          bound_roblox_username: usernameById.get(Number(item.bound_roblox_id)) || null,
+        })),
+      });
     }
 
     if (req.method === "POST") {
