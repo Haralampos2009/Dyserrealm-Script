@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261024-seasonal1"><link rel="stylesheet" href="theme.css?v=20261223-script-discounts1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cosmetics.js?v=20261224-drty-manual-grants1" defer></script>
+<script src="cosmetics.js?v=20261224-global-avatar-looks2" defer></script>
 <script src="season-theme.js?v=20261026-shared1"></script>
 <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("cosmetics-embed");</script>
 <style>
@@ -51,6 +51,20 @@ html.cosmetics-embed .cosmetic-grid{grid-template-columns:repeat(auto-fit,minmax
 .cosmetic-preview.background-nebula{background:radial-gradient(ellipse at 25% 30%,#b071ff99,transparent 45%),radial-gradient(ellipse at 80% 75%,#4353a8aa,transparent 50%),#080713}
 .cosmetic-preview.background-matrix{background:repeating-linear-gradient(90deg,#0b2414 0 2px,#07100b 2px 9px);box-shadow:inset 0 0 30px #43ff7a66}
 .cosmetic-preview.background-dusk{background:linear-gradient(135deg,#25133c,#6b3b82 55%,#11101d)}
+.cosmetic-preview.background-aurora{background:radial-gradient(ellipse at 20% 20%,#42e6d9,transparent 48%),linear-gradient(135deg,#10172a,#28143c)}
+.cosmetic-preview.background-sunset{background:linear-gradient(135deg,#411c42,#b45b49 52%,#171326)}
+.cosmetic-preview.background-ocean{background:radial-gradient(ellipse at 50% 0%,#287fae,transparent 60%),linear-gradient(135deg,#071d32,#101327)}
+.cosmetic-preview.background-crimson{background:radial-gradient(ellipse at 80% 10%,#ff4d6d,transparent 55%),linear-gradient(135deg,#260b18,#120d19)}
+.cosmetic-preview.frame-cyber{outline:3px solid #48f4e8;outline-offset:-8px;box-shadow:inset 0 0 25px #48f4e855}
+.cosmetic-preview.frame-crystal{outline:3px double #c9b8ff;outline-offset:-8px;box-shadow:inset 0 0 25px #c9b8ff66}
+.cosmetic-preview.frame-flame{outline:3px solid #ff704f;outline-offset:-8px;box-shadow:inset 0 0 25px #ff704f55}
+.cosmetic-preview.frame-ice{outline:3px solid #83dfff;outline-offset:-8px;box-shadow:inset 0 0 25px #83dfff55}
+.cosmetic-preview.frame-rose{outline:3px solid #ff83c8;outline-offset:-8px;box-shadow:inset 0 0 25px #ff83c855}
+.cosmetic-preview.avatar-circuit{filter:drop-shadow(0 0 12px #47f6e8)}
+.cosmetic-preview.avatar-ember{filter:drop-shadow(0 0 12px #ff754f)}
+.cosmetic-preview.avatar-void{filter:drop-shadow(0 0 12px #9d68ff)}
+.cosmetic-preview.avatar-frost{filter:drop-shadow(0 0 12px #8bdfff)}
+.cosmetic-preview.avatar-orbit{filter:drop-shadow(0 0 12px #d6a5ff)}
 .cosmetic-name{font-weight:700;font-size:15px}.cosmetic-desc{color:var(--muted);font-size:11px;min-height:32px}
 .cosmetic-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font:10px var(--mono);color:#c6a6ff}
 .cosmetic-actions{display:flex;gap:7px;margin-top:auto}.cosmetic-actions button{flex:1}
