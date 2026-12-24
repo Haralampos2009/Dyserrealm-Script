@@ -1597,30 +1597,22 @@ html[data-season-theme="newyear"] body .filters .filter.active {color:#ffd36e!im
 html:not(.avatar-session-ready) .header-profile{visibility:hidden!important}
 
 
-/* Interface theme changes panel surfaces only. Background image, page canvas, text, buttons and effects stay unchanged. */
-html[data-ui-theme="light"] .hero,
-html[data-ui-theme="light"] .section,
-html[data-ui-theme="light"] .closing,
-html[data-ui-theme="light"] .key-panel,
-html[data-ui-theme="light"] .settings-workspace,
-html[data-ui-theme="light"] .settings-profile-card,
-html[data-ui-theme="light"] .settings-appearance-card,
-html[data-ui-theme="light"] .settings-security-card,
-html[data-ui-theme="light"] .settings-role-area,
-html[data-ui-theme="light"] .post-card,
-html[data-ui-theme="light"] .script-card,
-html[data-ui-theme="light"] .modal-card,
-html[data-ui-theme="light"] .empty,
-html[data-ui-theme="light"] .notice,
-html[data-ui-theme="light"] .toast,
-html[data-ui-theme="light"] .settings-sidebar {
- background:#FFFFFF!important;
- border-color:#E5E7EB!important;
- box-shadow:0 12px 35px rgba(0,0,0,.12)!important;
+/* Light mode: ONLY the navigation bar and settings panels become pure white. */
+html[data-ui-theme="light"] .topbar,
+html[data-ui-theme="light"] #settings-modal .modal-card,
+html[data-ui-theme="light"] #settings-modal .settings-sidebar,
+html[data-ui-theme="light"] #settings-modal .settings-workspace,
+html[data-ui-theme="light"] #settings-modal .settings-profile-card,
+html[data-ui-theme="light"] #settings-modal .settings-appearance-card,
+html[data-ui-theme="light"] #settings-modal .settings-security-card,
+html[data-ui-theme="light"] #settings-modal .settings-role-area {
+  background:#FFFFFF!important;
+  border-color:#E5E7EB!important;
+  box-shadow:0 12px 35px rgba(0,0,0,.12)!important;
 }
-html[data-ui-theme="light"] .settings-appearance-card iframe,
-html[data-ui-theme="light"] .settings-key-embed iframe {
- border-color:#E5E7EB!important;
+html[data-ui-theme="light"] #settings-modal .settings-appearance-card iframe,
+html[data-ui-theme="light"] #settings-modal .settings-key-embed iframe {
+  border-color:#E5E7EB!important;
 }
 .ui-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
 .ui-theme-option{position:relative;display:flex;flex-direction:column;gap:8px;padding:13px;border:1px solid rgba(100,130,145,.28);border-radius:12px;background:rgba(0,20,25,.22);cursor:pointer}
