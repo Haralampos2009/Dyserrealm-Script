@@ -6,7 +6,7 @@ const categoryName={avatar:"AVATAR",frame:"FRAME",background:"BACKGROUND"};
 function status(message){$("#cosmetic-status").textContent=message}
 function preview(item){const style=esc(item.style_key);const image=item.id==="avatar-uploaded"&&ownAvatarUrl?'<img class="uploaded-avatar-preview" src="'+esc(ownAvatarUrl)+'" alt="Your uploaded avatar">':item.symbol?'<span class="preview-symbol">'+esc(item.symbol)+'</span>':'<span class="preview-symbol">D<span style="color:var(--green)">_</span></span>';return '<div class="cosmetic-preview '+style+'">'+image+'</div>'}
 function render(){
- const visible=items.filter(item=>(category==="all"||item.category===category||category==="owned"&&owned.has(item.id))&&(category!=="owned"||owned.has(item.id)));
+ const visible=items.filter(item=>(item.id!=="avatar-uploaded"||!!ownAvatarUrl)&&(category==="all"||item.category===category||category==="owned"&&owned.has(item.id))&&(category!=="owned"||owned.has(item.id)));
  $("#cosmetic-grid").innerHTML=visible.length?visible.map(item=>{
   const isOwned=owned.has(item.id),equipped=loadout[item.category+"_cosmetic_id"]===item.id;
   const action=isOwned?'<button class="btn '+(equipped?'primary':'outline')+'" data-equip="'+esc(item.id)+'" data-kind="'+esc(item.category)+'">'+(equipped?'EQUIPPED':'EQUIP')+'</button>':'<button class="btn primary" data-buy="'+esc(item.id)+'">'+(Number(item.price)===0?'GET FREE':'BUY '+Number(item.price).toLocaleString()+' DRTY')+'</button>';
