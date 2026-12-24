@@ -2298,3 +2298,32 @@ html[data-ui-theme="light"][data-season-theme] body #home .hero .orb * {
   opacity:1!important;
   visibility:visible!important;
 }
+
+
+/* HOME LIGHT THEME: white typography on transparent hero/closing areas.
+   The D/R orb and the two filled hero action buttons retain their own styling. */
+html[data-ui-theme="light"] body #home .hero > div:first-child > :not(.actions),
+html[data-ui-theme="light"][data-season-theme] body #home .hero > div:first-child > :not(.actions),
+html[data-ui-theme="light"] body #home .hero > div:first-child > :not(.actions) *,
+html[data-ui-theme="light"][data-season-theme] body #home .hero > div:first-child > :not(.actions) *,
+html[data-ui-theme="light"] body #home .hero .orb-area > small,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .orb-area > small,
+html[data-ui-theme="light"] body #home .hero .hero-index,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .hero-index,
+html[data-ui-theme="light"] body #home .closing,
+html[data-ui-theme="light"][data-season-theme] body #home .closing,
+html[data-ui-theme="light"] body #home .closing *,
+html[data-ui-theme="light"][data-season-theme] body #home .closing * {
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.55)!important;
+}
+/* Keep the original dark-theme D/R orb completely untouched. */
+html[data-ui-theme="light"] body #home .hero .orb,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .orb,
+html[data-ui-theme="light"] body #home .hero .orb *,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .orb * {
+  color:#aafff0!important;
+  -webkit-text-fill-color:#aafff0!important;
+  text-shadow:none!important;
+}
