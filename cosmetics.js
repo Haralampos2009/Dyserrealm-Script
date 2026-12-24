@@ -24,9 +24,20 @@ async function refreshAccount(){
  balance=Number(wallet.data?.balance||0);owned=new Set((inventory.data||[]).map(x=>x.cosmetic_id));loadout=equipment.data||{};
  $("#wallet-balance").textContent=balance.toLocaleString();
  const today=new Date().toISOString().slice(0,10),claimed=wallet.data?.last_daily_claim===today;
- $("#daily-claim").disabled=claimed;$("#daily-claim").textContent=claimed?"CLAIMED TODAY":"CLAIM +25";
- $("#daily-copy").textContent=claimed?"Come back tomorrow for another reward.":"Claim 25 coins once per day.";
+ $("#daily-claim").disabled=claimed;$("#daily-claim").textContent=claimed?"CLAIMED TODAY":"CLAIM DRTY";
+ $("#daily-copy").textContent=claimed?"Come back tomorrow for another reward.":"Your daily DRTY reward depends on your site role.";
  render();return true;
+}
+async function loadRoleRewards(){
+ const panel=$("#role-rewards-panel");if(!panel||!user)return;
+ const roleResult=await db.from("site_roles").select("role").eq("user_id",user.id).maybeSingle();
+ const role=String(roleResult.data?.role||"user").toLowerCase();
+ if(roleResult.error||!["creator","admin"].includes(role)){panel.hidden=true;return}
+ const result=await db.rpc("get_realm_role_daily_rewards");
+ if(result.error){panel.hidden=false;panel.innerHTML='<div class="kicker">ROLE DAILY PAYOUTS</div><p class="cosmetic-status">Run drty-role-rewards-migration.sql in Supabase SQL Editor to enable role rewards.</p>';return}
+ panel.hidden=false;const rewards=result.data||[];
+ panel.innerHTML='<div class="kicker">CREATOR CONSOLE / DRTY DAILY PAYOUTS</div><p class="role-rewards-help">Set how many DRTY each role receives once per day.</p><div class="role-rewards-grid">'+["user","creator","admin"].map(name=>{const row=rewards.find(x=>x.role===name),amount=Number(row?.daily_reward??0);return '<label class="role-reward-field"><span>'+name.toUpperCase()+'</span><input type="number" min="0" max="1000000" step="1" value="'+amount+'" data-role-reward="'+name+'"><small>DRTY / DAY</small></label>'}).join("")+'</div><button class="btn primary" id="save-role-rewards" type="button">SAVE DAILY PAYOUTS</button><div id="role-rewards-status" class="cosmetic-status" role="status"></div>';
+ $("#save-role-rewards").onclick=async()=>{const button=$("#save-role-rewards"),msg=$("#role-rewards-status");button.disabled=true;msg.textContent="SAVING…";try{for(const field of panel.querySelectorAll("[data-role-reward]")){const amount=Number(field.value),targetRole=field.dataset.roleReward;if(!Number.isInteger(amount)||amount<0||amount>1000000)throw new Error("Enter a whole number from 0 to 1,000,000 for every role.");const saved=await db.rpc("set_realm_role_daily_reward",{p_role:targetRole,p_reward:amount});if(saved.error)throw saved.error;}msg.textContent="DAILY DRTY PAYOUTS SAVED.";}catch(error){msg.textContent=error.message||"Could not save payouts."}finally{button.disabled=false}};
 }
 async function init(){
  if(!window.supabase?.createClient){status("Supabase could not load. Refresh and try again.");return}
@@ -40,11 +51,12 @@ async function init(){
  $("#cosmetic-grid").addEventListener("click",async e=>{
   const buy=e.target.closest("[data-buy]"),equip=e.target.closest("[data-equip]");if(!buy&&!equip)return;
   if(!user){status("Log in first to collect coins and use the store.");return}
-  if(buy){buy.disabled=true;const r=await db.rpc("buy_realm_cosmetic",{p_cosmetic_id:buy.dataset.buy});if(r.error){status(r.error.message==="not_enough_coins"?"Not enough Realm Coins. Claim your daily reward and try again.":r.error.message);buy.disabled=false;return}status("ITEM ADDED TO YOUR INVENTORY.");}
+  if(buy){buy.disabled=true;const r=await db.rpc("buy_realm_cosmetic",{p_cosmetic_id:buy.dataset.buy});if(r.error){status(r.error.message==="not_enough_coins"?"Not enough DRTY. Claim your daily reward and try again.":r.error.message);buy.disabled=false;return}status("ITEM ADDED TO YOUR INVENTORY.");}
   if(equip){equip.disabled=true;const r=await db.rpc("equip_realm_cosmetic",{p_category:equip.dataset.kind,p_cosmetic_id:equip.dataset.equip});if(r.error){status(r.error.message||"Could not equip item.");equip.disabled=false;return}status("PROFILE LOOK UPDATED.");}
   await refreshAccount();
  });
- $("#daily-claim").addEventListener("click",async()=>{if(!user){status("Log in first to claim your daily reward.");return}const b=$("#daily-claim");b.disabled=true;const r=await db.rpc("claim_daily_realm_coins");if(r.error){status(r.error.message||"Could not claim daily reward.");b.disabled=false;return}if(!r.data?.success){status("Daily reward already claimed. Come back tomorrow.");}else{status("+"+r.data.reward+" REALM COINS ADDED.");}await refreshAccount()});
+ $("#daily-claim").addEventListener("click",async()=>{if(!user){status("Log in first to claim your daily reward.");return}const b=$("#daily-claim");b.disabled=true;const r=await db.rpc("claim_daily_realm_coins");if(r.error){status(r.error.message||"Could not claim daily reward.");b.disabled=false;return}if(!r.data?.success){status("Daily reward already claimed. Come back tomorrow.");}else{status("+"+r.data.reward+" DRTY ADDED.");}await refreshAccount()});
+ await loadRoleRewards();
  $("#cosmetics-menu").onclick=()=>document.querySelector(".site-tabs").classList.toggle("open");
  document.querySelectorAll(".site-tabs a").forEach(a=>a.onclick=()=>document.querySelector(".site-tabs").classList.remove("open"));
  db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$("#cosmetics-login").classList.toggle("hidden",!!user);$("#cosmetics-user-label").textContent=user?.user_metadata?.display_name||user?.email?.split("@")[0]||"";refreshAccount()});
