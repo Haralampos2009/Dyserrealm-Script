@@ -1584,3 +1584,10 @@ html[data-season-theme="newyear"] body .filters .filter.active {color:#ffd36e!im
 .header-profile.frame-ice{border:3px solid #83dfff;box-shadow:0 0 12px #83dfffaa}
 .header-profile.frame-rose{border:3px solid #ff83c8;box-shadow:0 0 12px #ff83c8aa}
 .header-profile[data-cosmetic-symbol]:not([data-cosmetic-symbol=''])::after{content:attr(data-cosmetic-symbol);position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:#100d18;border:1px solid #b5ff3b;color:#b5ff3b;font-size:10px;line-height:1}
+
+/* Selected avatar cosmetics replace the uploaded profile picture */
+.profile-avatar.cosmetic-avatar{display:grid;place-items:center}
+.profile-avatar.cosmetic-avatar .profile-avatar-symbol{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;font-size:clamp(34px,6vw,58px);line-height:1;background:radial-gradient(circle at 35% 25%,#b071ff55,transparent 58%),linear-gradient(145deg,#171022,#080710)}
+.realm-user-avatar .realm-selected-avatar{font-size:inherit;line-height:1}
+.header-cosmetic-avatar{display:grid!important;place-items:center;width:100%;height:100%;font-size:22px;line-height:1}
+.header-profile[data-cosmetic-symbol]:not([data-cosmetic-symbol=''])::after{content:none!important}
