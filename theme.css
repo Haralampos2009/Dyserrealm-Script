@@ -1623,3 +1623,70 @@ html[data-ui-theme="light"] #settings-modal .settings-key-embed iframe {
 .ui-theme-swatch-dark{background:#101820;border:1px solid #34434c}.ui-theme-swatch-dark i{background:#253943}.ui-theme-swatch-dark i:first-child{background:#27cbb0}
 .ui-theme-swatch-light{background:#e8f1f1;border:1px solid #b6c8c9}.ui-theme-swatch-light i{background:#fff;border:1px solid #cbd9d9}.ui-theme-swatch-light i:first-child{background:#159b91}
 @media(max-width:520px){.ui-theme-grid{grid-template-columns:1fr 1fr}.ui-theme-option{padding:10px}}
+
+
+/* Light theme details: settings navigation, its buttons, and readable dark typography. */
+html[data-ui-theme="light"] .topbar .brand,
+html[data-ui-theme="light"] .topbar .brand small,
+html[data-ui-theme="light"] .topbar nav.site-tabs a,
+html[data-ui-theme="light"] .topbar .account #user-label,
+html[data-ui-theme="light"] .topbar .account #user-label *,
+html[data-ui-theme="light"] .topbar .account #header-profile {
+  color:#18212B!important;
+  -webkit-text-fill-color:#18212B!important;
+}
+html[data-ui-theme="light"] .topbar nav.site-tabs a.active-tab,
+html[data-ui-theme="light"] .topbar nav.site-tabs a[aria-current="page"] {
+  color:#087F72!important;
+  -webkit-text-fill-color:#087F72!important;
+  background:#E7F5F2!important;
+  border-color:#159B91!important;
+}
+html[data-ui-theme="light"] #settings-modal .settings-sidebar,
+html[data-ui-theme="light"] #settings-modal .settings-workspace,
+html[data-ui-theme="light"] #settings-modal .settings-page-heading,
+html[data-ui-theme="light"] #settings-modal .settings-tab-panel,
+html[data-ui-theme="light"] #settings-modal .settings-nav-label,
+html[data-ui-theme="light"] #settings-modal .settings-sidebar-brand,
+html[data-ui-theme="light"] #settings-modal .settings-sidebar-bottom {
+  background:#FFFFFF!important;
+  color:#202833!important;
+}
+html[data-ui-theme="light"] #settings-modal :is(h1,h2,h3,h4,strong,b,p,label,small,span,div,kbd,code) {
+  color:#202833!important;
+}
+html[data-ui-theme="light"] #settings-modal .kicker,
+html[data-ui-theme="light"] #settings-modal .settings-nav-label {
+  color:#526171!important;
+}
+html[data-ui-theme="light"] #settings-modal .settings-nav-item,
+html[data-ui-theme="light"] #settings-modal button:not(.btn.primary):not(.x),
+html[data-ui-theme="light"] #settings-modal .btn.ghost,
+html[data-ui-theme="light"] #settings-modal .btn.outline {
+  background:#FFFFFF!important;
+  color:#202833!important;
+  -webkit-text-fill-color:#202833!important;
+  border-color:#D5DCE4!important;
+}
+html[data-ui-theme="light"] #settings-modal .settings-nav-item:hover,
+html[data-ui-theme="light"] #settings-modal .settings-nav-item.active,
+html[data-ui-theme="light"] #settings-modal button:not(.btn.primary):not(.x):hover {
+  background:#F1F5F9!important;
+  color:#111827!important;
+  border-color:#159B91!important;
+}
+html[data-ui-theme="light"] #settings-modal .btn.primary {
+  color:#10231F!important;
+  -webkit-text-fill-color:#10231F!important;
+}
+html[data-ui-theme="light"] #settings-modal :is(input,textarea,select) {
+  color:#202833!important;
+  background:#FFFFFF!important;
+  border-color:#CBD5E1!important;
+}
+html[data-ui-theme="light"] #settings-modal :is(input,textarea,select)::placeholder {
+  color:#7B8794!important;
+}
+html[data-ui-theme="light"] #settings-modal .settings-separator {
+  border-color:#E2E8F0!important;
+}
