@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261024-seasonal1"><link rel="stylesheet" href="theme.css?v=20261223-script-discounts1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cosmetics.js?v=20261224-realm-cosmetics1" defer></script>
+<script src="cosmetics.js?v=20261224-drty-role-rewards1" defer></script>
 <script src="season-theme.js?v=20261026-shared1"></script>
 <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("cosmetics-embed");</script>
 <style>
@@ -23,7 +23,15 @@ html.cosmetics-embed .cosmetic-grid{grid-template-columns:repeat(auto-fit,minmax
 .cosmetics-main{max-width:1200px;margin:auto;padding:30px max(5vw,18px) 80px}
 .cosmetics-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
 .wallet-card{display:flex;align-items:center;gap:14px;padding:13px 17px;border:1px solid #b5ff3b55;background:#b5ff3b0b}
-.wallet-coin{font-size:25px}.wallet-value{font:600 22px var(--mono);color:var(--green)}.wallet-label{font:9px var(--mono);color:var(--muted);letter-spacing:1px}
+.wallet-coin{font-size:25px}
+.drty-coin{width:34px;height:34px;display:inline-grid;place-items:center;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(145deg,#d9ff79,#62e9a1 48%,#7445b9);color:#07100c;font:900 19px var(--mono);filter:drop-shadow(0 0 9px #8aff9caa)}
+.role-rewards-panel{margin:0 0 24px;padding:18px;border:1px solid #b5ff3b55;background:linear-gradient(135deg,#b5ff3b0b,#b071ff0b)}
+.role-rewards-help{font-size:12px;color:var(--muted);margin:8px 0 14px}
+.role-rewards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.role-reward-field{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #ffffff20;background:#080710}
+.role-reward-field span,.role-reward-field small{font:10px var(--mono);color:var(--green)}
+.role-reward-field input{width:100%;min-width:0;padding:9px;background:#120d1b;border:1px solid #6b5481;color:#fff;font:14px var(--mono)}
+@media(max-width:500px){.role-rewards-grid{grid-template-columns:1fr}}.wallet-value{font:600 22px var(--mono);color:var(--green)}.wallet-label{font:9px var(--mono);color:var(--muted);letter-spacing:1px}
 .daily-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border:1px solid #b071ff44;background:#b071ff0b}
 .cosmetic-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
 .cosmetic-tab{padding:10px 14px;border:1px solid #ffffff20;background:#ffffff05;color:#bdb2ca;font:10px var(--mono);cursor:pointer}
@@ -53,9 +61,9 @@ html.cosmetics-embed .cosmetic-grid{grid-template-columns:repeat(auto-fit,minmax
 <header class="topbar"><a class="brand" href="index.html"><img class="brand-logo" src="Gemini_Generated_Image_3f7mq63f7mq63f7m.jpg" alt="Dyserrealm logo"><b>D<span>_</span></b> DYSERREALM<small>/SCRIPT</small></a>
 <nav class="site-tabs" aria-label="Main navigation"><a href="index.html">HOME</a><a href="feed.html">FEED</a><a href="library.html">SCRIPT LIBRARY</a><a href="key-generator.html">KEY GENERATOR</a><a href="executors.html">EXECUTORS</a><a href="profiles.html">PROFILES</a></nav>
 <div class="account"><span id="cosmetics-user-label"></span><a id="cosmetics-profile" class="btn ghost" href="profiles.html">PROFILE</a><a id="cosmetics-login" class="btn ghost" href="index.html">LOG IN</a><button id="cosmetics-menu" class="btn ghost menu" type="button">☰</button></div></header>
-<main><section class="cosmetics-hero"><div class="kicker"><span class="status-dot"></span> REALM / PERSONALIZATION</div><h1>Realm <em>cosmetics.</em></h1><p>Collect avatars, frames and profile backgrounds. Earn 25 Realm Coins with your daily check-in and 10 more when you publish a community post.</p></section>
-<div class="cosmetics-main"><div class="cosmetics-toolbar"><div class="wallet-card"><span class="wallet-coin">◈</span><div><div class="wallet-value" id="wallet-balance">—</div><div class="wallet-label">REALM COINS</div></div></div><div class="daily-card"><span>✦ DAILY DROP</span><span id="daily-copy" class="wallet-label">Claim 25 coins once per day.</span><button id="daily-claim" class="btn primary" type="button">CLAIM +25</button></div></div>
-<div class="kicker">COLLECTION / STORE</div><div class="cosmetic-tabs" id="cosmetic-tabs"><button class="cosmetic-tab active" data-category="all">ALL ITEMS</button><button class="cosmetic-tab" data-category="avatar">AVATARS</button><button class="cosmetic-tab" data-category="frame">FRAMES</button><button class="cosmetic-tab" data-category="background">BACKGROUNDS</button><button class="cosmetic-tab" data-category="owned">MY INVENTORY</button></div>
+<main><section class="cosmetics-hero"><div class="kicker"><span class="status-dot"></span> REALM / PERSONALIZATION</div><h1>Realm <em>cosmetics.</em></h1><p>Collect avatars, frames and profile backgrounds. Earn DRTY through your daily role reward and community activity.</p></section>
+<div class="cosmetics-main"><div class="cosmetics-toolbar"><div class="wallet-card"><span class="wallet-coin drty-coin" aria-label="DRTY coin">D</span><div><div class="wallet-value" id="wallet-balance">—</div><div class="wallet-label">DRTY COINS</div></div></div><div class="daily-card"><span>✦ DAILY DROP</span><span id="daily-copy" class="wallet-label">Your daily DRTY reward depends on your site role.</span><button id="daily-claim" class="btn primary" type="button">CLAIM DRTY</button></div></div>
+<section id="role-rewards-panel" class="role-rewards-panel" hidden></section><div class="kicker">COLLECTION / STORE</div><div class="cosmetic-tabs" id="cosmetic-tabs"><button class="cosmetic-tab active" data-category="all">ALL ITEMS</button><button class="cosmetic-tab" data-category="avatar">AVATARS</button><button class="cosmetic-tab" data-category="frame">FRAMES</button><button class="cosmetic-tab" data-category="background">BACKGROUNDS</button><button class="cosmetic-tab" data-category="owned">MY INVENTORY</button></div>
 <div id="cosmetic-status" class="cosmetic-status" role="status">CONNECTING TO THE REALM…</div><div id="cosmetic-grid" class="cosmetic-grid"></div>
 </div></main><footer><span class="brand"><b>D<span>_</span></b> DYSERREALM <small>/SCRIPT</small></span><span>© 2026 DYSERREALM SCRIPT</span><div class="footer-links"><a class="footer-link" href="profiles.html">PROFILES</a><a class="footer-link" href="index.html">HOME</a></div></footer>
 </body></html>
