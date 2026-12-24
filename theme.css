@@ -1871,56 +1871,97 @@ html[data-ui-theme="light"] body.executors-page .executor-add-form :is(input,tex
 }
 
 
-/* COMPLETE LIGHT THEME: swap dark interface surfaces to white while keeping
-   the site background image and intentionally transparent sections untouched. */
+/* COMPLETE LIGHT THEME — recolor interface surfaces, never the page/photo background. */
 html[data-ui-theme="light"] {
   color-scheme: light;
-  --bg:#ffffff!important;
-  --panel:#ffffff!important;
-  --line:#cbd5e1!important;
-  --text:#17212b!important;
-  --muted:#526171!important;
+  --bg:#ffffff;
+  --panel:#ffffff;
+  --line:#cbd5e1;
+  --text:#17212b;
+  --muted:#526171;
 }
 html[data-ui-theme="light"] body { color:#17212b!important; }
+
+/* Solid interface panels across Home, Feed, Library, Key Generator and Executors. */
 html[data-ui-theme="light"] :is(
-  .topbar, footer, .modal-card, .policy-card, .contact-card,
-  .post-card, .script-card, .key-panel, .key-output, .key-history-item,
-  .key-auth-card, .executor-admin-panel, .executor-add-form, .executor-card,
-  .comments-panel, .comments-heading, .search-row input, .key-controls input,
-  .key-controls select, .modal-card input, .modal-card select, .modal-card textarea,
-  .script-image-upload, .image-preview-item, .detail-images a, pre,
-  .toast, .empty, .notice, .executor-toolbar, .executor-search,
-  .executor-filter, .filter, .filter.active, .mini-btn, .key-lock-actions,
-  .generator-top, .generator-wrap, .key-history, .settings-avatar-editor
+  .topbar, footer, .hero, .closing, .notice, .post-card, .script-card,
+  .key-panel, .key-output, .key-history, .key-history-item, .key-auth-card,
+  .key-locked, .executor-hero, .executor-toolbar, .executor-card,
+  .executor-admin-panel, .executor-add-form, .executor-note,
+  .comments-panel, .comments-heading, .comment-item, .comments-signin,
+  .policy-card, .contact-card, .modal-card, #settings-form,
+  #settings-form .settings-sidebar, #settings-form .settings-workspace,
+  #settings-form .settings-account-card, #settings-form .settings-profile-card,
+  #settings-form .settings-security-card, #settings-form .settings-role-area,
+  #settings-form .settings-role-row, #settings-form .settings-role-status,
+  #settings-form .settings-avatar-editor, #settings-form .settings-tab-panel,
+  #settings-form .settings-page-heading, #settings-form .settings-appearance-card,
+  #settings-form .settings-key-embed, .pulse-card, .empty, .toast, .empty-state,
+  .script-image-upload, .image-preview-item, .detail-images a, pre
 ) {
   background-color:#ffffff!important;
   background-image:none!important;
   color:#17212b!important;
   border-color:#cbd5e1!important;
-  box-shadow:0 4px 18px rgba(15,23,42,.06)!important;
+  box-shadow:0 4px 18px rgba(15,23,42,.07)!important;
 }
+
+/* Dark text on all recolored surfaces. */
 html[data-ui-theme="light"] :is(
-  .post-card, .script-card, .key-panel, .key-auth-card, .key-history-item,
-  .executor-admin-panel, .executor-add-form, .executor-card, .modal-card,
-  .comments-panel, .key-output, .script-image-upload, .image-preview-item,
-  .toast, .empty, .notice
-) :is(h1,h2,h3,h4,p,span,small,strong,b,label,div,code,a) {
+  .hero, .closing, .notice, .post-card, .script-card, .key-panel,
+  .key-output, .key-history, .key-history-item, .key-auth-card, .key-locked,
+  .executor-hero, .executor-card, .executor-admin-panel, .executor-add-form,
+  .executor-note, .comments-panel, .comments-heading, .comment-item,
+  .comments-signin, .policy-card, .contact-card, .modal-card, #settings-form,
+  .settings-account-card, .settings-profile-card, .settings-security-card,
+  .settings-role-area, .settings-role-row, .settings-role-status,
+  .settings-avatar-editor, .settings-tab-panel, .settings-page-heading,
+  .settings-appearance-card, .pulse-card, .empty, .toast, pre
+) :is(h1,h2,h3,h4,h5,p,span,small,strong,b,label,div,code,a,li,summary) {
   color:#17212b!important;
   -webkit-text-fill-color:#17212b!important;
   text-shadow:none!important;
 }
+
+/* Top navigation: white rail, dark outlined tabs. */
+html[data-ui-theme="light"] .topbar,
+html[data-ui-theme="light"] .topbar nav.site-tabs,
+html[data-ui-theme="light"] .topbar nav.site-tabs.open {
+  background:#fff!important;
+  background-image:none!important;
+  border-color:#cbd5e1!important;
+  box-shadow:0 5px 22px rgba(15,23,42,.08)!important;
+  backdrop-filter:none!important;
+}
+html[data-ui-theme="light"] .topbar .brand,
+html[data-ui-theme="light"] .topbar .brand *,
+html[data-ui-theme="light"] .topbar .account *,
+html[data-ui-theme="light"] .topbar nav.site-tabs a {
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+}
+html[data-ui-theme="light"] .topbar nav.site-tabs a {
+  background:#fff!important;
+  border:1px solid #17212b!important;
+}
+html[data-ui-theme="light"] .topbar nav.site-tabs a:hover {
+  background:#f1f5f9!important;
+}
+html[data-ui-theme="light"] .topbar nav.site-tabs a.active-tab,
+html[data-ui-theme="light"] .topbar nav.site-tabs a[aria-current="page"] {
+  background:#e7f5f2!important;
+  color:#087f72!important;
+  -webkit-text-fill-color:#087f72!important;
+  border:1px solid #17212b!important;
+}
+
+/* Inputs, filters and secondary buttons. */
 html[data-ui-theme="light"] :is(
-  .topbar .brand, .topbar .brand *, .topbar .account *,
-  footer, footer *, .hero h1, .hero p, .section-head, .section-head *,
-  .executor-hero, .executor-hero *, .generator-page, .generator-page *,
-  .key-panel *, .key-history *, .key-auth-card *, .executor-card *,
-  .executor-admin-panel *, .executor-add-form *, .modal-card *,
-  .comments-panel *, .post-card *, .script-card *
-) { text-shadow:none!important; }
-html[data-ui-theme="light"] :is(
-  input,textarea,select
+  input,textarea,select,.search-row input,.executor-search,.key-controls input,
+  .key-controls select,.comment-form textarea,.settings-nav-item,
+  .settings-role-form input,.settings-role-form select
 ) {
-  background:#ffffff!important;
+  background:#fff!important;
   color:#17212b!important;
   -webkit-text-fill-color:#17212b!important;
   border-color:#cbd5e1!important;
@@ -1930,39 +1971,40 @@ html[data-ui-theme="light"] :is(input,textarea,select)::placeholder {
   -webkit-text-fill-color:#64748b!important;
 }
 html[data-ui-theme="light"] :is(
-  .btn.ghost,.btn.outline,.ghost,.outline,.mini-btn,
-  .filter,.executor-filter,.settings-nav-item
+  .btn.ghost,.btn.outline,.ghost,.outline,.mini-btn,.filter,.executor-filter,
+  .settings-nav-item,.key-lock-actions .btn
 ) {
-  background:#ffffff!important;
+  background:#fff!important;
   color:#17212b!important;
   -webkit-text-fill-color:#17212b!important;
   border:1px solid #17212b!important;
 }
-html[data-ui-theme="light"] :is(
-  .btn.primary,.filter.active,.executor-filter.active
-) {
+html[data-ui-theme="light"] :is(.filter.active,.executor-filter.active,.settings-nav-item.active) {
+  background:#e7f5f2!important;
+  color:#087f72!important;
+  -webkit-text-fill-color:#087f72!important;
+  border-color:#17212b!important;
+}
+html[data-ui-theme="light"] .btn.primary {
   color:#10231f!important;
   -webkit-text-fill-color:#10231f!important;
 }
-html[data-ui-theme="light"] :is(a,button):not(.btn.primary):not(.active-tab) {
-  text-decoration-color:#64748b;
+html[data-ui-theme="light"] .topbar .brand-logo,
+html[data-ui-theme="light"] img,
+html[data-ui-theme="light"] video,
+html[data-ui-theme="light"] canvas,
+html[data-ui-theme="light"] .orb,
+html[data-ui-theme="light"] .scanlines {
+  filter:none!important;
 }
-html[data-ui-theme="light"] .site-tabs a {
-  background:#ffffff!important;
+html[data-ui-theme="light"] #settings-form .settings-separator {
+  border-color:#e2e8f0!important;
+}
+html[data-ui-theme="light"] #settings-form .x {
+  background:#fff!important;
   color:#17212b!important;
-  border:1px solid #17212b!important;
+  border-color:#cbd5e1!important;
 }
-html[data-ui-theme="light"] .site-tabs a.active-tab,
-html[data-ui-theme="light"] .site-tabs a[aria-current="page"] {
-  background:#e7f5f2!important;
-  color:#087f72!important;
-  border-color:#17212b!important;
-}
-/* Keep the chosen seasonal/photo background exactly as it is. */
-html[data-ui-theme="light"] body {
-  background-image:linear-gradient(180deg,rgba(0,20,23,.12),rgba(0,19,22,.30)),url("./17510201291307.jpg")!important;
-  background-position:center center!important;
-  background-size:cover!important;
-  background-attachment:fixed!important;
-  background-repeat:no-repeat!important;
-}
+
+/* Deliberately do not set body background/background-image here:
+   the selected seasonal/site wallpaper must remain unchanged. */
