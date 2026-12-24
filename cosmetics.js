@@ -9,8 +9,8 @@ function render(){
  const visible=items.filter(item=>(category==="all"||item.category===category||category==="owned"&&owned.has(item.id))&&(category!=="owned"||owned.has(item.id)));
  $("#cosmetic-grid").innerHTML=visible.length?visible.map(item=>{
   const isOwned=owned.has(item.id),equipped=loadout[item.category+"_cosmetic_id"]===item.id;
-  const action=isOwned?'<button class="btn '+(equipped?'primary':'outline')+'" data-equip="'+esc(item.id)+'" data-kind="'+esc(item.category)+'">'+(equipped?'EQUIPPED':'EQUIP')+'</button>':'<button class="btn primary" data-buy="'+esc(item.id)+'">BUY ◈ '+Number(item.price).toLocaleString()+'</button>';
-  return '<article class="cosmetic-card">'+preview(item)+'<div class="cosmetic-meta"><span>'+categoryName[item.category]+'</span><span>◈ '+Number(item.price).toLocaleString()+'</span></div><div class="cosmetic-name">'+esc(item.name)+'</div><div class="cosmetic-desc">'+esc(item.description)+'</div>'+(isOwned?'<div class="cosmetic-owned">✓ IN YOUR INVENTORY</div>':'')+'<div class="cosmetic-actions">'+action+'</div></article>'
+  const action=isOwned?'<button class="btn '+(equipped?'primary':'outline')+'" data-equip="'+esc(item.id)+'" data-kind="'+esc(item.category)+'">'+(equipped?'EQUIPPED':'EQUIP')+'</button>':'<button class="btn primary" data-buy="'+esc(item.id)+'">BUY '+Number(item.price).toLocaleString()+'</button>';
+  return '<article class="cosmetic-card">'+preview(item)+'<div class="cosmetic-meta"><span>'+categoryName[item.category]+'</span><span>'+Number(item.price).toLocaleString()+'</span></div><div class="cosmetic-name">'+esc(item.name)+'</div><div class="cosmetic-desc">'+esc(item.description)+'</div>'+(isOwned?'<div class="cosmetic-owned">✓ IN YOUR INVENTORY</div>':'')+'<div class="cosmetic-actions">'+action+'</div></article>'
  }).join(""):'<div class="cosmetic-empty">Nothing here yet. Check another collection.</div>';
 }
 async function refreshAccount(){
