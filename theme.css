@@ -1597,31 +1597,31 @@ html[data-season-theme="newyear"] body .filters .filter.active {color:#ffd36e!im
 html:not(.avatar-session-ready) .header-profile{visibility:hidden!important}
 
 
-/* User-selectable interface theme. The existing background image is deliberately untouched. */
-html[data-ui-theme="light"]{color-scheme:light;--ui-surface:rgba(248,251,255,.88);--ui-surface-strong:rgba(255,255,255,.96);--ui-text:#17212b;--ui-muted:#526273;--ui-line:rgba(35,55,72,.22);--ui-accent:#087e72}
-html[data-ui-theme="light"] body{color:#17212b!important;background-color:#eaf2f2!important}
-html[data-ui-theme="light"] body:before{background:rgba(235,247,247,.48)!important}
-html[data-ui-theme="light"] .topbar,html[data-ui-theme="light"] footer{background:rgba(246,252,252,.88)!important;border-color:rgba(20,65,68,.22)!important;color:#17212b!important}
-html[data-ui-theme="light"] .brand,html[data-ui-theme="light"] .account,html[data-ui-theme="light"] .site-tabs a{color:#17212b!important}
-html[data-ui-theme="light"] .brand small,html[data-ui-theme="light"] .site-tabs a{color:#40565d!important}
-html[data-ui-theme="light"] .site-tabs a:hover,html[data-ui-theme="light"] .site-tabs a.active-tab{color:#075f58!important;background:rgba(23,185,158,.13)!important;border-color:rgba(8,126,114,.38)!important}
-html[data-ui-theme="light"] .hero,html[data-ui-theme="light"] .section,html[data-ui-theme="light"] .closing,html[data-ui-theme="light"] .key-panel,html[data-ui-theme="light"] .settings-workspace,html[data-ui-theme="light"] .settings-profile-card,html[data-ui-theme="light"] .settings-appearance-card,html[data-ui-theme="light"] .settings-security-card,html[data-ui-theme="light"] .settings-role-area{color:#17212b!important;background-color:rgba(248,253,253,.78)!important;border-color:rgba(25,75,78,.2)!important}
-html[data-ui-theme="light"] .post-card,html[data-ui-theme="light"] .script-card,html[data-ui-theme="light"] .modal-card,html[data-ui-theme="light"] .empty,html[data-ui-theme="light"] .notice,html[data-ui-theme="light"] .toast,html[data-ui-theme="light"] .settings-sidebar{color:#17212b!important;background:rgba(250,254,254,.96)!important;border-color:rgba(35,75,82,.24)!important;box-shadow:0 12px 35px rgba(20,45,55,.12)!important}
-html[data-ui-theme="light"] h1,html[data-ui-theme="light"] h2,html[data-ui-theme="light"] h3,html[data-ui-theme="light"] h4,html[data-ui-theme="light"] strong,html[data-ui-theme="light"] .hero h1,html[data-ui-theme="light"] .section h2,html[data-ui-theme="light"] .post-card h3,html[data-ui-theme="light"] .script-card h3{color:#14232a!important}
-html[data-ui-theme="light"] p,html[data-ui-theme="light"] small,html[data-ui-theme="light"] label,html[data-ui-theme="light"] li,html[data-ui-theme="light"] .post-excerpt,html[data-ui-theme="light"] .script-description,html[data-ui-theme="light"] .form-message,html[data-ui-theme="light"] .kicker{color:#465b63!important}
-html[data-ui-theme="light"] input,html[data-ui-theme="light"] textarea,html[data-ui-theme="light"] select,html[data-ui-theme="light"] pre,html[data-ui-theme="light"] .key-output,html[data-ui-theme="light"] .search-row input{color:#17212b!important;background:rgba(255,255,255,.94)!important;border-color:rgba(35,75,82,.3)!important}
-html[data-ui-theme="light"] input::placeholder,html[data-ui-theme="light"] textarea::placeholder{color:#71838a!important}
-html[data-ui-theme="light"] .btn.ghost,html[data-ui-theme="light"] .btn.outline,html[data-ui-theme="light"] .filter,html[data-ui-theme="light"] .mini-btn{color:#174b4b!important;background:rgba(255,255,255,.68)!important;border-color:rgba(8,126,114,.38)!important}
-html[data-ui-theme="light"] .btn.primary{color:#fff!important;background:linear-gradient(110deg,#087e72,#159b91)!important}
-html[data-ui-theme="light"] .filter.active{color:#07564f!important;background:#b9eee4!important;border-color:#168e80!important}
-html[data-ui-theme="light"] .orb-area{background:rgba(245,255,253,.52)!important;border-color:rgba(8,126,114,.28)!important}
-html[data-ui-theme="light"] .orb{color:#087e72!important;border-color:rgba(8,126,114,.62)!important}
-html[data-ui-theme="light"] .settings-nav-item{color:#30464c!important}
-html[data-ui-theme="light"] .settings-nav-item.active{color:#075f58!important;background:rgba(23,185,158,.14)!important}
-html[data-ui-theme="light"] .settings-sidebar-brand strong,html[data-ui-theme="light"] .settings-sidebar-brand small{color:#17212b!important}
-html[data-ui-theme="light"] .settings-separator,html[data-ui-theme="light"] .section-head{border-color:rgba(35,75,82,.2)!important}
-html[data-ui-theme="light"] .ui-theme-option{color:#17212b!important;background:rgba(255,255,255,.72)!important;border-color:rgba(35,75,82,.24)!important}
-html[data-ui-theme="light"] .ui-theme-option small{color:#526273!important}
+/* Interface theme changes panel surfaces only. Background image, page canvas, text, buttons and effects stay unchanged. */
+html[data-ui-theme="light"] .hero,
+html[data-ui-theme="light"] .section,
+html[data-ui-theme="light"] .closing,
+html[data-ui-theme="light"] .key-panel,
+html[data-ui-theme="light"] .settings-workspace,
+html[data-ui-theme="light"] .settings-profile-card,
+html[data-ui-theme="light"] .settings-appearance-card,
+html[data-ui-theme="light"] .settings-security-card,
+html[data-ui-theme="light"] .settings-role-area,
+html[data-ui-theme="light"] .post-card,
+html[data-ui-theme="light"] .script-card,
+html[data-ui-theme="light"] .modal-card,
+html[data-ui-theme="light"] .empty,
+html[data-ui-theme="light"] .notice,
+html[data-ui-theme="light"] .toast,
+html[data-ui-theme="light"] .settings-sidebar {
+ background:rgba(245,249,255,.88)!important;
+ border-color:rgba(180,198,220,.72)!important;
+ box-shadow:0 12px 35px rgba(0,0,0,.12)!important;
+}
+html[data-ui-theme="light"] .settings-appearance-card iframe,
+html[data-ui-theme="light"] .settings-key-embed iframe {
+ border-color:rgba(180,198,220,.72)!important;
+}
 .ui-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
 .ui-theme-option{position:relative;display:flex;flex-direction:column;gap:8px;padding:13px;border:1px solid rgba(100,130,145,.28);border-radius:12px;background:rgba(0,20,25,.22);cursor:pointer}
 .ui-theme-option input{position:absolute;top:12px;right:12px;accent-color:#16b99e}
