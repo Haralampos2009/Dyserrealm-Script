@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261024-seasonal1"><link rel="stylesheet" href="theme.css?v=20261224-global-cosmetics2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cosmetics.js?v=20261224-free-avatars1" defer></script>
+<script src="cosmetics.js?v=20261224-personal-avatar1" defer></script>
 <script src="season-theme.js?v=20261026-shared1"></script>
 <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("cosmetics-embed");</script>
 <style>
@@ -44,7 +44,7 @@ html.cosmetics-embed .cosmetic-grid{grid-template-columns:repeat(auto-fit,minmax
 .cosmetic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .cosmetic-card{min-width:0;padding:16px;border:1px solid #352442;background:linear-gradient(145deg,#171022,#0d0a15);display:flex;flex-direction:column;gap:10px}
 .cosmetic-preview{height:142px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#b071ff30,transparent 60%),#090710;border:1px solid #ffffff17}
-.cosmetic-preview .preview-symbol{font-size:55px;filter:drop-shadow(0 0 15px #b071ff88)}
+.cosmetic-preview .preview-symbol{font-size:55px;filter:drop-shadow(0 0 15px #b071ff88)}.cosmetic-preview .uploaded-avatar-preview{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .cosmetic-preview.frame-lime{outline:3px solid #b5ff3b;outline-offset:-8px;box-shadow:inset 0 0 25px #b5ff3b55}
 .cosmetic-preview.frame-violet{outline:3px solid #b071ff;outline-offset:-8px;box-shadow:inset 0 0 25px #b071ff66}
 .cosmetic-preview.frame-gold{outline:3px solid #ffd36b;outline-offset:-8px;box-shadow:inset 0 0 25px #ffd36b55}
