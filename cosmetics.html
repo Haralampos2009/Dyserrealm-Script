@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=20261024-seasonal1"><link rel="stylesheet" href="theme.css?v=20261223-script-discounts1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="cosmetics.js?v=20261224-drty-role-rewards1" defer></script>
+<script src="cosmetics.js?v=20261224-drty-manual-grants1" defer></script>
 <script src="season-theme.js?v=20261026-shared1"></script>
 <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("cosmetics-embed");</script>
 <style>
@@ -27,6 +27,11 @@ html.cosmetics-embed .cosmetic-grid{grid-template-columns:repeat(auto-fit,minmax
 .drty-coin{width:34px;height:34px;display:inline-grid;place-items:center;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(145deg,#d9ff79,#62e9a1 48%,#7445b9);color:#07100c;font:900 19px var(--mono);filter:drop-shadow(0 0 9px #8aff9caa)}
 .role-rewards-panel{margin:0 0 24px;padding:18px;border:1px solid #b5ff3b55;background:linear-gradient(135deg,#b5ff3b0b,#b071ff0b)}
 .role-rewards-help{font-size:12px;color:var(--muted);margin:8px 0 14px}
+.drty-grant-divider{height:1px;background:#b5ff3b33;margin:22px 0}
+.drty-grant-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,1fr) auto;gap:10px;align-items:end}
+.drty-grant-form .role-reward-field{height:100%;box-sizing:border-box}
+.drty-grant-form input{box-sizing:border-box}
+@media(max-width:600px){.drty-grant-form{grid-template-columns:1fr}.drty-grant-form button{width:100%}}
 .role-rewards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .role-reward-field{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid #ffffff20;background:#080710}
 .role-reward-field span,.role-reward-field small{font:10px var(--mono);color:var(--green)}
