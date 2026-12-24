@@ -10,9 +10,10 @@ alter table public.realm_role_daily_rewards enable row level security;
 
 create or replace function public.get_realm_role_daily_rewards()
 returns table(role text,daily_reward integer) language plpgsql security definer set search_path = '' as $$
-declare v_role text;
+declare v_role text := 'user';
 begin
  select lower(coalesce(sr.role,'user')) into v_role from public.site_roles sr where sr.user_id=auth.uid();
+ v_role := coalesce(v_role,'user');
  if v_role not in ('creator','admin') then raise exception 'not_authorized'; end if;
  return query select r.role,r.daily_reward from public.realm_role_daily_rewards r
  order by case r.role when 'user' then 1 when 'creator' then 2 else 3 end;
@@ -40,6 +41,7 @@ declare
 begin
  if v_user is null then raise exception 'not_authenticated'; end if;
  select lower(coalesce(sr.role,'user')) into v_role from public.site_roles sr where sr.user_id=v_user;
+ v_role := coalesce(v_role,'user');
  select r.daily_reward into v_reward from public.realm_role_daily_rewards r where r.role=v_role;
  if v_reward is null then v_reward:=10; end if;
  insert into public.realm_wallets(user_id,balance) values(v_user,0) on conflict(user_id) do nothing;
