@@ -75,12 +75,21 @@ Deno.serve(async (req) => {
     if (ipLimit.error) return reply({ error: "temporarily_unavailable" }, 503);
     if (!ipLimit.data?.[0]?.allowed) return reply({ error: "ip_limit", retry_after: ipLimit.data[0].retry_after }, 429);
 
+    // Retire this user's legacy DS-format keys. The verifier rejects DS keys globally.
+    const { error: legacyRevokeError } = await admin.from("keys")
+      .update({ revoked: true })
+      .eq("created_by_user_id", authData.user.id)
+      .eq("revoked", false)
+      .like("key", "DS-%");
+    if (legacyRevokeError) return reply({ error: "temporarily_unavailable" }, 503);
+
     // Return the signed-in user's own active key instead of issuing duplicates.
     const { data: existing, error: existingError } = await admin.from("keys")
       .select("key,created_at,expires_at")
       .eq("created_by_user_id", authData.user.id)
       .eq("revoked", false)
       .gt("expires_at", new Date().toISOString())
+      .like("key", "DYSER-%")
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -103,6 +112,7 @@ Deno.serve(async (req) => {
           .eq("created_by_user_id", authData.user.id)
           .eq("revoked", false)
           .gt("expires_at", new Date().toISOString())
+      .like("key", "DYSER-%")
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
