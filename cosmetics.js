@@ -72,7 +72,7 @@ async function init(){
   const buy=e.target.closest("[data-buy]"),equip=e.target.closest("[data-equip]");if(!buy&&!equip)return;
   if(!user){status("Log in first to collect coins and use the store.");return}
   if(buy){buy.disabled=true;const r=await db.rpc("buy_realm_cosmetic",{p_cosmetic_id:buy.dataset.buy});if(r.error){status(r.error.message==="not_enough_coins"?"Not enough DRTY. Claim your daily reward and try again.":r.error.message);buy.disabled=false;return}status("ITEM ADDED TO YOUR INVENTORY.");}
-  if(equip){equip.disabled=true;const r=await db.rpc("equip_realm_cosmetic",{p_category:equip.dataset.kind,p_cosmetic_id:equip.dataset.equip});if(r.error){status(r.error.message||"Could not equip item.");equip.disabled=false;return}status("PROFILE LOOK UPDATED.");}
+  if(equip){equip.disabled=true;const r=await db.rpc("equip_realm_cosmetic",{p_category:equip.dataset.kind,p_cosmetic_id:equip.dataset.equip});if(r.error){status(r.error.message||"Could not equip item.");equip.disabled=false;return}status("PROFILE LOOK UPDATED.");if(window.parent!==window)window.parent.postMessage({type:"realm-cosmetics-updated"},location.origin);}
   await refreshAccount();
  });
  $("#daily-claim").addEventListener("click",async()=>{if(!user){status("Log in first to claim your daily reward.");return}const b=$("#daily-claim");b.disabled=true;const r=await db.rpc("claim_daily_realm_coins");if(r.error){status(r.error.message||"Could not claim daily reward.");b.disabled=false;return}if(!r.data?.success){status("Daily reward already claimed. Come back tomorrow.");}else{status("+"+r.data.reward+" DRTY ADDED.");}await refreshAccount();loadRoleRewards()});
