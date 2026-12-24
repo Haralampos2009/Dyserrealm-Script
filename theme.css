@@ -2495,3 +2495,28 @@ html[data-ui-theme="light"][data-season-theme] body.library-page #library #scrip
   border:1px solid #17212b!important;
   box-shadow:none!important;
 }
+
+
+/* LIGHT THEME — white typography wherever content sits directly over the
+   seasonal wallpaper or a transparent section. Opaque cards/panels and
+   their controls are intentionally excluded. Accent em text keeps its color. */
+html[data-ui-theme="light"] body #home > .hero :is(.kicker,h1,p,.stats span,.hero-index,.orb-area > small),
+html[data-ui-theme="light"][data-season-theme] body #home > .hero :is(.kicker,h1,p,.stats span,.hero-index,.orb-area > small),
+html[data-ui-theme="light"] body #home > .closing :is(.kicker,h2,p),
+html[data-ui-theme="light"][data-season-theme] body #home > .closing :is(.kicker,h2,p),
+html[data-ui-theme="light"] body.feed-page #feed > .section-head :is(.kicker,h2,p),
+html[data-ui-theme="light"][data-season-theme] body.feed-page #feed > .section-head :is(.kicker,h2,p),
+html[data-ui-theme="light"] body.library-page #library > .section-head :is(.kicker,h2,p),
+html[data-ui-theme="light"][data-season-theme] body.library-page #library > .section-head :is(.kicker,h2,p),
+html[data-ui-theme="light"] body #home > .section > .section-head :is(.kicker,h2,p),
+html[data-ui-theme="light"][data-season-theme] body #home > .section > .section-head :is(.kicker,h2,p) {
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.62)!important;
+}
+html[data-ui-theme="light"] body.library-page #library > .section-head h2 em,
+html[data-ui-theme="light"][data-season-theme] body.library-page #library > .section-head h2 em {
+  color:#f19acb!important;
+  -webkit-text-fill-color:#f19acb!important;
+  text-shadow:0 0 18px rgba(241,154,203,.22)!important;
+}
