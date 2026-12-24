@@ -62,8 +62,8 @@ Deno.serve(async (req) => {
         const creatorHash = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
         const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         for (let attempt = 0; attempt < 5; attempt++) {
-          const bytes = crypto.getRandomValues(new Uint8Array(16));
-          const key = "DS-" + Array.from({ length: 4 }, (_, i) => Array.from(bytes.slice(i * 4, i * 4 + 4), b => alphabet[b % alphabet.length]).join("")).join("-");
+          const bytes = crypto.getRandomValues(new Uint8Array(12));
+          const key = "DYSER-" + Array.from({ length: 3 }, (_, i) => Array.from(bytes.slice(i * 4, i * 4 + 4), b => alphabet[b % alphabet.length]).join("")).join("-");
           const { data: created, error: createError } = await admin.from("keys").insert({ key, expires_at: expiresAt, revoked: false, bound_roblox_id: robloxId, created_by_ip_hash: creatorHash, created_by_user_id: auth.user.id }).select("id,key,created_at,expires_at,revoked,bound_roblox_id,use_count,last_used_at,created_by_user_id").single();
           if (!createError && created) return reply({ success: true, key: created, roblox_username: username });
           if (createError?.code !== "23505") return reply({ error: "key_issue_failed" }, 503);
