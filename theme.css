@@ -2272,3 +2272,29 @@ html[data-ui-theme="light"][data-season-theme] body #home .closing #footer-signu
   box-shadow:none!important;
   text-shadow:none!important;
 }
+
+
+/* D/R ORB: keep the complete circle exactly in its original Dark theme style.
+   Only the surrounding Home layout may follow the Light theme. */
+html[data-ui-theme="light"] body #home .hero .orb,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .orb {
+  background:radial-gradient(circle at 45% 35%,rgba(44,235,213,.16),transparent 65%),#0b121a!important;
+  background-color:#0b121a!important;
+  background-image:radial-gradient(circle at 45% 35%,rgba(44,235,213,.16),transparent 65%)!important;
+  color:#aafff0!important;
+  -webkit-text-fill-color:#aafff0!important;
+  border:2px solid #38f1d0!important;
+  border-color:#38f1d0!important;
+  box-shadow:0 0 28px rgba(56,241,208,.13),inset 0 0 24px rgba(56,241,208,.06)!important;
+  text-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html[data-ui-theme="light"] body #home .hero .orb *,
+html[data-ui-theme="light"][data-season-theme] body #home .hero .orb * {
+  color:#aafff0!important;
+  -webkit-text-fill-color:#aafff0!important;
+  text-shadow:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
