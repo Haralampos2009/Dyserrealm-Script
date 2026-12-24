@@ -2327,3 +2327,35 @@ html[data-ui-theme="light"][data-season-theme] body #home .hero .orb * {
   -webkit-text-fill-color:#aafff0!important;
   text-shadow:none!important;
 }
+
+
+/* EXECUTORS LIGHT THEME: official-site links at the bottom of each card
+   must not render as dark bars. Keep them as a light, readable card footer. */
+html[data-ui-theme="light"] body.executors-page .executor-card .executor-link,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-card .executor-link {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  min-height:36px!important;
+  padding:10px 12px!important;
+  margin-top:4px!important;
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+  border:1px solid #cbd5e1!important;
+  border-top:1px solid #cbd5e1!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html[data-ui-theme="light"] body.executors-page .executor-card .executor-link *,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-card .executor-link * {
+  color:#17212b!important;
+  -webkit-text-fill-color:#17212b!important;
+}
+html[data-ui-theme="light"] body.executors-page .executor-card .executor-link:hover,
+html[data-ui-theme="light"][data-season-theme] body.executors-page .executor-card .executor-link:hover {
+  background:#f1f5f9!important;
+  background-color:#f1f5f9!important;
+}
