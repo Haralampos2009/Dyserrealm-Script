@@ -103,7 +103,48 @@ Deno.serve(async (req) => {
             .order("created_at", { ascending: false })
             .limit(100);
           if (error) return reply({ error: "realm_keys_unavailable" }, 503);
-          return reply({ keys: data || [] });
+          const keys = data || [];
+          const userIds = [...new Set(keys
+            .map((item: { bound_roblox_id?: number | string | null }) => Number(item.bound_roblox_id))
+            .filter((id: number) => Number.isSafeInteger(id) && id > 0))];
+          const playerById = new Map<number, { username: string; displayName: string; createdAt: string | null }>();
+          for (let i = 0; i < userIds.length; i += 8) {
+            const batch = userIds.slice(i, i + 8);
+            const results = await Promise.all(batch.map(async (id) => {
+              try {
+                const response = await fetch("https://users.roblox.com/v1/users/" + id);
+                if (!response.ok) return null;
+                const player = await response.json();
+                if (typeof player.name !== "string" || !player.name) return null;
+                return {
+                  id,
+                  username: player.name,
+                  displayName: typeof player.displayName === "string" && player.displayName ? player.displayName : player.name,
+                  createdAt: typeof player.created === "string" ? player.created : null,
+                };
+              } catch {
+                return null;
+              }
+            }));
+            for (const player of results) {
+              if (player) playerById.set(player.id, {
+                username: player.username,
+                displayName: player.displayName,
+                createdAt: player.createdAt,
+              });
+            }
+          }
+          return reply({
+            keys: keys.map((item: { bound_roblox_id?: number | string | null }) => {
+              const player = playerById.get(Number(item.bound_roblox_id));
+              return {
+                ...item,
+                bound_roblox_username: player?.username || null,
+                bound_roblox_display_name: player?.displayName || null,
+                bound_roblox_created_at: player?.createdAt || null,
+              };
+            }),
+          });
         }
         if (action === "realm_issue") {
           const random = crypto.getRandomValues(new Uint8Array(18));
