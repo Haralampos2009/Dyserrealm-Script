@@ -3,9 +3,12 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 async function loadRealmLooks(ids){
  const wanted=[...new Set((ids||[]).filter(Boolean))];if(!wanted.length||!db)return;
- if(!realmCosmeticsLoaded){const{data,error}=await db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true);if(!error)(data||[]).forEach(x=>realmCosmeticsById[x.id]=x);realmCosmeticsLoaded=!error}
  const missing=wanted.filter(id=>!Object.prototype.hasOwnProperty.call(realmLoadoutsByUser,id));
  if(missing.length){const{data,error}=await db.from("realm_cosmetic_loadouts").select("user_id,avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id").in("user_id",missing);if(!error){missing.forEach(id=>realmLoadoutsByUser[id]={});(data||[]).forEach(x=>realmLoadoutsByUser[x.user_id]=x)}}
+ const selectedIds=[...new Set(wanted.flatMap(id=>{const l=realmLoadoutsByUser[id]||{};return[l.avatar_cosmetic_id,l.frame_cosmetic_id,l.background_cosmetic_id].filter(Boolean)}))];
+ const missingCosmetics=selectedIds.filter(id=>!Object.prototype.hasOwnProperty.call(realmCosmeticsById,id));
+ if(missingCosmetics.length){const{data,error}=await db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").in("id",missingCosmetics).eq("active",true);if(!error)(data||[]).forEach(x=>realmCosmeticsById[x.id]=x)}
+ realmCosmeticsLoaded=true;
 }
 function realmLookClass(item){const key=String(item?.style_key||"");return /^[a-z0-9-]+$/.test(key)?key:""}
 function realmAvatarMarkup(userId,displayName,avatarUrl,sizeClass=""){
