@@ -45,14 +45,13 @@ async function paint(user){
   if(token===lookToken&&currentUser?.id===user.id){if(!profile.classList.contains("avatar-ready")){clearImage(avatar);if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}}reveal()}
  }
 }
-document.addEventListener("click",e=>{const b=e.target.closest("#settings-open");if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.classList.contains("hidden"))return;if(document.getElementById("settings-overlay-frame"))return;const f=document.createElement("iframe");f.id="settings-overlay-frame";f.title="Dyserrealm account settings";f.src=new URL("index.html?settings-overlay=1#settings-profile",location.href).href;f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#08060e";document.body.append(f)},true);
 async function init(){
  if(!window.supabase?.createClient)return;
  db=window.dyserrealmSupabaseClient||(window.dyserrealmSupabaseClient=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
  try{const{data}=await db.auth.getSession();await paint(data?.session?.user||null)}catch{await paint(null)}
  db.auth.onAuthStateChange((_event,session)=>paint(session?.user||null));
  const logout=$("logout-button");if(logout)logout.addEventListener("click",async()=>{await db.auth.signOut();paint(null);location.href="index.html"});
- const settings=$("settings-open");if(settings)settings.addEventListener("click",()=>{if($("settings-modal"))return;if($("settings-overlay-frame"))return;const frame=document.createElement("iframe");frame.id="settings-overlay-frame";frame.title="Dyserrealm account settings";frame.src="index.html?settings-overlay=1#settings-profile";frame.style.cssText="position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;z-index:2147483000;background:transparent";document.body.append(frame)});window.addEventListener("message",event=>{if(event.origin===location.origin&&event.data?.type==="dyserrealm-settings-closed")$("settings-overlay-frame")?.remove()});
+ const settings=$("settings-open");if(settings)settings.addEventListener("click",()=>location.href="index.html#settings-profile");
  const login=$("login-open");if(login)login.addEventListener("click",()=>location.href="index.html?auth=login");
  const signup=$("signup-open");if(signup)signup.addEventListener("click",()=>location.href="index.html?auth=signup");
  window.addEventListener("dyserrealm:header-user",event=>paint(event.detail?.user||null));
