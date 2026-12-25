@@ -136,7 +136,7 @@ function scriptSearchMatches(s,query){
  const normalize=v=>String(v||"").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
  const text=normalize([s.title,s.description,s.author_name,s.roblox_username,s.category].join(" "));
  const groups=[
-  ["name","names","username","usernames","nickname","nick","displayname","playername","имя","имени","ник","никнейм","юзернейм","отображение","отображать","показывает","показать","display","show","shows"],
+  ["name","names","username","usernames","nickname","nick","displayname","playername","имя","имени","ник","никнейм","юзернейм","отображение","отображать","отображает","показывает","показать","display","displays","displaying","show","shows"],
   ["avatar","аватар","аватарка","иконка","иконки","profile picture"],
   ["health","хп","здоровье","жизни","hp"],
   ["speed","скорость","быстрота"],
