@@ -42,7 +42,7 @@ async function refreshAccount(){
  ]);
  const extraEquipment=await db.from("realm_cosmetic_loadouts").select("script_card_cosmetic_id,effect_cosmetic_id").eq("user_id",user.id).maybeSingle();
  if(!equipment.error&&!extraEquipment.error)equipment.data={...(equipment.data||{}),script_card_cosmetic_id:extraEquipment.data?.script_card_cosmetic_id||null,effect_cosmetic_id:extraEquipment.data?.effect_cosmetic_id||null};
- if(wallet.error||inventory.error||equipment.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return false}
+ if(wallet.error||inventory.error||equipment.error){status("Database setup is incomplete. Run cosmetics-setup.sql and cosmetics-profile-effects-migration.sql in Supabase SQL Editor.");return false}
  balance=Number(wallet.data?.balance||0);owned=new Set((inventory.data||[]).map(x=>x.cosmetic_id));loadout=equipment.data||{};ownAvatarUrl=String(profile.data?.avatar_url||user.user_metadata?.avatar_url||"");if(ownAvatarUrl)owned.add("avatar-uploaded");else owned.delete("avatar-uploaded");
  $("#wallet-balance").textContent=balance.toLocaleString();
  const today=new Date().toISOString().slice(0,10),claimed=wallet.data?.last_daily_claim===today;
