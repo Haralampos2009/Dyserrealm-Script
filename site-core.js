@@ -14,8 +14,45 @@ api.ready=(async()=>{
  db.auth.onAuthStateChange((_event,session)=>publish(session?.user||null));
  publish(currentUser);return db;
 })();
+
+// Realtime online presence (Supabase Realtime Presence; no database migration required).
+const onlineUsers=new Set(),presenceListeners=new Set();
+let presenceChannel=null,presenceStartedFor="";
+function emitPresence(){presenceListeners.forEach(fn=>{try{fn(onlineUsers)}catch(e){console.warn(e)}});paintPresenceIndicators()}
+function apiIsOnline(id){return !!id&&onlineUsers.has(String(id))}
+function apiOnPresence(fn){presenceListeners.add(fn);fn(onlineUsers);return()=>presenceListeners.delete(fn)}
+function paintPresenceIndicators(){
+ document.querySelectorAll("[data-presence-user]").forEach(node=>{
+  const id=node.getAttribute("data-presence-user"),online=apiIsOnline(id);
+  node.classList.toggle("is-online",online);node.classList.toggle("is-offline",!online);
+  node.setAttribute("data-presence-status",online?"online":"offline");
+  node.setAttribute("aria-label",(node.getAttribute("aria-label")||"User")+(online?" — Online":" — Offline"));
+ });
+ const header=document.getElementById("header-profile");
+ if(header&&currentUser?.id){header.classList.toggle("is-online",apiIsOnline(currentUser.id));header.classList.toggle("is-offline",!apiIsOnline(currentUser.id));header.setAttribute("data-presence-status",apiIsOnline(currentUser.id)?"online":"offline")}
+}
+function startPresence(user){
+ const uid=user?.id||"";
+ if(!db||!uid){if(presenceChannel){db.removeChannel(presenceChannel).catch(()=>{});presenceChannel=null}presenceStartedFor="";onlineUsers.clear();emitPresence();return}
+ if(presenceStartedFor===uid)return;
+ if(presenceChannel){db.removeChannel(presenceChannel).catch(()=>{});presenceChannel=null}
+ presenceStartedFor=uid;onlineUsers.clear();
+ const channel=db.channel("dyserrealm-online-users",{config:{presence:{key:uid}}});
+ presenceChannel=channel;
+ channel.on("presence",{event:"sync"},()=>{onlineUsers.clear();const state=channel.presenceState();Object.keys(state||{}).forEach(key=>(state[key]||[]).forEach(entry=>{if(entry?.user_id)onlineUsers.add(String(entry.user_id))}));emitPresence()});
+ channel.on("presence",{event:"join"},({key,newPresences})=>{(newPresences||[]).forEach(entry=>{if(entry?.user_id)onlineUsers.add(String(entry.user_id))});emitPresence()});
+ channel.on("presence",{event:"leave"},({key,leftPresences})=>{const state=channel.presenceState();onlineUsers.clear();Object.keys(state||{}).forEach(k=>(state[k]||[]).forEach(entry=>{if(entry?.user_id)onlineUsers.add(String(entry.user_id))}));emitPresence()});
+ channel.subscribe(async status=>{if(status==="SUBSCRIBED"){await channel.track({user_id:uid,online_at:new Date().toISOString()});emitPresence()}});
+}
+api.isOnline=apiIsOnline;api.onPresenceChange=apiOnPresence;
+const presenceStyle=document.createElement("style");
+presenceStyle.textContent=".header-profile::before,.realm-user-avatar[data-presence-user]::after,.comment-author-avatar[data-presence-user]::after,.comment-profile-avatar[data-presence-user]::after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;border:2px solid #100d18;background:#85858f;z-index:20;box-shadow:0 0 5px #0008}.header-profile.is-online::before,.realm-user-avatar[data-presence-user].is-online::after,.comment-author-avatar[data-presence-user].is-online::after,.comment-profile-avatar[data-presence-user].is-online::after{background:#35e68b;box-shadow:0 0 8px #35e68b99}.header-profile.is-offline::before,.realm-user-avatar[data-presence-user].is-offline::after,.comment-author-avatar[data-presence-user].is-offline::after,.comment-profile-avatar[data-presence-user].is-offline::after{background:#85858f}";
+document.head.append(presenceStyle);
+const presenceObserver=new MutationObserver(()=>paintPresenceIndicators());
+presenceObserver.observe(document.documentElement,{childList:true,subtree:true});
+
 function publish(user){
- currentUser=user||null;api.user=currentUser;
+ currentUser=user||null;api.user=currentUser;startPresence(currentUser);
  if(currentUser?.id&&db){const uid=currentUser.id;db.from("site_roles").select("role").eq("user_id",uid).maybeSingle().then(({data,error})=>{if(error)return;try{const role=String(data?.role||"user").toLowerCase();if(["creator","admin"].includes(role))localStorage.setItem("dyserrealm-role-cache:"+uid,role);else localStorage.removeItem("dyserrealm-role-cache:"+uid)}catch{}}).catch(()=>{})}
  window.dispatchEvent(new CustomEvent("dyserrealm:auth-changed",{detail:{user:currentUser,db}}));
  authCallbacks.forEach(fn=>{try{fn(currentUser)}catch(e){console.error(e)}});
