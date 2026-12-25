@@ -95,11 +95,11 @@ Deno.serve(async (req) => {
       const body = await req.json().catch(() => ({}));
       const action = body.action;
 
-      if (["realm_list", "realm_issue", "realm_revoke"].includes(String(action || ""))) {
+      if (["realm_list", "realm_issue", "realm_revoke", "realm_restore", "realm_delete", "realm_transfer"].includes(String(action || ""))) {
         if (!OWNER_USER_ID || auth.user.id !== OWNER_USER_ID) return reply({ error: "forbidden" }, 403);
         if (action === "realm_list") {
           const { data, error } = await admin.from("realm_dyser_keys")
-            .select("id,created_at,revoked")
+            .select("id,created_at,revoked,bound_roblox_id")
             .order("created_at", { ascending: false })
             .limit(100);
           if (error) return reply({ error: "realm_keys_unavailable" }, 503);
@@ -129,6 +129,44 @@ Deno.serve(async (req) => {
           if (error) return reply({ error: "realm_key_update_failed" }, 503);
           if (!updated) return reply({ error: "key_not_found" }, 404);
           return reply({ success: true });
+        }
+        if (["realm_restore", "realm_delete", "realm_transfer"].includes(String(action || ""))) {
+          const id = typeof body.id === "string" ? body.id : "";
+          if (!id) return reply({ error: "bad_request" }, 400);
+          if (action === "realm_delete") {
+            const { data: deleted, error } = await admin.from("realm_dyser_keys")
+              .delete().eq("id", id).select("id").maybeSingle();
+            if (error) return reply({ error: "realm_key_delete_failed" }, 503);
+            if (!deleted) return reply({ error: "key_not_found" }, 404);
+            return reply({ success: true, deleted: true });
+          }
+          if (action === "realm_restore") {
+            const { data: updated, error } = await admin.from("realm_dyser_keys")
+              .update({ revoked: false }).eq("id", id).select("id").maybeSingle();
+            if (error) return reply({ error: "realm_key_update_failed" }, 503);
+            if (!updated) return reply({ error: "key_not_found" }, 404);
+            return reply({ success: true });
+          }
+          const username = String(body.roblox_username || "").trim();
+          if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return reply({ error: "bad_request" }, 400);
+          let robloxId: number | null = null;
+          try {
+            const response = await fetch("https://users.roblox.com/v1/usernames/users", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ usernames: [username], excludeBannedUsers: false }),
+            });
+            if (!response.ok) return reply({ error: "roblox_lookup_failed" }, 502);
+            const json = await response.json();
+            const found = Array.isArray(json.data) ? json.data[0] : null;
+            if (found && Number.isSafeInteger(found.id) && found.id > 0) robloxId = found.id;
+          } catch { return reply({ error: "roblox_lookup_failed" }, 502); }
+          if (!robloxId) return reply({ error: "roblox_user_not_found" }, 404);
+          const { data: updated, error } = await admin.from("realm_dyser_keys")
+            .update({ bound_roblox_id: robloxId }).eq("id", id).select("id,bound_roblox_id").maybeSingle();
+          if (error) return reply({ error: "realm_key_transfer_failed" }, 503);
+          if (!updated) return reply({ error: "key_not_found" }, 404);
+          return reply({ success: true, bound_roblox_id: robloxId, roblox_username: username });
         }
       }
       if (action === "issue") {
