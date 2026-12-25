@@ -54,6 +54,8 @@ async function loadHeaderAvatar(u){
   if(!alreadyReady&&profile)profile.classList.add("hidden");
   if(!alreadyReady&&img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}
   if(!alreadyReady&&fallback){fallback.textContent=(name(u).trim()[0]||"R").toUpperCase();fallback.hidden=false}
+ // Show the account avatar slot immediately with initials; replace it with the saved image when ready.
+ reveal();
  try{
   const [profileResult,loadoutResult,catalogResult]=await Promise.all([
    db.from("realm_profiles").select("avatar_url").eq("user_id",userId).maybeSingle(),
