@@ -33,3 +33,6 @@ verify_jwt = true
 
 [functions.manage-moderation]
 verify_jwt = true
+
+[functions.manage-executor]
+verify_jwt = true
