@@ -15,3 +15,6 @@ verify_jwt = true
 
 [functions.save-script]
 verify_jwt = true
+
+[functions.manage-comment]
+verify_jwt = true
