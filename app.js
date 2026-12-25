@@ -136,7 +136,7 @@ function scriptSearchMatches(s,query){
  const normalize=v=>String(v||"").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
  const text=normalize([s.title,s.description,s.author_name,s.roblox_username,s.category].join(" "));
  const groups=[
-  ["name","names","username","usernames","nickname","nick","displayname","playername","имя","имени","ник","никнейм","юзернейм","отображение","отображать","отображает","показывает","показать","display","displays","displaying","show","shows"],
+  ["name","names","username","usernames","nickname","nick","displayname","playername","имя","имени","ник","никнейм","юзернейм","отображение","отображать","отображает","показывает","показать","выводит","вывести","вывод","над головой","display","displays","displaying","show","shows"],
   ["avatar","аватар","аватарка","иконка","иконки","profile picture"],
   ["health","хп","здоровье","жизни","hp"],
   ["speed","скорость","быстрота"],
@@ -146,7 +146,7 @@ function scriptSearchMatches(s,query){
   ["teleport","телепорт","телепортация"],
   ["admin","админ","администратор","команды"]
  ];
- const stop=new Set(["a","an","the","for","to","my","me","script","scripts","that","which","with","and","is","are","of","on","in","с","для","мой","моя","мое","мои","это","который","которая","которое","которые","мне","чтобы","и","в","на"]);
+ const stop=new Set(["a","an","the","for","to","my","me","script","scripts","that","which","with","and","is","are","of","on","in","с","для","мой","моя","мое","мои","это","который","которая","которое","которые","мне","чтобы","и","в","на","скрипт","скрипты","скрипта","скриптом","скрипте","когда","если","могу","может","нужно","над","покажи","сделай","мне"]);
  const words=normalize(query).split(/\\s+/).filter(w=>w&&!stop.has(w));
  if(!words.length)return true;
  return words.every(word=>{
