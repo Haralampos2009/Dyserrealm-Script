@@ -3,7 +3,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 async function loadRealmLooks(ids){
  const wanted=[...new Set((ids||[]).filter(Boolean))];if(!wanted.length||!db)return;
- if(!realmCosmeticsLoaded){const{data,error}=await db.from("realm_cosmetics").select("id,category,symbol,style_key").eq("active",true);if(!error)(data||[]).forEach(x=>realmCosmeticsById[x.id]=x);realmCosmeticsLoaded=!error}
+ if(!realmCosmeticsLoaded){const{data,error}=await db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true);if(!error)(data||[]).forEach(x=>realmCosmeticsById[x.id]=x);realmCosmeticsLoaded=!error}
  const missing=wanted.filter(id=>!Object.prototype.hasOwnProperty.call(realmLoadoutsByUser,id));
  if(missing.length){const{data,error}=await db.from("realm_cosmetic_loadouts").select("user_id,avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id").in("user_id",missing);if(!error){missing.forEach(id=>realmLoadoutsByUser[id]={});(data||[]).forEach(x=>realmLoadoutsByUser[x.user_id]=x)}}
 }
@@ -13,7 +13,7 @@ function realmAvatarMarkup(userId,displayName,avatarUrl,sizeClass=""){
  const l=ready?(realmLoadoutsByUser[userId]||{}):{},avatar=ready?realmCosmeticsById[l.avatar_cosmetic_id]:null,frame=ready?realmCosmeticsById[l.frame_cosmetic_id]:null,valid=/^(https:\/\/|data:image\/)/i.test(String(avatarUrl||"")),initial=String(displayName||"R").trim()[0]||"R";
  const classes=["realm-user-avatar",sizeClass,realmLookClass(frame),realmLookClass(avatar)].filter(Boolean).join(" ");
  // Fail closed: if the cosmetic state is unknown, never render a potentially outdated saved photo.
- const image=!ready?'<span class="realm-user-avatar-fallback">'+esc(initial.toUpperCase())+'</span>':avatar?.id==="avatar-uploaded"&&valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':avatar?'<span class="realm-user-avatar-fallback realm-selected-avatar">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':'<span class="realm-user-avatar-fallback">'+esc(initial.toUpperCase())+'</span>';
+ const image=!ready?'<span class="realm-user-avatar-fallback">'+esc(initial.toUpperCase())+'</span>':avatar?.id==="avatar-uploaded"&&valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':avatar?.image_url?'<img src="'+esc(avatar.image_url)+'" alt="" loading="lazy">':avatar?'<span class="realm-user-avatar-fallback realm-selected-avatar">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':'<span class="realm-user-avatar-fallback">'+esc(initial.toUpperCase())+'</span>';
  return '<span class="'+classes+'">'+image+'</span>';
 }
 function realmBackgroundClass(userId){const l=realmLoadoutsByUser[userId]||{};return realmLookClass(realmCosmeticsById[l.background_cosmetic_id])}
@@ -62,7 +62,7 @@ async function loadHeaderAvatar(u){
   const [profileResult,loadoutResult,catalogResult]=await Promise.all([
    db.from("realm_profiles").select("avatar_url").eq("user_id",userId).maybeSingle(),
    db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id").eq("user_id",userId).maybeSingle(),
-   db.from("realm_cosmetics").select("id,category,symbol,style_key").eq("active",true)
+   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true)
   ]);
   if(token!==headerAvatarLookupToken||user?.id!==userId)return;
   if(profileResult.error||loadoutResult.error||catalogResult.error){showInitial();return}
