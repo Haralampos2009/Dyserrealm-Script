@@ -6,6 +6,10 @@ const categoryName={avatar:"AVATAR",frame:"FRAME",background:"BACKGROUND"};
 function status(message){$("#cosmetic-status").textContent=message}
 function preview(item){
  const style=esc(item.style_key);
+ if(item.category==="frame"&&item.image_url){
+  const sample='<div class="frame-preview-face"><span>D</span></div><img class="frame-preview-art" src="'+esc(item.image_url)+'" alt="'+esc(item.name)+'" loading="lazy">';
+  return '<div class="cosmetic-preview frame-cosmetic-preview '+style+'">'+sample+'</div>';
+ }
  const image=item.id==="avatar-uploaded"&&ownAvatarUrl
   ?'<img class="uploaded-avatar-preview" src="'+esc(ownAvatarUrl)+'" alt="Your uploaded avatar">'
   :item.image_url
