@@ -393,6 +393,20 @@ async function prepareAvatar(file){
  }finally{URL.revokeObjectURL(url)}
 }
 
+async function saveProfileOnServer(profile){
+ const{data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData.session?.access_token;
+ if(!accessToken)throw new Error("Your session expired. Log in again.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/save-profile",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken},
+  body:JSON.stringify(profile)
+ });
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok||!payload.success||!payload.profile)throw new Error(payload.error||"The server could not save your profile.");
+ return payload;
+}
 async function loadSettingsProfile(){if(!user)return;if(!db?.auth){$("#settings-profile-message").textContent="Supabase is still loading. Refresh the page and try again.";return;}const msg=$("#settings-profile-message");msg.textContent="LOADING PROFILE…";const{data,error}=await db.from("realm_profiles").select("display_name,roblox_username,favorite_game,games,bio,avatar_url,social_links").eq("user_id",user.id).maybeSingle();if(error){msg.textContent=/avatar_url|column/i.test(error.message||"")?"Run the updated profiles-setup.sql in Supabase SQL Editor to enable avatar storage.":"Run profiles-setup.sql in Supabase SQL Editor if the profile table is not installed.";return}profileAvatarData=data?.avatar_url||user.user_metadata?.avatar_url||"";$("#settings-profile-display-name").value=data?.display_name||name();$("#settings-profile-roblox").value=data?.roblox_username||roblox();$("#settings-profile-favorite-game").value=data?.favorite_game||"";$("#settings-profile-games").value=data?.games||"";$("#settings-profile-bio").value=data?.bio||"";const socialLinks=data?.social_links&&typeof data.social_links==="object"?data.social_links:{};["discord","youtube","tiktok","instagram","x","twitch","github"].forEach(k=>{const el=$("#settings-social-"+k);if(el)el.value=socialLinks[k]||""});renderSettingsAvatar();msg.textContent=""}
 async function persistAvatarImmediately(prepared){if(avatarSaving)throw new Error("An avatar update is already in progress. Please wait.");avatarSaving=true;const saveButton=$("#settings-profile-save"),fileInput=$("#settings-avatar-file"),removeButton=$("#settings-avatar-remove");if(saveButton)saveButton.disabled=true;if(fileInput)fileInput.disabled=true;if(removeButton)removeButton.disabled=true;try{
  if(!requireUser())throw new Error("Log in to save your avatar.");
@@ -412,14 +426,12 @@ async function persistAvatarImmediately(prepared){if(avatarSaving)throw new Erro
   avatarUrl="";
  }
  const row={user_id:user.id,display_name:($("#settings-profile-display-name")?.value.trim()||name()),roblox_username:$("#settings-profile-roblox")?.value.trim()||roblox(),favorite_game:$("#settings-profile-favorite-game")?.value.trim()||"",games:$("#settings-profile-games")?.value.trim()||"",bio:$("#settings-profile-bio")?.value.trim()||"",social_links:Object.fromEntries(["discord","youtube","tiktok","instagram","x","twitch","github"].map(k=>[k,$("#settings-social-"+k)?.value.trim()||""])),avatar_url:avatarUrl,updated_at:new Date().toISOString()};
- const{data:savedRow,error}=await db.from("realm_profiles").upsert(row,{onConflict:"user_id"}).select("user_id,avatar_url").single();
- if(error)throw new Error("Avatar uploaded but profile database update failed: "+error.message);
- if(!savedRow||savedRow.user_id!==user.id)throw new Error("Supabase did not confirm saving the avatar.");
- profileAvatarData=savedRow.avatar_url||"";
- const{data,error:metaError}=await db.auth.updateUser({data:{...(user.user_metadata||{}),display_name:row.display_name,roblox_username:row.roblox_username,avatar_url:profileAvatarData}});
- if(data?.user){user=data.user;header(user)}else{user={...user,user_metadata:{...(user.user_metadata||{}),display_name:row.display_name,roblox_username:row.roblox_username,avatar_url:profileAvatarData}};header(user)}
+ const saved=await saveProfileOnServer(row);
+ profileAvatarData=saved.profile.avatar_url||"";
+ user={...user,user_metadata:{...(user.user_metadata||{}),display_name:row.display_name,roblox_username:row.roblox_username,avatar_url:profileAvatarData}};
+ header(user);
  renderSettingsAvatar();
- if(metaError)msg.textContent="AVATAR SAVED TO PROFILE. Account display sync warning: "+metaError.message;
+ if(!saved.metadata_synced)msg.textContent="AVATAR SAVED TO PROFILE. Account display sync warning.";
  else msg.textContent=prepared?"AVATAR UPDATED AND SAVED AUTOMATICALLY.":"AVATAR REMOVED AND SAVED AUTOMATICALLY.";
  // Re-render current site data so avatar/name changes appear without a reload.
  await refresh();await loadHeaderAvatar(user);const cosmeticsFrame=document.querySelector('iframe[src*="cosmetics.html"]');cosmeticsFrame?.contentWindow?.postMessage({type:"realm-profile-avatar-updated"},location.origin);
@@ -435,13 +447,12 @@ async function saveSettingsProfile(){
  btn.disabled=true;msg.textContent="SAVING PROFILE…";
  try{
   const row={user_id:user.id,display_name:displayName,roblox_username:$("#settings-profile-roblox").value.trim(),favorite_game:$("#settings-profile-favorite-game").value.trim(),games:$("#settings-profile-games").value.trim(),bio:$("#settings-profile-bio").value.trim(),social_links:Object.fromEntries(["discord","youtube","tiktok","instagram","x","twitch","github"].map(k=>[k,$("#settings-social-"+k)?.value.trim()||""])),avatar_url:profileAvatarData||"",updated_at:new Date().toISOString()};
-  const{data:savedRow,error}=await db.from("realm_profiles").upsert(row,{onConflict:"user_id"}).select("user_id,avatar_url").single();
-  if(error)throw error;if(!savedRow||savedRow.user_id!==user.id)throw new Error("Supabase did not confirm saving the profile.");
-  profileAvatarData=savedRow.avatar_url||"";
-  const{data,error:metaError}=await db.auth.updateUser({data:{...(user.user_metadata||{}),display_name:row.display_name,roblox_username:row.roblox_username,avatar_url:profileAvatarData}});
-  if(data?.user){user=data.user;header(user)}else{user={...user,user_metadata:{...(user.user_metadata||{}),display_name:row.display_name,roblox_username:row.roblox_username,avatar_url:profileAvatarData}};header(user)}
+  const saved=await saveProfileOnServer(row);
+  profileAvatarData=saved.profile.avatar_url||"";
+  user={...user,user_metadata:{...(user.user_metadata||{}),display_name:row.display_name,roblox_username:row.roblox_username,avatar_url:profileAvatarData}};
+  header(user);
   renderSettingsAvatar();await refresh();
-  msg.textContent=metaError?"PROFILE SAVED. Account display sync warning: "+metaError.message:"PUBLIC PROFILE SAVED SUCCESSFULLY.";
+  msg.textContent=saved.metadata_synced?"PUBLIC PROFILE SAVED SUCCESSFULLY.":"PROFILE SAVED. Account display sync warning.";
   toast("Profile saved.");
  }catch(e){const m=String(e?.message||"");msg.textContent=/row-level security|permission denied|42501/i.test(m)?"SAVE FAILED: Supabase is blocking this write. Run profiles-setup.sql in Supabase SQL Editor and retry.":"SAVE FAILED: "+(e?.message||errMsg(e))}
  finally{btn.disabled=false}
