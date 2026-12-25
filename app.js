@@ -279,9 +279,9 @@ async function showCommentProfile(userId,anchor){
  }
  if(!profile){card.innerHTML='<div class="comment-profile-value">NO PUBLIC PROFILE FOUND.</div>';return}
  await loadRealmLooks([userId]);const display=profile.display_name||"Realm member",avatar=String(profile.avatar_url||""),bg=realmBackgroundClass(userId);
- const avatarHtml=realmAvatarMarkup(userId,display,avatar);
+ const avatarHtml=realmAvatarMarkup(userId,display,avatar),art=realmBackgroundImage(userId);
  const section=(label,value)=>'<div class="comment-profile-section"><div class="comment-profile-label">'+label+'</div><div class="comment-profile-value">'+esc(value||"Not added yet")+'</div></div>';
- card.className="comment-profile-popover "+bg;card.innerHTML='<div class="comment-profile-head"><div class="comment-profile-avatar">'+avatarHtml+'</div><div><div class="comment-profile-name">'+esc(display)+'</div><div class="comment-profile-roblox">'+(profile.roblox_username?'ROBLOX / @'+esc(profile.roblox_username):'ROBLOX USERNAME NOT SET')+'</div></div></div>'+section("ABOUT",profile.bio)+section("FAVOURITE GAME",profile.favorite_game)+section("GAMES I PLAY",profile.games)+'<a class="comment-profile-link" href="profiles.html?id='+encodeURIComponent(userId)+'">VIEW FULL PROFILE ↗</a>';
+ card.className="comment-profile-popover "+bg+(art?" has-art-background":"");card.style.backgroundImage=art?'linear-gradient(180deg,#100b19b8,#100b19e8),url("'+esc(art)+'")':"";card.style.backgroundSize=art?"cover":"";card.style.backgroundPosition="center";card.innerHTML='<div class="comment-profile-head"><div class="comment-profile-avatar">'+avatarHtml+'</div><div><div class="comment-profile-name">'+esc(display)+'</div><div class="comment-profile-roblox">'+(profile.roblox_username?'ROBLOX / @'+esc(profile.roblox_username):'ROBLOX USERNAME NOT SET')+'</div></div></div>'+section("ABOUT",profile.bio)+section("FAVOURITE GAME",profile.favorite_game)+section("GAMES I PLAY",profile.games)+'<a class="comment-profile-link" href="profiles.html?id='+encodeURIComponent(userId)+'">VIEW FULL PROFILE ↗</a>';
  positionCommentProfileCard(card,anchor);
 }
 async function loadComments(scriptId){
