@@ -18,11 +18,9 @@ alter table public.realm_profiles enable row level security;
 drop policy if exists "Profiles are public" on public.realm_profiles;
 create policy "Profiles are public" on public.realm_profiles for select using (true);
 drop policy if exists "Users create own profile" on public.realm_profiles;
-create policy "Users create own profile" on public.realm_profiles for insert to authenticated with check (auth.uid() = user_id);
 drop policy if exists "Users update own profile" on public.realm_profiles;
-create policy "Users update own profile" on public.realm_profiles for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+revoke insert, update, delete on public.realm_profiles from anon, authenticated;
 grant select on public.realm_profiles to anon, authenticated;
-grant insert, update on public.realm_profiles to authenticated;
 
 create or replace function public.create_realm_profile_for_new_user()
 returns trigger language plpgsql security definer set search_path = ''
