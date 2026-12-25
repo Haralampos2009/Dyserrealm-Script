@@ -2597,3 +2597,18 @@ html[data-ui-theme="light"] .topbar .account #user-label{color:#20283a!important
  .topbar .account .btn{padding:7px 8px!important;font-size:9px!important}
  .topbar nav.site-tabs a{padding:0 11px!important}
 }
+
+
+/* COMPACTER NAVIGATION TABS */
+.topbar nav.site-tabs{gap:7px!important}
+.topbar nav.site-tabs a{min-height:48px!important;padding:0 13px!important;gap:7px!important;font-size:12px!important}
+.topbar nav.site-tabs a:before{font-size:18px!important}
+@media(max-width:1050px){
+ .topbar nav.site-tabs a{min-height:44px!important;padding:0 10px!important;font-size:11px!important}
+ .topbar nav.site-tabs a:before{font-size:16px!important}
+}
+@media(max-width:760px){
+ .topbar nav.site-tabs{gap:6px!important}
+ .topbar nav.site-tabs a{min-height:39px!important;padding:0 11px!important;font-size:10px!important}
+ .topbar nav.site-tabs a:before{font-size:15px!important}
+}
