@@ -4,13 +4,21 @@ const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"]/g,c=>(
 let db,user=null,items=[],owned=new Set(),balance=0,category="all",loadout={},ownAvatarUrl="";
 const categoryName={avatar:"AVATAR",frame:"FRAME",background:"BACKGROUND"};
 function status(message){$("#cosmetic-status").textContent=message}
-function preview(item){const style=esc(item.style_key);const image=item.id==="avatar-uploaded"&&ownAvatarUrl?'<img class="uploaded-avatar-preview" src="'+esc(ownAvatarUrl)+'" alt="Your uploaded avatar">':item.symbol?'<span class="preview-symbol">'+esc(item.symbol)+'</span>':'<span class="preview-symbol">D<span style="color:var(--green)">_</span></span>';return '<div class="cosmetic-preview '+style+'">'+image+'</div>'}
+function preview(item){
+ const style=esc(item.style_key);
+ const image=item.id==="avatar-uploaded"&&ownAvatarUrl
+  ?'<img class="uploaded-avatar-preview" src="'+esc(ownAvatarUrl)+'" alt="Your uploaded avatar">'
+  :item.image_url
+   ?'<img class="cosmetic-avatar-image" src="'+esc(item.image_url)+'" alt="'+esc(item.name)+'" loading="lazy">'
+   :item.symbol?'<span class="preview-symbol">'+esc(item.symbol)+'</span>':'<span class="preview-symbol">D<span style="color:var(--green)">_</span></span>';
+ return '<div class="cosmetic-preview '+style+(item.category==="avatar"?" anime-avatar-preview":"")+'">'+image+'</div>';
+}
 function render(){
  const visible=items.filter(item=>(item.id!=="avatar-uploaded"||!!ownAvatarUrl)&&(category==="all"||item.category===category||category==="owned"&&owned.has(item.id))&&(category!=="owned"||owned.has(item.id)));
  $("#cosmetic-grid").innerHTML=visible.length?visible.map(item=>{
   const isOwned=owned.has(item.id),equipped=loadout[item.category+"_cosmetic_id"]===item.id;
   const action=isOwned?'<button class="btn '+(equipped?'primary':'outline')+'" data-equip="'+esc(item.id)+'" data-kind="'+esc(item.category)+'">'+(equipped?'EQUIPPED':'EQUIP')+'</button>':'<button class="btn primary" data-buy="'+esc(item.id)+'">'+(Number(item.price)===0?'GET FREE':'BUY '+Number(item.price).toLocaleString()+' DRTY')+'</button>';
-  return '<article class="cosmetic-card">'+preview(item)+'<div class="cosmetic-meta"><span>'+categoryName[item.category]+'</span><span>'+Number(item.price).toLocaleString()+' DRTY</span></div><div class="cosmetic-name">'+esc(item.name)+'</div><div class="cosmetic-desc">'+esc(item.description)+'</div>'+(isOwned?'<div class="cosmetic-owned">✓ IN YOUR INVENTORY</div>':'')+'<div class="cosmetic-actions">'+action+'</div></article>'
+  return '<article class="cosmetic-card">'+preview(item)+'<div class="cosmetic-meta"><span>'+categoryName[item.category]+'</span><span class="cosmetic-rarity '+esc(item.rarity||'common')+'">'+esc(item.rarity||'common')+'</span><span>'+Number(item.price).toLocaleString()+' DRTY</span></div><div class="cosmetic-name">'+esc(item.name)+'</div><div class="cosmetic-desc">'+esc(item.description)+'</div>'+(isOwned?'<div class="cosmetic-owned">✓ IN YOUR INVENTORY</div>':'')+'<div class="cosmetic-actions">'+action+'</div></article>'
  }).join(""):'<div class="cosmetic-empty">Nothing here yet. Check another collection.</div>';
 }
 async function refreshAccount(){
@@ -65,7 +73,7 @@ async function init(){
  db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const session=await db.auth.getSession();user=session.data.session?.user||null;
  if(user){$("#cosmetics-user-label").textContent=user.user_metadata?.display_name||user.email?.split("@")[0]||"Realm member";$("#cosmetics-login").classList.add("hidden")}
- const catalog=await db.from("realm_cosmetics").select("id,name,category,price,symbol,style_key,description").eq("active",true).order("price");
+ const catalog=await db.from("realm_cosmetics").select("id,name,category,price,symbol,style_key,description,image_url,rarity").eq("active",true).order("price");
  if(catalog.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return}
  items=(catalog.data||[]).filter(x=>x.id!=="avatar-uploaded");items.push({id:"avatar-uploaded",name:"My Previous Avatar",category:"avatar",price:0,symbol:"",style_key:"avatar-uploaded",description:"Your personal uploaded profile photo, saved here so you can equip it again anytime.",active:true});const accountReady=await refreshAccount();if(!user)render();if(accountReady!==false)status("CATALOG ONLINE · "+items.length+" ITEMS");
  $("#cosmetic-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".cosmetic-tab").forEach(x=>x.classList.toggle("active",x===b));render()});
