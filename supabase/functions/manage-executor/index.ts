@@ -41,6 +41,23 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => null);
 
+    // Built-in cards are hidden through a public tombstone table.
+    if (body?.action === "delete_builtin") {
+      const key = String(body?.key || "");
+      const allowedKeys = new Set([
+        "roblox-studio", "luau", "vscode", "powershell",
+        "windows-terminal", "python", "nodejs",
+      ]);
+      if (!allowedKeys.has(key)) return reply({ error: "invalid_builtin_executor_key" }, 400);
+      const { error: hideError } = await admin.from("executor_hidden_defaults").upsert({
+        entry_key: key,
+        hidden_by: user.id,
+        hidden_at: new Date().toISOString(),
+      }, { onConflict: "entry_key" });
+      if (hideError) throw hideError;
+      return reply({ success: true, hidden_key: key });
+    }
+
     // Creator/Admin users may remove any community directory entry.
     if (body?.action === "delete") {
       const id = Number(body?.id);
