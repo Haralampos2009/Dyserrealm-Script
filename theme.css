@@ -2765,3 +2765,38 @@ header.topbar nav.site-tabs>a>svg{
 
 /* HEADER SCROLL FIX — navigation stays in document flow and scrolls away normally */
 header.topbar{position:relative!important;top:auto!important;z-index:100!important}
+
+
+/* SLIGHTLY SMALLER NAV TABS — balanced desktop and mobile sizing */
+header.topbar nav.site-tabs{gap:8px!important}
+header.topbar nav.site-tabs>a{
+  min-height:44px!important;height:44px!important;
+  padding:0 13px!important;gap:7px!important;
+  font-size:11px!important;line-height:1.15!important;
+}
+header.topbar nav.site-tabs>a>span{font-size:11px!important}
+header.topbar nav.site-tabs>a>svg{
+  width:16px!important;height:16px!important;
+  min-width:16px!important;flex:0 0 16px!important;
+}
+@media(max-width:1050px){
+  header.topbar nav.site-tabs>a{
+    min-height:40px!important;height:40px!important;
+    padding:0 11px!important;font-size:10px!important;
+  }
+  header.topbar nav.site-tabs>a>span{font-size:10px!important}
+  header.topbar nav.site-tabs>a>svg{
+    width:14px!important;height:14px!important;min-width:14px!important;flex-basis:14px!important;
+  }
+}
+@media(max-width:760px){
+  header.topbar nav.site-tabs{gap:6px!important}
+  header.topbar nav.site-tabs>a{
+    min-height:38px!important;height:38px!important;
+    padding:0 10px!important;font-size:10px!important;
+  }
+  header.topbar nav.site-tabs>a>span{font-size:10px!important}
+  header.topbar nav.site-tabs>a>svg{
+    width:14px!important;height:14px!important;min-width:14px!important;flex-basis:14px!important;
+  }
+}
