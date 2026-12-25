@@ -464,6 +464,20 @@ async function setSiteThemeOnServer(theme){
  if(!response.ok||!result.success)throw new Error(result.error||"The server could not save the theme.");
  return result;
 }
+async function manageSiteRoleOnServer(operation,email="",role=""){
+ const{data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData.session?.access_token;
+ if(!accessToken)throw new Error("Your session expired. Log in again.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/manage-site-role",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken},
+  body:JSON.stringify({operation,email,role})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success)throw new Error(result.error||"The server could not manage site roles.");
+ return result;
+}
 async function manageFavoriteOnServer(operation,scriptId){
  const{data:sessionData,error:sessionError}=await db.auth.getSession();
  if(sessionError)throw sessionError;
@@ -622,8 +636,7 @@ async function savePassword(){
  }
  async function loadRoleAccounts(){
   const list=$("#settings-role-list");list.innerHTML='<p class="loading">LOADING ACCOUNTS…</p>';
-  const{data,error}=await db.rpc("creator_list_site_roles");
-  if(error){list.textContent="Could not load accounts. Run role-management-setup.sql in Supabase SQL Editor. "+error.message;return}
+  let data;try{const result=await manageSiteRoleOnServer("list");data=result.accounts||[]}catch(error){list.textContent="Could not load accounts. "+error.message;return}
   if(!data?.length){list.textContent="No registered accounts found.";return}
   list.innerHTML=data.map(row=>{const role=row.role||"user",isSelf=row.user_id===user?.id;return '<article class="settings-role-row"><div class="settings-role-account"><strong>'+esc(row.email||"Unknown email")+'</strong><span class="settings-role-chip '+esc(role)+'">'+esc(role.toUpperCase())+'</span></div><div class="settings-role-actions"><button type="button" class="mini-btn" data-role-target="'+esc(row.email||"")+'" data-role-value="admin" '+(isSelf||role==="admin"?'disabled':'')+'>MAKE ADMIN</button><button type="button" class="mini-btn" data-role-target="'+esc(row.email||"")+'" data-role-value="creator" '+(isSelf||role==="creator"?'disabled':'')+'>MAKE CREATOR</button><button type="button" class="mini-btn delete-script-btn" data-role-target="'+esc(row.email||"")+'" data-role-value="user" '+(isSelf||role==="user"?'disabled':'')+'>REMOVE</button></div></article>'}).join("");
  }
@@ -682,8 +695,7 @@ async function savePassword(){
   if(!["creator","admin","user"].includes(role)){msg.textContent="Choose a valid role.";return}
   button.disabled=true;msg.textContent="UPDATING ROLE…";
   try{
-   const{error}=await db.rpc("creator_set_site_role",{target_email:email,target_role:role});
-   if(error)throw error;
+   await manageSiteRoleOnServer("set",email,role);
    msg.textContent="ROLE UPDATED FOR "+email.toUpperCase()+".";
    $("#role-target-email").value="";
    await loadRoleAccounts();
