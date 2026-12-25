@@ -69,8 +69,8 @@ async function loadHeaderAvatar(u){
  try{
   const [profileResult,loadoutResult,catalogResult]=await Promise.all([
    db.from("realm_profiles").select("avatar_url").eq("user_id",userId).maybeSingle(),
-   db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id").eq("user_id",userId).maybeSingle(),
-   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true).in("category",["avatar","frame"])
+   db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,effect_cosmetic_id").eq("user_id",userId).maybeSingle(),
+   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true).in("category",["avatar","frame","effect"])
   ]);
   if(token!==headerAvatarLookupToken||user?.id!==userId)return;
   if(profileResult.error||loadoutResult.error||catalogResult.error){showInitial();return}
@@ -79,14 +79,16 @@ async function loadHeaderAvatar(u){
   try{if(savedPhoto&&(!loadout.avatar_cosmetic_id||catalog.find(x=>x.id===loadout.avatar_cosmetic_id)?.id==="avatar-uploaded"))localStorage.setItem("dyserrealm-avatar-cache:"+userId,savedPhoto);else localStorage.removeItem("dyserrealm-avatar-cache:"+userId)}catch{}
   const avatarItem=catalog.find(x=>x.id===loadout.avatar_cosmetic_id);
   const frameItem=catalog.find(x=>x.id===loadout.frame_cosmetic_id);
+  const effectItem=catalog.find(x=>x.id===loadout.effect_cosmetic_id);
   const current={...u,user_metadata:{...(u.user_metadata||{}),avatar_url:savedPhoto}};
   user=current;
   if(profile){
-   profile.classList.remove("frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose","avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox");
+   profile.classList.remove("frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose","avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox","effect-neon","effect-stardust","effect-electric","effect-flame","effect-frost","effect-void","effect-hearts","effect-matrix","effect-rainbow","effect-golden");
    const frameClass=realmLookClass(frameItem),avatarClass=realmLookClass(avatarItem);
    if(frameClass)profile.classList.add(frameClass);
    if(frameItem?.image_url)profile.style.setProperty("--frame-art",'url("'+frameItem.image_url.replace(/"/g,"%22")+'")');else profile.style.removeProperty("--frame-art");
    if(avatarClass)profile.classList.add(avatarClass);
+   const effectClass=realmLookClass(effectItem);if(effectClass)profile.classList.add(effectClass);let effectLayer=profile.querySelector(".realm-avatar-effect-layer");if(!effectLayer){effectLayer=document.createElement("i");effectLayer.className="realm-avatar-effect-layer";effectLayer.setAttribute("aria-hidden","true");profile.append(effectLayer)}effectLayer.className="realm-avatar-effect-layer "+effectClass;
   }
   if(avatarItem&&avatarItem.id!=="avatar-uploaded"){
     if(avatarItem.image_url){
