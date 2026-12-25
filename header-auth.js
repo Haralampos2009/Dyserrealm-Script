@@ -45,6 +45,7 @@ async function paint(user){
   if(token===lookToken&&currentUser?.id===user.id){if(!profile.classList.contains("avatar-ready")){clearImage(avatar);if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}}reveal()}
  }
 }
+document.addEventListener("click",e=>{const b=e.target.closest("#settings-open");if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.classList.contains("hidden"))return;if(document.getElementById("settings-overlay-frame"))return;const f=document.createElement("iframe");f.id="settings-overlay-frame";f.title="Dyserrealm account settings";f.src=new URL("index.html?settings-overlay=1#settings-profile",location.href).href;f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#08060e";document.body.append(f)},true);
 async function init(){
  if(!window.supabase?.createClient)return;
  db=window.dyserrealmSupabaseClient||(window.dyserrealmSupabaseClient=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
