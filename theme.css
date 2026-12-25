@@ -2809,3 +2809,7 @@ header.topbar nav.site-tabs>a>svg{
 
 /* SCRIPT CARD TILT — shared across every script card location */
 .script-card{transform-style:preserve-3d;transform-origin:center center;backface-visibility:hidden;}
+
+
+/* SETTINGS OVERLAY — hide the global navigation while the full-screen settings workspace is open */
+body:has(#settings-modal:not(.hidden)) header.topbar{display:none!important}
