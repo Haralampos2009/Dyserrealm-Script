@@ -30,3 +30,6 @@ verify_jwt = true
 
 [functions.manage-site-role]
 verify_jwt = true
+
+[functions.manage-moderation]
+verify_jwt = true
