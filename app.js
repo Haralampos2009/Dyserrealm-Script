@@ -436,6 +436,20 @@ async function manageCommentOnServer(payload){
  if(!response.ok||!result.success)throw new Error(result.error||"The server could not process your comment.");
  return result;
 }
+async function updateAuthorNameOnServer(displayName){
+ const{data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData.session?.access_token;
+ if(!accessToken)throw new Error("Your session expired. Log in again.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/update-author-name",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken},
+  body:JSON.stringify({display_name:displayName})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success)throw new Error(result.detail||result.error||"The server could not update your author name.");
+ return result;
+}
 async function deleteScriptOnServer(id){
  const{data:sessionData,error:sessionError}=await db.auth.getSession();
  if(sessionError)throw sessionError;
@@ -517,22 +531,19 @@ async function saveSettingsProfile(){
 async function saveDisplayName(){
  if(!requireUser())return;
  const value=$("#settings-name").value.trim(),msg=$("#settings-name-message"),btn=$("#settings-name-save");
- if(value.length<2){msg.textContent="Use at least 2 characters.";return}
+ if(value.length<2||value.length>40){msg.textContent="Use 2 to 40 characters.";return}
  btn.disabled=true;msg.textContent="SAVING PROFILE…";
  try{
-  const{data,error}=await db.auth.updateUser({data:{...user.user_metadata,display_name:value}});
-  if(error)throw error;
-  user=data.user;header(user);
-  const changes=await Promise.all([
-   db.from("scripts").update({author_name:value}).eq("author_id",user.id),
-   db.from("posts").update({author_name:value}).eq("author_id",user.id),
-  ]);
-  const failed=changes.find(x=>x.error);
+  await updateAuthorNameOnServer(value);
+  const{data:refreshed,error:refreshError}=await db.auth.refreshSession();
+  if(refreshError)throw refreshError;
+  user=refreshed.session?.user||user;header(user);
   await refresh();
   if(activeScript){activeScript=scripts.find(x=>Number(x.id)===Number(activeScript.id))||activeScript;$("#detail-description").textContent=(activeScript.category||"Other")+" // by "+(activeScript.author_name||"Realm member")+" — "+activeScript.description;await loadComments(activeScript.id)}
-  msg.textContent=failed?"Name saved to your account. Some older content may need database permissions to update.":"DISPLAY NAME UPDATED.";
-  toast(failed?"Profile saved; some older author labels could not be updated.":"Display name updated.");
- }catch(e){msg.textContent=errMsg(e)}finally{btn.disabled=false}
+  msg.textContent="DISPLAY NAME UPDATED.";
+  toast("Display name updated.");
+ }catch(e){msg.textContent=errMsg(e)}
+ finally{btn.disabled=false}
 }
 async function savePassword(){
  if(!requireUser())return;
