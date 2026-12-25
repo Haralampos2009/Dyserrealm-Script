@@ -526,7 +526,6 @@ async function saveDisplayName(){
   const changes=await Promise.all([
    db.from("scripts").update({author_name:value}).eq("author_id",user.id),
    db.from("posts").update({author_name:value}).eq("author_id",user.id),
-   db.from("script_comments").update({author_name:value}).eq("user_id",user.id)
   ]);
   const failed=changes.find(x=>x.error);
   await refresh();
