@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
   if ((req.headers.get("origin") || SITE_ORIGIN) !== SITE_ORIGIN) return reply({ error: "origin_not_allowed" }, 403);
 
   try {
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return reply({ error: "login_required" }, 401);
     const { data: authData, error: authError } = await admin.auth.getUser(token);
     const caller = authData?.user;
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     }
     if (operation === "set-ban" || operation === "unban") {
       const email = String(body?.email || "").trim().toLowerCase();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return reply({ error: "enter_a_valid_email" }, 400);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "enter_a_valid_email" }, 400);
       const duration = operation === "unban" ? 0 : body?.duration_minutes === null ? null : Number(body?.duration_minutes);
       if (duration !== null && ![0, 60, 1440, 10080, 43200].includes(duration)) return reply({ error: "invalid_ban_duration" }, 400);
       const reason = String(body?.reason || "").trim().slice(0, 300);
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     if (operation === "issue-warning") {
       const email = String(body?.email || "").trim().toLowerCase();
       const reason = String(body?.reason || "").trim();
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return reply({ error: "enter_a_valid_email" }, 400);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "enter_a_valid_email" }, 400);
       if (!reason) return reply({ error: "warning_reason_required" }, 400);
       const { data, error } = await admin.rpc("server_issue_site_warning", {
         p_caller_id: caller.id,
