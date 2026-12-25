@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
       if (!result.error || !missingColumn(result.error)) break;
       const message = String(result.error.message || "");
       if (/discount_percent/i.test(message)) delete payload.discount_percent;
-      else if (/images/i.test(message)) delete payload.images;
+      else if (/images/i.test(message)) throw new Error("The scripts.images column is missing. Run the script image migration in Supabase before publishing scripts with media.");
       else if (/price_currency/i.test(message)) delete payload.price_currency;
       else if (/price/i.test(message)) delete payload.price;
       else break;
