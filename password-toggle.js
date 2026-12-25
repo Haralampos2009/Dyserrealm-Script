@@ -52,6 +52,6 @@ function setupPinControls(){
   localStorage.removeItem(storageKey());current.value=next.value=confirm.value="";message("PIN removed. Password reveal no longer requires a PIN.");if(status)status.textContent="No PIN is set. Password visibility is unrestricted.";
  });
 }
-function init(){installStyles();document.querySelectorAll('input[type="password"]').forEach(enhance);setupPinControls();window.addEventListener("dyserrealm:auth-changed",()=>{document.querySelectorAll(".password-field-wrap input").forEach(input=>{if(input.type==="text"){input.type="password";const b=input.parentElement.querySelector(".password-visibility-toggle");if(b){b.innerHTML=eyeOpen;b.setAttribute("aria-label","Показать пароль");b.setAttribute("aria-pressed","false")}}})})}
+function init(){installStyles();document.querySelectorAll('input[type="password"]:not([id^="password-pin-"])').forEach(enhance);setupPinControls();window.addEventListener("dyserrealm:auth-changed",()=>{document.querySelectorAll(".password-field-wrap input").forEach(input=>{if(input.type==="text"){input.type="password";const b=input.parentElement.querySelector(".password-visibility-toggle");if(b){b.innerHTML=eyeOpen;b.setAttribute("aria-label","Показать пароль");b.setAttribute("aria-pressed","false")}}})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
