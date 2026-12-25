@@ -21,3 +21,6 @@ verify_jwt = true
 
 [functions.update-author-name]
 verify_jwt = true
+
+[functions.manage-favorite]
+verify_jwt = true
