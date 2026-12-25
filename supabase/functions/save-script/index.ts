@@ -38,7 +38,37 @@ Deno.serve(async (req) => {
     if (authError || !user) return reply({ error: "Your session is invalid. Log in again." }, 401);
 
     const body = await req.json();
+
     const operation = body?.operation;
+
+    if (operation === "delete") {
+      const id = Number(body?.id);
+      if (!Number.isSafeInteger(id) || id <= 0) return reply({ error: "Invalid script ID." }, 400);
+
+      const existing = await admin.from("scripts").select("id,author_id,images").eq("id", id).eq("author_id", user.id).maybeSingle();
+      if (existing.error) throw existing.error;
+      if (!existing.data) return reply({ error: "Script not found, or you are not its author." }, 403);
+
+      let media: any = existing.data.images;
+      if (typeof media === "string") {
+        try { media = JSON.parse(media); } catch { media = []; }
+      }
+      const paths = (Array.isArray(media) ? media : [])
+        .map((item: any) => String(item?.path || ""))
+        .filter((path: string) => path.startsWith(user.id + "/"));
+
+      const removed = await admin.from("scripts").delete().eq("id", id).eq("author_id", user.id).select("id").maybeSingle();
+      if (removed.error) throw removed.error;
+      if (!removed.data) return reply({ error: "The script was not deleted. Refresh and try again." }, 409);
+
+      let cleanupFailed = false;
+      if (paths.length) {
+        const cleanup = await admin.storage.from("script-images").remove(paths);
+        cleanupFailed = !!cleanup.error;
+        if (cleanup.error) console.error("Script media cleanup failed:", cleanup.error);
+      }
+      return reply({ success: true, deleted: true, cleanup_failed: cleanupFailed });
+    }
     const title = String(body?.title || "").trim();
     const category = String(body?.category || "Other").trim();
     const description = String(body?.description || "").trim();
