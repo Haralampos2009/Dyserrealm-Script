@@ -160,7 +160,7 @@ function scriptSearchScore(s,query){
  let matched=0;
  for(const concept of concepts){
   const found=concept.alternatives.some(term=>text.includes(term))||
-   concept.alternatives.some(term=>term.length>=4&&text.split(/\\s+/).some(t=>t.startsWith(term)||term.startsWith(t)));
+   concept.alternatives.some(term=>term.length>=4&&text.split(/\s+/).some(t=>t.startsWith(term)||term.startsWith(t)));
   if(found)matched++;
  }
  return concepts.length?matched/concepts.length:1;
