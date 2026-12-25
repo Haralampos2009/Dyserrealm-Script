@@ -450,6 +450,20 @@ async function updateAuthorNameOnServer(displayName){
  if(!response.ok||!result.success)throw new Error(result.detail||result.error||"The server could not update your author name.");
  return result;
 }
+async function manageFavoriteOnServer(operation,scriptId){
+ const{data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData.session?.access_token;
+ if(!accessToken)throw new Error("Your session expired. Log in again.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/manage-favorite",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken},
+  body:JSON.stringify({operation,script_id:Number(scriptId)})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success)throw new Error(result.error||"The server could not update saved scripts.");
+ return result;
+}
 async function deleteScriptOnServer(id){
  const{data:sessionData,error:sessionError}=await db.auth.getSession();
  if(sessionError)throw sessionError;
@@ -663,7 +677,7 @@ async function savePassword(){
   }catch(e){msg.textContent=/function .* does not exist|schema cache/i.test(e.message||"")?"Role tools are not installed yet. Run role-management-setup.sql in Supabase SQL Editor.":e.message||"Could not update role."}
   finally{button.disabled=false}
  }
- async function toggleSaved(id){if(!requireUser())return;id=Number(id);if(saved.has(id)){let{error}=await db.from("script_favorites").delete().eq("user_id",user.id).eq("script_id",id);if(error)return toast(errMsg(error));saved.delete(id);toast("Removed from saved scripts.")}else{let{error}=await db.from("script_favorites").insert({user_id:user.id,script_id:id});if(error)return toast(errMsg(error));saved.add(id);toast("Script saved to your account.")}renderScripts()}
+ async function toggleSaved(id){if(!requireUser())return;id=Number(id);const wasSaved=saved.has(id);try{await manageFavoriteOnServer(wasSaved?"remove":"add",id);if(wasSaved){saved.delete(id);toast("Removed from saved scripts.")}else{saved.add(id);toast("Script saved to your account.")}renderScripts()}catch(error){toast(errMsg(error))}}
 function beginEditScript(){if(!requireUser()||!activeScript||activeScript.author_id!==user.id)return;editingScriptId=activeScript.id;$("#script-form").reset();$("#script-name").value=activeScript.title||"";$("#script-category").value=activeScript.category||"Other";$("#script-description").value=activeScript.description||"";$("#script-code").value=activeScript.code||"";$("#script-price").value=Number(activeScript.price||0);$("#script-price-currency").value=activeScript.price_currency||"Robux";$("#script-discount").value=String(discountPercent(activeScript));$("#script-price").step=$("#script-price-currency").value==="Robux"?"1":"0.01";$("#script-modal .kicker").textContent="ARCHIVE / EDIT YOUR SCRIPT";$("#script-modal h2").textContent="EDIT SCRIPT.";$("#script-form button[type=submit]").textContent="SAVE CHANGES ↗";$("#script-media-fields").classList.add("hidden");$("#script-message").textContent="Existing media will be kept unchanged.";clearImagePreviews();close("detail-modal");open("script-modal")} async function deleteScript(id){
  if(!requireUser())return;
  const item=scripts.find(x=>Number(x.id)===Number(id));
