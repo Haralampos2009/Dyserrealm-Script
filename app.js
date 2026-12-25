@@ -464,6 +464,20 @@ async function setSiteThemeOnServer(theme){
  if(!response.ok||!result.success)throw new Error(result.error||"The server could not save the theme.");
  return result;
 }
+async function manageModerationOnServer(operation,payload={}){
+ const{data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData.session?.access_token;
+ if(!accessToken)throw new Error("Your session expired. Log in again.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/manage-moderation",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken},
+  body:JSON.stringify({operation,...payload})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success)throw new Error(result.error||"The server could not complete the moderation action.");
+ return result;
+}
 async function manageSiteRoleOnServer(operation,email="",role=""){
  const{data:sessionData,error:sessionError}=await db.auth.getSession();
  if(sessionError)throw sessionError;
@@ -642,18 +656,20 @@ async function savePassword(){
  }
  async function loadBanList(){
   const list=$("#settings-ban-list");list.innerHTML='<p class="loading">LOADING BANS…</p>';
-  const{data,error}=await db.rpc("creator_list_site_bans");
-  if(error){list.textContent="Ban tools not installed. Run ban-management-setup.sql in Supabase SQL Editor. "+error.message;return}
-  const bans=(data||[]).filter(row=>row.ban_until===null||new Date(row.ban_until)>new Date());
-  if(!bans.length){list.innerHTML='<p class="loading">NO ACTIVE BANS.</p>';return}
-  list.innerHTML=bans.map(row=>'<article class="settings-role-row"><div class="settings-role-account"><strong>'+esc(row.email||"Unknown email")+'</strong><span class="settings-role-chip admin">'+(row.ban_until===null?"PERMANENT":"UNTIL "+esc(new Date(row.ban_until).toLocaleString("en-US")))+'</span><small>'+esc(row.reason||"No reason provided")+'</small></div><div class="settings-role-actions"><button type="button" class="mini-btn" data-unban-email="'+esc(row.email||"")+'">UNBAN</button></div></article>').join("");
+  try{
+   const result=await manageModerationOnServer("list-bans");
+   const bans=(result.bans||[]).filter(row=>row.ban_until===null||new Date(row.ban_until)>new Date());
+   if(!bans.length){list.innerHTML='<p class="loading">NO ACTIVE BANS.</p>';return}
+   list.innerHTML=bans.map(row=>'<article class="settings-role-row"><div class="settings-role-account"><strong>'+esc(row.email||"Unknown email")+'</strong><span class="settings-role-chip admin">'+(row.ban_until===null?"PERMANENT":"UNTIL "+esc(new Date(row.ban_until).toLocaleString("en-US")))+'</span><small>'+esc(row.reason||"No reason provided")+'</small></div><div class="settings-role-actions"><button type="button" class="mini-btn" data-unban-email="'+esc(row.email||"")+'">UNBAN</button></div></article>').join("");
+  }catch(error){list.textContent=error.message||"Could not load bans."}
  }
  async function loadWarningList(){
   const list=$("#settings-warning-list");list.innerHTML='<p class="loading">LOADING WARNINGS…</p>';
-  const{data,error}=await db.rpc("creator_list_site_warnings");
-  if(error){list.textContent="Warning tools not installed. Run the updated ban-management-setup.sql in Supabase SQL Editor. "+error.message;return}
-  if(!data?.length){list.innerHTML='<p class="loading">NO WARNINGS RECORDED.</p>';return}
-  list.innerHTML=data.map(row=>'<article class="settings-role-row"><div class="settings-role-account"><strong>'+esc(row.email||"Unknown email")+'</strong><span class="settings-role-chip admin">'+Number(row.warning_count||0)+' / 3 WARNINGS</span><small>Next automatic ban: '+esc(row.next_ban_label||"1 DAY")+(row.ban_level>0?' · escalation level '+Number(row.ban_level+1):'')+'</small>'+(row.latest_reason?'<small>Last warning: '+esc(row.latest_reason)+'</small>':'')+'</div></article>').join("");
+  try{
+   const result=await manageModerationOnServer("list-warnings"),warnings=result.warnings||[];
+   if(!warnings.length){list.innerHTML='<p class="loading">NO WARNINGS RECORDED.</p>';return}
+   list.innerHTML=warnings.map(row=>'<article class="settings-role-row"><div class="settings-role-account"><strong>'+esc(row.email||"Unknown email")+'</strong><span class="settings-role-chip admin">'+Number(row.warning_count||0)+' / 3 WARNINGS</span><small>Next automatic ban: '+esc(row.next_ban_label||"1 DAY")+(row.ban_level>0?' · escalation level '+Number(row.ban_level+1):'')+'</small>'+(row.latest_reason?'<small>Last warning: '+esc(row.latest_reason)+'</small>':'')+'</div></article>').join("");
+  }catch(error){list.textContent=error.message||"Could not load warnings."}
  }
  async function issueSiteWarning(){
   const email=$("#warning-target-email").value.trim(),reason=$("#warning-reason").value.trim(),msg=$("#settings-warning-message"),button=$("#warning-issue-button");
@@ -662,9 +678,8 @@ async function savePassword(){
   if(email.toLowerCase()===user?.email?.toLowerCase()){msg.textContent="You cannot warn your own account.";return}
   button.disabled=true;msg.textContent="ISSUING WARNING…";
   try{
-   const{data,error}=await db.rpc("creator_issue_site_warning",{target_email:email,warning_reason:reason});
-   if(error)throw error;
-   const result=Array.isArray(data)?data[0]:data;
+   const response=await manageModerationOnServer("issue-warning",{email,reason});
+   const result=response.result||{};
    if(result?.auto_banned)msg.textContent="3 WARNINGS REACHED. AUTOMATIC BAN APPLIED: "+(result.ban_until?new Date(result.ban_until).toLocaleString("en-US"):"PERMANENT BAN")+".";
    else msg.textContent="WARNING ISSUED. ACCOUNT NOW HAS "+Number(result?.warning_count||0)+" / 3 WARNINGS.";
    $("#warning-target-email").value="";$("#warning-reason").value="";
@@ -678,15 +693,14 @@ async function savePassword(){
   if(!email||!email.includes("@")){msg.textContent="Enter the account email.";return}
   if(email.toLowerCase()===user?.email?.toLowerCase()){msg.textContent="You cannot ban your own account.";return}
   button.disabled=true;msg.textContent="APPLYING BAN…";
-  try{const{error}=await db.rpc("creator_set_site_ban",{target_email:email,duration_minutes:duration==="permanent"?null:Number(duration),ban_reason:reason||null});if(error)throw error;msg.textContent="BAN APPLIED TO "+email.toUpperCase()+".";$("#ban-target-email").value="";$("#ban-reason").value="";await loadBanList();toast("Account ban updated.")}
+  try{await manageModerationOnServer("set-ban",{email,duration_minutes:duration==="permanent"?null:Number(duration),reason});msg.textContent="BAN APPLIED TO "+email.toUpperCase()+".";$("#ban-target-email").value="";$("#ban-reason").value="";await loadBanList();toast("Account ban updated.")}
   catch(e){msg.textContent=/function .* does not exist|schema cache/i.test(e.message||"")?"Run ban-management-setup.sql in Supabase SQL Editor.":e.message||"Could not apply ban."}
   finally{button.disabled=false}
  }
  async function removeSiteBan(email){
   const msg=$("#settings-ban-message");if(!confirm("Remove the ban for "+email+"?"))return;msg.textContent="REMOVING BAN…";
-  const{error}=await db.rpc("creator_set_site_ban",{target_email:email,duration_minutes:0,ban_reason:null});
-  if(error){msg.textContent=error.message||"Could not remove ban.";return}
-  msg.textContent="BAN REMOVED FOR "+email.toUpperCase()+".";await loadBanList();toast("Account unbanned.");
+  try{await manageModerationOnServer("unban",{email});msg.textContent="BAN REMOVED FOR "+email.toUpperCase()+".";await loadBanList();toast("Account unbanned.");}
+  catch(error){msg.textContent=error.message||"Could not remove ban.";}
  }
  async function assignSiteRole(email,role){
   const msg=$("#settings-role-message"),button=$("#role-assign-button");
