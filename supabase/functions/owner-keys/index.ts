@@ -20,6 +20,39 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
     const { data: auth, error: authError } = await admin.auth.getUser(token);
     if (authError || !auth.user) return reply({ error: "invalid_session" }, 401);
+    if (req.method === "GET" && new URL(req.url).searchParams.get("scope") === "mine") {
+      const { data: profile, error: profileError } = await admin.from("realm_profiles")
+        .select("roblox_username").eq("user_id", auth.user.id).maybeSingle();
+      if (profileError) return reply({ error: "profile_lookup_failed" }, 503);
+      const username = String(profile?.roblox_username || "").trim();
+      if (!username) return reply({ keys: [], linked: false });
+      let robloxId: number | null = null;
+      try {
+        const response = await fetch("https://users.roblox.com/v1/usernames/users", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ usernames: [username], excludeBannedUsers: false }),
+        });
+        if (!response.ok) return reply({ error: "roblox_lookup_failed" }, 502);
+        const json = await response.json();
+        const found = Array.isArray(json.data) ? json.data.find((p: any) => String(p.name || "").toLowerCase() === username.toLowerCase()) : null;
+        if (found && Number.isSafeInteger(found.id) && found.id > 0) robloxId = found.id;
+      } catch { return reply({ error: "roblox_lookup_failed" }, 502); }
+      if (!robloxId) return reply({ error: "roblox_user_not_found" }, 404);
+      const [ordinary, realm] = await Promise.all([
+        admin.from("keys").select("id,key,created_at,expires_at,revoked,bound_roblox_id,use_count,last_used_at")
+          .eq("bound_roblox_id", robloxId).order("created_at", { ascending: false }).limit(100),
+        admin.from("realm_dyser_keys").select("id,key_value,created_at,revoked,bound_roblox_id")
+          .eq("bound_roblox_id", robloxId).order("created_at", { ascending: false }).limit(100),
+      ]);
+      if (ordinary.error || realm.error) return reply({ error: "temporarily_unavailable" }, 503);
+      const keys = [
+        ...(ordinary.data || []).map((k: any) => ({ ...k, type: "DYSER" })),
+        ...(realm.data || []).filter((k: any) => typeof k.key_value === "string" && k.key_value)
+          .map((k: any) => ({ ...k, key: k.key_value, expires_at: null, type: "REALMDYSER" })),
+      ].sort((a: any, z: any) => new Date(z.created_at).getTime() - new Date(a.created_at).getTime());
+      return reply({ keys, linked: true, roblox_username: username });
+    }
+
     let allowed = !!OWNER_USER_ID && auth.user.id === OWNER_USER_ID;
     const { data: roleRows, error: roleError } = await admin.from("site_roles").select("role").eq("user_id", auth.user.id).limit(5);
     if (!roleError && (roleRows || []).some((r: { role?: string }) => ["creator", "admin"].includes(String(r.role || "").toLowerCase()))) allowed = true;
@@ -177,17 +210,32 @@ Deno.serve(async (req) => {
           });
         }
         if (action === "realm_issue") {
+          const username = String(body.roblox_username || "").trim();
+          let robloxId: number | null = null;
+          if (username) {
+            if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return reply({ error: "bad_request" }, 400);
+            try {
+              const response = await fetch("https://users.roblox.com/v1/usernames/users", {
+                method: "POST", headers: { "content-type": "application/json" },
+                body: JSON.stringify({ usernames: [username], excludeBannedUsers: false }),
+              });
+              if (!response.ok) return reply({ error: "roblox_lookup_failed" }, 502);
+              const json = await response.json();
+              const found = Array.isArray(json.data) ? json.data.find((p: any) => String(p.name || "").toLowerCase() === username.toLowerCase()) : null;
+              if (found && Number.isSafeInteger(found.id) && found.id > 0) robloxId = found.id;
+            } catch { return reply({ error: "roblox_lookup_failed" }, 502); }
+            if (!robloxId) return reply({ error: "roblox_user_not_found" }, 404);
+          }
           const random = crypto.getRandomValues(new Uint8Array(18));
           const suffix = [...random].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
           const key = "RealmDyser-" + suffix;
           const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
           const keyHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
           const { error } = await admin.from("realm_dyser_keys").insert({
-            key_hash: keyHash,
-            created_by: auth.user.id,
+            key_hash: keyHash, key_value: key, created_by: auth.user.id, bound_roblox_id: robloxId,
           });
           if (error) return reply({ error: "key_creation_failed" }, 503);
-          return reply({ success: true, key });
+          return reply({ success: true, key, roblox_username: username || null, bound_roblox_id: robloxId });
         }
         if (action === "realm_revoke") {
           const id = typeof body.id === "string" ? body.id : "";
@@ -220,18 +268,7 @@ Deno.serve(async (req) => {
           }
           const username = String(body.roblox_username || "").trim();
           if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return reply({ error: "bad_request" }, 400);
-          // Match ordinary key transfers: the recipient must already have a
-          // Dyserrealm Script profile with this Roblox username.
-          const { data: profiles, error: profileError } = await admin
-            .from("realm_profiles")
-            .select("user_id,roblox_username")
-            .ilike("roblox_username", username)
-            .limit(2);
-          if (profileError) return reply({ error: "profile_lookup_failed" }, 503);
-          const profile = (profiles || []).find((p: { roblox_username?: string }) =>
-            String(p.roblox_username || "").toLowerCase() === username.toLowerCase()
-          );
-          if (!profile) return reply({ error: "player_not_registered" }, 404);
+          // Roblox account lookup is sufficient; site registration is not required to assign a key.
           let robloxId: number | null = null;
           try {
             const response = await fetch("https://users.roblox.com/v1/usernames/users", {
