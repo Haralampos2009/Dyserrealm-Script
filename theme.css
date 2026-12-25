@@ -2726,3 +2726,38 @@ header.topbar nav.site-tabs>a>svg{width:15px!important;height:15px!important;min
 header.topbar nav.site-tabs>a>span{font-size:10px!important;line-height:1.1!important}
 @media(max-width:1050px){header.topbar nav.site-tabs>a{min-height:37px!important;height:37px!important;padding:0 10px!important;font-size:9px!important}header.topbar nav.site-tabs>a>svg{width:13px!important;height:13px!important;min-width:13px!important;flex-basis:13px!important}}
 @media(max-width:760px){header.topbar nav.site-tabs{gap:5px!important}header.topbar nav.site-tabs>a{min-height:35px!important;height:35px!important;padding:0 9px!important;font-size:9px!important}header.topbar nav.site-tabs>a>svg{width:13px!important;height:13px!important;min-width:13px!important;flex-basis:13px!important}}
+
+
+/* BIGGER NAV TABS — requested size increase */
+header.topbar nav.site-tabs{gap:9px!important}
+header.topbar nav.site-tabs>a{
+  min-height:48px!important;height:48px!important;
+  padding:0 16px!important;gap:9px!important;
+  font-size:12px!important;line-height:1.15!important;
+}
+header.topbar nav.site-tabs>a>span{font-size:12px!important}
+header.topbar nav.site-tabs>a>svg{
+  width:18px!important;height:18px!important;
+  min-width:18px!important;flex:0 0 18px!important;
+}
+@media(max-width:1050px){
+  header.topbar nav.site-tabs>a{
+    min-height:44px!important;height:44px!important;
+    padding:0 13px!important;font-size:11px!important;
+  }
+  header.topbar nav.site-tabs>a>span{font-size:11px!important}
+  header.topbar nav.site-tabs>a>svg{
+    width:16px!important;height:16px!important;min-width:16px!important;flex-basis:16px!important;
+  }
+}
+@media(max-width:760px){
+  header.topbar nav.site-tabs{gap:7px!important}
+  header.topbar nav.site-tabs>a{
+    min-height:42px!important;height:42px!important;
+    padding:0 12px!important;font-size:11px!important;
+  }
+  header.topbar nav.site-tabs>a>span{font-size:11px!important}
+  header.topbar nav.site-tabs>a>svg{
+    width:15px!important;height:15px!important;min-width:15px!important;flex-basis:15px!important;
+  }
+}
