@@ -94,6 +94,43 @@ Deno.serve(async (req) => {
     if (req.method === "POST") {
       const body = await req.json().catch(() => ({}));
       const action = body.action;
+
+      if (["realm_list", "realm_issue", "realm_revoke"].includes(String(action || ""))) {
+        if (!OWNER_USER_ID || auth.user.id !== OWNER_USER_ID) return reply({ error: "forbidden" }, 403);
+        if (action === "realm_list") {
+          const { data, error } = await admin.from("realm_dyser_keys")
+            .select("id,created_at,revoked")
+            .order("created_at", { ascending: false })
+            .limit(100);
+          if (error) return reply({ error: "realm_keys_unavailable" }, 503);
+          return reply({ keys: data || [] });
+        }
+        if (action === "realm_issue") {
+          const random = crypto.getRandomValues(new Uint8Array(18));
+          const suffix = [...random].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+          const key = "RealmDyser-" + suffix;
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+          const keyHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+          const { error } = await admin.from("realm_dyser_keys").insert({
+            key_hash: keyHash,
+            created_by: auth.user.id,
+          });
+          if (error) return reply({ error: "key_creation_failed" }, 503);
+          return reply({ success: true, key });
+        }
+        if (action === "realm_revoke") {
+          const id = typeof body.id === "string" ? body.id : "";
+          if (!id) return reply({ error: "bad_request" }, 400);
+          const { data: updated, error } = await admin.from("realm_dyser_keys")
+            .update({ revoked: true })
+            .eq("id", id)
+            .select("id")
+            .maybeSingle();
+          if (error) return reply({ error: "realm_key_update_failed" }, 503);
+          if (!updated) return reply({ error: "key_not_found" }, 404);
+          return reply({ success: true });
+        }
+      }
       if (action === "issue") {
         const username = String(body.roblox_username || "").trim();
         const duration = String(body.duration || "24h");
