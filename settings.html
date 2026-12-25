@@ -28,4 +28,32 @@
 <script>
 (()=>{const clock=document.getElementById("realm-clock");if(!clock)return;const update=()=>{clock.textContent="LOCAL TIME // "+new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date())};update();setInterval(update,1000)})();
 </script>
+
+<script>
+document.addEventListener("DOMContentLoaded",async()=>{
+ const settings=document.getElementById("settings-modal");
+ const auth=document.getElementById("auth-modal");
+ if(!settings)return;
+ try{
+  let client=window.dyserrealmSupabaseClient;
+  if(!client&&window.supabase?.createClient){
+   client=window.supabase.createClient("https://krractyhrblivsejrpdm.supabase.co","sb_publishable_tFu5Dd07GWrVAS7p6_rcFQ_rgKhNqSg",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+   window.dyserrealmSupabaseClient=client;
+  }
+  if(!client?.auth)throw new Error("Supabase client unavailable");
+  const result=await client.auth.getSession();
+  if(result.data?.session?.user){
+   settings.classList.remove("hidden");
+   document.body.style.overflow="hidden";
+  }else if(auth){
+   auth.classList.remove("hidden");
+   document.body.style.overflow="hidden";
+  }
+ }catch(error){
+  console.error("Standalone Settings bootstrap failed:",error);
+  settings.classList.remove("hidden");
+  document.body.style.overflow="hidden";
+ }
+});
+</script>
 </body></html>
