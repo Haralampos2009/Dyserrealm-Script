@@ -25,7 +25,7 @@ function detectFile(bytes: Uint8Array, claimedType: string) {
   if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return { type: "image/png", ext: "png", kind: "image" };
   if (ascii(0, 6) === "GIF87a" || ascii(0, 6) === "GIF89a") return { type: "image/gif", ext: "gif", kind: "image" };
   if (ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP") return { type: "image/webp", ext: "webp", kind: "image" };
-  if (ascii(0, 4) === "WEBM") return { type: "video/webm", ext: "webm", kind: "video" };
+  if (starts(0x1a, 0x45, 0xdf, 0xa3)) return { type: "video/webm", ext: "webm", kind: "video" };
   if (ascii(4, 4) === "ftyp") return { type: "video/mp4", ext: "mp4", kind: "video" };
   return null;
 }
