@@ -134,55 +134,78 @@ function isMissingSchemaColumns(error){const m=String(error?.message||error||"")
 function displayPriceData(s){const meta=Array.isArray(s?.images)?s.images.find(x=>x&&x._displayPrice)?._displayPrice:null;const amount=s?.price??meta?.amount??0,currency=s?.price_currency||meta?.currency||"Robux";return{amount:Number(amount)||0,currency}}
 function formatPrice(s){const d=displayPriceData(s),discount=discountPercent(s);return formatAmount(d.amount*(1-discount/100),d.currency)}
 function scriptCard(s){let is=saved.has(s.id),pics=scriptImages(s),vids=scriptVideos(s),discount=discountPercent(s),base=displayPriceData(s),copyBadge='<span class="script-copy-badge" title="Unique players who copied this script"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg><span>'+Number(s.copy_count||0)+'</span></span>',photo=pics.length?'<div class="script-card-image"><img src="'+esc(pics[0].url)+'" alt="'+esc(s.title+" screenshot")+'" loading="lazy">'+(pics.length+vids.length>1?'<span class="image-count">+'+(pics.length+vids.length-1)+' media</span>':"")+copyBadge+"</div>":vids.length?'<div class="script-card-image"><video src="'+esc(vids[0].url)+'" muted playsinline controls preload="metadata" aria-label="'+esc(s.title+" video preview")+'"></video>'+copyBadge+"</div>":"";let price=discount>0&&base.amount>0?'<span class="script-price-old">'+esc(formatOriginalPrice(s))+'</span><span class="discount-badge">-'+discount+'%</span>':"";let art=realmBackgroundImage(s.author_id),cardStyle=realmScriptCardClass(s.author_id),artStyle=art?' style="background-image:linear-gradient(180deg,#100b19a8,#100b19ed),url(&quot;'+esc(art)+'&quot;);background-size:cover;background-position:center"':"";return '<article class="script-card'+(art?' has-profile-art':'')+(cardStyle?' '+cardStyle:'')+'"'+artStyle+'>'+photo+'<div class="script-card-content"><div class="script-meta"><span class="category-tag">'+esc(s.category)+'</span><span class="post-date">'+esc(date(s.created_at))+'</span></div><div class="script-card-pricing">'+price+'<div class="script-price '+(Number(s.price||0)===0?'is-free':'')+'">'+esc(formatPrice(s))+'</div></div><h3>'+esc(s.title)+'</h3><p class="script-description">'+esc((s.description||"").slice(0,180))+'</p><span class="script-code-badge">⌘ CODE FILE</span>'+(!pics.length&&!vids.length?copyBadge.replace('script-copy-badge','script-copy-badge script-copy-badge-inline'):"")+'<div class="script-footer"><span class="script-author-look">'+realmAvatarMarkup(s.author_id,s.author_name,s.author_avatar_url)+'<span>'+esc(s.author_name||"Realm member")+'</span></span><div class="script-actions"><button class="mini-btn" data-view="'+s.id+'">OPEN ↗</button><button class="mini-btn '+(is?"saved":"")+'" data-save="'+s.id+'">'+(is?"★ SAVED":"☆ SAVE")+'</button>'+(s.author_id===user?.id?'<button class="mini-btn delete-script-btn" data-delete-script="'+s.id+'" title="Delete your script">DELETE</button>':"")+'</div></div></div></article>'}
-/* SCRIPT CARD CURSOR TILT — reliable delegated pointer tracking */
+/* SCRIPT CARD CURSOR TILT — precise, smooth spring tracking */
 (function installScriptCardTilt(){
  if(window.__dyserScriptCardTiltInstalled)return;
  window.__dyserScriptCardTiltInstalled=true;
- let activeCard=null;
- function cardAt(x,y){
+ let activeCard=null,frame=0;
+ let currentX=0,currentY=0,currentLift=0,currentScale=1;
+ let targetX=0,targetY=0,targetLift=0,targetScale=1;
+ const ease=0.24;
+ function locate(x,y){
   const hit=document.elementFromPoint(x,y);
   return hit?.closest?.(".script-card")||null;
  }
- function resetCard(card){
+ function setTarget(card,x,y){
   if(!card)return;
-  card.style.removeProperty("transform");
-  card.style.removeProperty("transition");
-  card.style.removeProperty("will-change");
+  const rect=card.getBoundingClientRect();
+  if(rect.width<2||rect.height<2)return;
+  const px=Math.max(0,Math.min(1,(x-rect.left)/rect.width));
+  const py=Math.max(0,Math.min(1,(y-rect.top)/rect.height));
+  targetY=(px-.5)*24;
+  targetX=(.5-py)*18;
+  targetLift=-5;
+  targetScale=1.018;
+ }
+ function resetTarget(){
+  targetX=0;targetY=0;targetLift=0;targetScale=1;
+ }
+ function animate(){
+  frame=0;
+  currentX+=(targetX-currentX)*ease;
+  currentY+=(targetY-currentY)*ease;
+  currentLift+=(targetLift-currentLift)*ease;
+  currentScale+=(targetScale-currentScale)*ease;
+  if(activeCard){
+   activeCard.style.setProperty("will-change","transform");
+   activeCard.style.setProperty("transform","perspective(1000px) rotateX("+currentX.toFixed(3)+"deg) rotateY("+currentY.toFixed(3)+"deg) translateY("+currentLift.toFixed(3)+"px) scale("+currentScale.toFixed(4)+")","important");
+  }
+  const settled=Math.abs(targetX-currentX)<.015&&Math.abs(targetY-currentY)<.015&&Math.abs(targetLift-currentLift)<.02&&Math.abs(targetScale-currentScale)<.0002;
+  if(!settled){frame=requestAnimationFrame(animate);return}
+  currentX=targetX;currentY=targetY;currentLift=targetLift;currentScale=targetScale;
+  if(activeCard&&targetX===0&&targetY===0&&targetLift===0&&targetScale===1){
+   activeCard.style.removeProperty("transform");
+   activeCard.style.removeProperty("will-change");
+   activeCard=null;
+  }
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(animate)}
+ function leaveCard(){
+  resetTarget();
+  schedule();
  }
  document.addEventListener("pointermove",function(event){
   if(event.pointerType!=="mouse")return;
-  const card=cardAt(event.clientX,event.clientY);
+  const card=locate(event.clientX,event.clientY);
   if(!card){
-   if(activeCard){resetCard(activeCard);activeCard=null}
+   if(activeCard)leaveCard();
    return;
   }
-  if(activeCard&&activeCard!==card)resetCard(activeCard);
-  activeCard=card;
-  const rect=card.getBoundingClientRect();
-  if(rect.width<2||rect.height<2)return;
-  const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
-  const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
-  const rotateY=(x-.5)*14;
-  const rotateX=(.5-y)*10;
-  card.style.setProperty("will-change","transform");
-  card.style.setProperty("transition","transform .07s ease-out","important");
-  card.style.setProperty("transform","perspective(850px) rotateX("+rotateX.toFixed(2)+"deg) rotateY("+rotateY.toFixed(2)+"deg) translateY(-5px) scale(1.015)","important");
+  if(activeCard!==card){
+   if(activeCard)activeCard.style.removeProperty("transform");
+   activeCard=card;
+   currentX=0;currentY=0;currentLift=0;currentScale=1;
+  }
+  setTarget(card,event.clientX,event.clientY);
+  schedule();
  },{passive:true,capture:true});
  document.addEventListener("pointerout",function(event){
   if(!activeCard)return;
   const next=event.relatedTarget?.closest?.(".script-card")||null;
-  if(next===activeCard)return;
-  const hit=event.relatedTarget?.closest?.(".script-card")||null;
-  if(hit!==activeCard){resetCard(activeCard);activeCard=null}
+  if(next!==activeCard)leaveCard();
  },{passive:true,capture:true});
- document.addEventListener("pointercancel",function(){
-  if(activeCard)resetCard(activeCard);
-  activeCard=null;
- },{passive:true});
- window.addEventListener("blur",function(){
-  if(activeCard)resetCard(activeCard);
-  activeCard=null;
- });
+ document.addEventListener("pointercancel",leaveCard,{passive:true});
+ window.addEventListener("blur",leaveCard);
 })();async function loadSaved(){saved=new Set();if(!user)return;let{data,error}=await db.from("script_favorites").select("script_id").eq("user_id",user.id);if(!error)(data||[]).forEach(x=>saved.add(Number(x.script_id)))}
 async function loadScripts(){
  const queries=[
