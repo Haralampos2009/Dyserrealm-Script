@@ -2761,3 +2761,7 @@ header.topbar nav.site-tabs>a>svg{
     width:15px!important;height:15px!important;min-width:15px!important;flex-basis:15px!important;
   }
 }
+
+
+/* HEADER SCROLL FIX — navigation stays in document flow and scrolls away normally */
+header.topbar{position:relative!important;top:auto!important;z-index:100!important}
