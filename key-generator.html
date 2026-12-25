@@ -216,7 +216,7 @@ async function init(){
  client=window.dyserrealmSupabaseClient||(window.dyserrealmSupabaseClient=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
  try{const{data,error}=await client.auth.getSession();if(error)throw error;setMember(data.session?.user||null)}
  catch(error){setMember(null);$("#key-user-status").textContent="SESSION CHECK FAILED";$("#key-auth-message").textContent=error?.message||"Could not check your session."}
- client.auth.onAuthStateChange((_event,session)=>{setMember(session?.user||null);if(session?.user)loadIssuedKeys();else $("#issued-keys-panel").hidden=true;});const{data:sessionData}=await client.auth.getSession();if(sessionData.session?.user)await loadIssuedKeys();
+ if(window.DyserrealmCore?.onAuthChange)window.DyserrealmCore.onAuthChange(nextUser=>{setMember(nextUser||null);if(nextUser)loadIssuedKeys();else $("#issued-keys-panel").hidden=true;});else client.auth.onAuthStateChange((_event,session)=>{setMember(session?.user||null);if(session?.user)loadIssuedKeys();else $("#issued-keys-panel").hidden=true;});const{data:sessionData}=await client.auth.getSession();if(sessionData.session?.user)await loadIssuedKeys();
 }
 document.addEventListener("DOMContentLoaded",init);
 })();
