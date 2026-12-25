@@ -826,28 +826,36 @@ if($("#script-form"))$("#script-form").onsubmit=async e=>{
  try{
   message.textContent="UPLOADING SCRIPT…";
   for(let i=0;i<files.length;i++){
-   const file=files[i],ext=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"})[file.type],random=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2),path=user.id+"/"+random+"."+ext;
+   const file=files[i];
    message.textContent="UPLOADING IMAGE "+(i+1)+" / "+files.length+"…";
-   const{error:uploadError}=await db.storage.from("script-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
-   if(uploadError)throw new Error("Image upload failed. Run script-image-upload-migration.sql in Supabase SQL Editor, then retry. "+uploadError.message);
-   const pub=db.storage.from("script-images").getPublicUrl(path);if(!pub.data?.publicUrl)throw new Error("Could not create a public image URL.");uploaded.push({url:pub.data.publicUrl,path,media_type:"image"})
+   const mediaForm=new FormData();mediaForm.append("action","upload");mediaForm.append("file",file);
+   const{data:sessionData}=await db.auth.getSession(),accessToken=sessionData?.session?.access_token;
+   if(!accessToken)throw new Error("Your session expired. Please log in again.");
+   const response=await fetch(SUPABASE_URL+"/functions/v1/manage-script-media",{method:"POST",headers:{Authorization:"Bearer "+accessToken,apikey:KEY},body:mediaForm});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok||!payload.media)throw new Error(payload.error||"Image upload failed.");
+   uploaded.push(payload.media)
   }
   for(let i=0;i<videos.length;i++){
-   const file=videos[i],ext=file.type==="video/webm"?"webm":"mp4",random=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2),path=user.id+"/"+random+"."+ext;
+   const file=videos[i];
    message.textContent="UPLOADING VIDEO "+(i+1)+" / "+videos.length+"…";
-   const{error:uploadError}=await db.storage.from("script-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
-   if(uploadError)throw new Error("Video upload failed. Run script-media-upload-migration.sql in Supabase SQL Editor, then retry. "+uploadError.message);
-   const pub=db.storage.from("script-images").getPublicUrl(path);if(!pub.data?.publicUrl)throw new Error("Could not create a public video URL.");uploaded.push({url:pub.data.publicUrl,path,media_type:"video"})
+   const mediaForm=new FormData();mediaForm.append("action","upload");mediaForm.append("file",file);
+   const{data:sessionData}=await db.auth.getSession(),accessToken=sessionData?.session?.access_token;
+   if(!accessToken)throw new Error("Your session expired. Please log in again.");
+   const response=await fetch(SUPABASE_URL+"/functions/v1/manage-script-media",{method:"POST",headers:{Authorization:"Bearer "+accessToken,apikey:KEY},body:mediaForm});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok||!payload.media)throw new Error(payload.error||"Video upload failed.");
+   uploaded.push(payload.media)
   }
   const base={title:$("#script-name").value.trim(),category:$("#script-category").value,description:$("#script-description").value.trim(),code:$("#script-code").value,author_id:user.id,author_name:name(),roblox_username:roblox()};
   message.textContent="PUBLISHING SCRIPT…";
   await saveScriptOnServer({operation:"create",title:base.title,category:base.category,description:base.description,code:base.code,images:uploaded,price,price_currency:priceCurrency,discount_percent:discountPercentValue});
   saved=true
  }catch(error){
-  if(uploaded.length&&!saved)await db.storage.from("script-images").remove(uploaded.map(x=>x.path));
+  if(uploaded.length&&!saved){try{const{data:sessionData}=await db.auth.getSession(),accessToken=sessionData?.session?.access_token;if(accessToken){const cleanupForm=new FormData();cleanupForm.append("action","remove");cleanupForm.append("paths",JSON.stringify(uploaded.map(x=>x.path)));await fetch(SUPABASE_URL+"/functions/v1/manage-script-media",{method:"POST",headers:{Authorization:"Bearer "+accessToken,apikey:KEY},body:cleanupForm})}}catch(cleanupError){console.warn("Could not clean up uploaded media:",cleanupError)}}
   message.textContent=errMsg(error);b.disabled=false;return
  }
- if(!imagesStored&&uploaded.length)await db.storage.from("script-images").remove(uploaded.map(x=>x.path));
+ if(!imagesStored&&uploaded.length){try{const{data:sessionData}=await db.auth.getSession(),accessToken=sessionData?.session?.access_token;if(accessToken){const cleanupForm=new FormData();cleanupForm.append("action","remove");cleanupForm.append("paths",JSON.stringify(uploaded.map(x=>x.path)));await fetch(SUPABASE_URL+"/functions/v1/manage-script-media",{method:"POST",headers:{Authorization:"Bearer "+accessToken,apikey:KEY},body:cleanupForm})}}catch(cleanupError){console.warn("Could not clean up uploaded media:",cleanupError)}}
  b.disabled=false;close("script-modal");$("#script-form").reset();$("#script-price").step="1";clearImagePreviews();await loadScripts();
  toast(imagesStored?"Script published.":"Script published, but photos need the image migration to appear. Run script-image-upload-migration.sql in Supabase SQL Editor.")
 };
