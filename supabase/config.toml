@@ -8,4 +8,4 @@ verify_jwt = false
 verify_jwt = true
 
 [functions.save-profile]
-verify_jwt = false
+verify_jwt = true
