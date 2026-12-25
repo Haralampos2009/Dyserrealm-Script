@@ -12,7 +12,7 @@ function avatarMarkup(p){
  const avatarClass=safeStyle(avatar,["avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox"]);
  const valid=p.avatar_url&&(String(p.avatar_url).startsWith("data:image/")||String(p.avatar_url).startsWith("https://"));
  const image=avatar?.id==="avatar-uploaded"&&valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':avatar?.image_url?'<img src="'+esc(avatar.image_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'" loading="lazy">':avatar?'<span class="profile-avatar-symbol">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':'<span>'+esc(safeInitial(p))+'</span>';
- return '<div class="profile-avatar '+(avatar||!valid?"cosmetic-avatar ":"has-avatar ")+frameClass+' '+avatarClass+'">'+image+'</div>';
+ const frameArt=frame?.image_url?'<img class="profile-avatar-frame-art" src="'+esc(frame.image_url)+'" alt="" aria-hidden="true">':'';return '<div class="profile-avatar '+(avatar||!valid?"cosmetic-avatar ":"has-avatar ")+frameClass+' '+avatarClass+'">'+image+frameArt+'</div>';
 }
 function backgroundClass(p){const item=cosmeticsById[loadoutFor(p).background_cosmetic_id];return safeStyle(item,["background-nebula","background-matrix","background-dusk","background-aurora","background-sunset","background-ocean","background-crimson"])}
 function equippedSummary(p){const l=loadoutFor(p);return [l.avatar_cosmetic_id,l.frame_cosmetic_id,l.background_cosmetic_id].map(id=>cosmeticsById[id]?.name).filter(Boolean)}
@@ -48,5 +48,5 @@ async function init(){
  await loadProfiles();$("#profile-search").addEventListener("input",renderDirectory);$("#profile-mobile-menu").onclick=()=>document.querySelector(".topbar nav").classList.toggle("open");document.querySelectorAll(".topbar nav a").forEach(a=>a.onclick=()=>document.querySelector(".topbar nav").classList.remove("open"));
  db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(!user){$("#profile-settings-link").classList.add("hidden");$("#profile-login-link").classList.remove("hidden")}});
 }
-document.addEventListener("DOMContentLoaded",init);
+const frameStyle=document.createElement("style");frameStyle.textContent=".profile-avatar-frame-art{position:absolute;inset:-18%;width:136%;height:136%;object-fit:contain;pointer-events:none;z-index:4}.profile-avatar{position:relative;overflow:visible!important}";document.head.append(frameStyle);document.addEventListener("DOMContentLoaded",init);
 })();
