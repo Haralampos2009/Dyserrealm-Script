@@ -65,7 +65,7 @@ async function loadHeaderAvatar(u){
  try{
   const [profileResult,loadoutResult,catalogResult]=await Promise.all([
    db.from("realm_profiles").select("avatar_url").eq("user_id",userId).maybeSingle(),
-   db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id").eq("user_id",userId).maybeSingle(),
+   db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id").eq("user_id",userId).maybeSingle(),
    db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true).in("category",["avatar","frame"])
   ]);
   if(token!==headerAvatarLookupToken||user?.id!==userId)return;
