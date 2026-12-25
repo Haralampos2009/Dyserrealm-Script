@@ -6,7 +6,7 @@ const inventoryView=new URLSearchParams(location.search).get("view")==="inventor
 function status(message){$("#cosmetic-status").textContent=message}
 function preview(item){
  const style=esc(item.style_key);
- if(item.category==="effect")return '<div class="cosmetic-preview effect-cosmetic-preview '+style+'"><span class="effect-preview-avatar">D</span><small>YOUR AVATAR · EFFECT</small></div>';
+ if(item.category==="effect")return '<div class="cosmetic-preview effect-cosmetic-preview '+style+'"><span class="effect-preview-avatar">D</span><i class="realm-avatar-effect-layer '+style+'" aria-hidden="true"></i><small>YOUR AVATAR · EFFECT</small></div>';
  if(item.category==="script_card")return '<div class="cosmetic-preview script-card-cosmetic-preview '+style+'"><span> D_ </span><small>SCRIPT CARD</small></div>';
  if(item.category==="background"&&item.image_url&&/^https:\/\/raw\.githubusercontent\.com\/Haralampos2009\/Dyserrealm-Script\/main\/assets\/avatar-frames\/[a-z0-9-]+\.webp$/.test(item.image_url))return '<div class="cosmetic-preview background-art-preview" style="background-image:linear-gradient(180deg,#09071008,#09071066),url(&quot;'+esc(item.image_url)+'&quot;)"><span class="background-preview-label">CARD ART</span></div>';
  if(item.category==="frame"&&item.image_url){
@@ -40,8 +40,8 @@ async function refreshAccount(){
   db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id,effect_cosmetic_id").eq("user_id",user.id).maybeSingle(),
   db.from("realm_profiles").select("avatar_url").eq("user_id",user.id).maybeSingle()
  ]);
- const extraEquipment=await db.from("realm_cosmetic_loadouts").select("script_card_cosmetic_id").eq("user_id",user.id).maybeSingle();
- if(!equipment.error&&!extraEquipment.error)equipment.data={...(equipment.data||{}),script_card_cosmetic_id:extraEquipment.data?.script_card_cosmetic_id||null};
+ const extraEquipment=await db.from("realm_cosmetic_loadouts").select("script_card_cosmetic_id,effect_cosmetic_id").eq("user_id",user.id).maybeSingle();
+ if(!equipment.error&&!extraEquipment.error)equipment.data={...(equipment.data||{}),script_card_cosmetic_id:extraEquipment.data?.script_card_cosmetic_id||null,effect_cosmetic_id:extraEquipment.data?.effect_cosmetic_id||null};
  if(wallet.error||inventory.error||equipment.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return false}
  balance=Number(wallet.data?.balance||0);owned=new Set((inventory.data||[]).map(x=>x.cosmetic_id));loadout=equipment.data||{};ownAvatarUrl=String(profile.data?.avatar_url||user.user_metadata?.avatar_url||"");if(ownAvatarUrl)owned.add("avatar-uploaded");else owned.delete("avatar-uploaded");
  $("#wallet-balance").textContent=balance.toLocaleString();
