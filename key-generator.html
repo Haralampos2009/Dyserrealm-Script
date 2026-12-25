@@ -138,7 +138,8 @@ function setMember(user){currentUser=user||null;window.dispatchEvent(new CustomE
    rows.innerHTML=list.length?list.map((k,i)=>{
     const expired=k.expires_at&&new Date(k.expires_at)<=new Date();
     const state=k.revoked?"REVOKED":(expired?"EXPIRED":"ACTIVE");
-    const permanent=k.type==="REALMDYSER"||!k.expires_at;
+    const expiryDate=k.expires_at?new Date(k.expires_at):null;
+    const permanent=k.type==="REALMDYSER"||!k.expires_at||(expiryDate&&!Number.isNaN(expiryDate.getTime())&&expiryDate.getFullYear()>=9999);
     const expiry=permanent?"∞":new Date(k.expires_at).toLocaleString();
     const infinity='<span style="font-size:1.7em;font-weight:900;line-height:0.7;vertical-align:middle">∞</span>';
     const type=permanent?(k.type==="REALMDYSER"?"REALMDYSER / ":"DYSER / ")+infinity:"DYSER / STANDARD";
