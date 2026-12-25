@@ -2,10 +2,11 @@
 const SUPABASE_URL="https://krractyhrblivsejrpdm.supabase.co",KEY="sb_publishable_tFu5Dd07GWrVAS7p6_rcFQ_rgKhNqSg";
 const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let db,user=null,items=[],owned=new Set(),balance=0,category=new URLSearchParams(location.search).get("view")==="inventory"?"owned":"all",loadout={},ownAvatarUrl="",page=0;
-const inventoryView=new URLSearchParams(location.search).get("view")==="inventory";const categoryName={avatar:"AVATAR",frame:"FRAME",background:"BACKGROUND",script_card:"SCRIPT CARD"};
+const inventoryView=new URLSearchParams(location.search).get("view")==="inventory";const categoryName={avatar:"AVATAR",frame:"FRAME",background:"BACKGROUND",script_card:"SCRIPT CARD",effect:"PROFILE EFFECT"};
 function status(message){$("#cosmetic-status").textContent=message}
 function preview(item){
  const style=esc(item.style_key);
+ if(item.category==="effect")return '<div class="cosmetic-preview effect-cosmetic-preview '+style+'"><span class="effect-preview-avatar">D</span><small>YOUR AVATAR · EFFECT</small></div>';
  if(item.category==="script_card")return '<div class="cosmetic-preview script-card-cosmetic-preview '+style+'"><span> D_ </span><small>SCRIPT CARD</small></div>';
  if(item.category==="background"&&item.image_url&&/^https:\/\/raw\.githubusercontent\.com\/Haralampos2009\/Dyserrealm-Script\/main\/assets\/avatar-frames\/[a-z0-9-]+\.webp$/.test(item.image_url))return '<div class="cosmetic-preview background-art-preview" style="background-image:linear-gradient(180deg,#09071008,#09071066),url(&quot;'+esc(item.image_url)+'&quot;)"><span class="background-preview-label">CARD ART</span></div>';
  if(item.category==="frame"&&item.image_url){
@@ -36,7 +37,7 @@ async function refreshAccount(){
  const [wallet,inventory,equipment,profile]=await Promise.all([
   db.from("realm_wallets").select("balance,last_daily_claim").eq("user_id",user.id).maybeSingle(),
   db.from("realm_user_cosmetics").select("cosmetic_id").eq("user_id",user.id),
-  db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id").eq("user_id",user.id).maybeSingle(),
+  db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id,effect_cosmetic_id").eq("user_id",user.id).maybeSingle(),
   db.from("realm_profiles").select("avatar_url").eq("user_id",user.id).maybeSingle()
  ]);
  const extraEquipment=await db.from("realm_cosmetic_loadouts").select("script_card_cosmetic_id").eq("user_id",user.id).maybeSingle();
