@@ -18,3 +18,6 @@ verify_jwt = true
 
 [functions.manage-comment]
 verify_jwt = true
+
+[functions.update-author-name]
+verify_jwt = true
