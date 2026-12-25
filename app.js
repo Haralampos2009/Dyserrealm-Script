@@ -134,6 +134,43 @@ function isMissingSchemaColumns(error){const m=String(error?.message||error||"")
 function displayPriceData(s){const meta=Array.isArray(s?.images)?s.images.find(x=>x&&x._displayPrice)?._displayPrice:null;const amount=s?.price??meta?.amount??0,currency=s?.price_currency||meta?.currency||"Robux";return{amount:Number(amount)||0,currency}}
 function formatPrice(s){const d=displayPriceData(s),discount=discountPercent(s);return formatAmount(d.amount*(1-discount/100),d.currency)}
 function scriptCard(s){let is=saved.has(s.id),pics=scriptImages(s),vids=scriptVideos(s),discount=discountPercent(s),base=displayPriceData(s),copyBadge='<span class="script-copy-badge" title="Unique players who copied this script"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg><span>'+Number(s.copy_count||0)+'</span></span>',photo=pics.length?'<div class="script-card-image"><img src="'+esc(pics[0].url)+'" alt="'+esc(s.title+" screenshot")+'" loading="lazy">'+(pics.length+vids.length>1?'<span class="image-count">+'+(pics.length+vids.length-1)+' media</span>':"")+copyBadge+"</div>":vids.length?'<div class="script-card-image"><video src="'+esc(vids[0].url)+'" muted playsinline controls preload="metadata" aria-label="'+esc(s.title+" video preview")+'"></video>'+copyBadge+"</div>":"";let price=discount>0&&base.amount>0?'<span class="script-price-old">'+esc(formatOriginalPrice(s))+'</span><span class="discount-badge">-'+discount+'%</span>':"";let art=realmBackgroundImage(s.author_id),cardStyle=realmScriptCardClass(s.author_id),artStyle=art?' style="background-image:linear-gradient(180deg,#100b19a8,#100b19ed),url(&quot;'+esc(art)+'&quot;);background-size:cover;background-position:center"':"";return '<article class="script-card'+(art?' has-profile-art':'')+(cardStyle?' '+cardStyle:'')+'"'+artStyle+'>'+photo+'<div class="script-card-content"><div class="script-meta"><span class="category-tag">'+esc(s.category)+'</span><span class="post-date">'+esc(date(s.created_at))+'</span></div><div class="script-card-pricing">'+price+'<div class="script-price '+(Number(s.price||0)===0?'is-free':'')+'">'+esc(formatPrice(s))+'</div></div><h3>'+esc(s.title)+'</h3><p class="script-description">'+esc((s.description||"").slice(0,180))+'</p><span class="script-code-badge">⌘ CODE FILE</span>'+(!pics.length&&!vids.length?copyBadge.replace('script-copy-badge','script-copy-badge script-copy-badge-inline'):"")+'<div class="script-footer"><span class="script-author-look">'+realmAvatarMarkup(s.author_id,s.author_name,s.author_avatar_url)+'<span>'+esc(s.author_name||"Realm member")+'</span></span><div class="script-actions"><button class="mini-btn" data-view="'+s.id+'">OPEN ↗</button><button class="mini-btn '+(is?"saved":"")+'" data-save="'+s.id+'">'+(is?"★ SAVED":"☆ SAVE")+'</button>'+(s.author_id===user?.id?'<button class="mini-btn delete-script-btn" data-delete-script="'+s.id+'" title="Delete your script">DELETE</button>':"")+'</div></div></div></article>'}
+/* SCRIPT CARD CURSOR TILT — cards lean toward the pointer */
+(function installScriptCardTilt(){
+ if(window.__dyserScriptCardTiltInstalled)return;
+ window.__dyserScriptCardTiltInstalled=true;
+ let activeCard=null;
+ function resetCard(card){
+  if(!card)return;
+  card.style.removeProperty("transform");
+  card.style.removeProperty("transition");
+ }
+ document.addEventListener("pointermove",function(event){
+  if(event.pointerType!=="mouse")return;
+  const card=event.target?.closest?.("#scripts-grid .script-card");
+  if(!card){if(activeCard){resetCard(activeCard);activeCard=null}return}
+  if(activeCard&&activeCard!==card)resetCard(activeCard);
+  activeCard=card;
+  const rect=card.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+  const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+  const rotateY=(x-.5)*9;
+  const rotateX=(.5-y)*7;
+  card.style.setProperty("transition","transform .08s ease-out","important");
+  card.style.setProperty("transform","perspective(950px) rotateX("+rotateX.toFixed(2)+"deg) rotateY("+rotateY.toFixed(2)+"deg) translateY(-3px)","important");
+ },{passive:true});
+ document.addEventListener("pointerout",function(event){
+  const card=event.target?.closest?.("#scripts-grid .script-card");
+  if(!card)return;
+  if(event.relatedTarget&&card.contains(event.relatedTarget))return;
+  resetCard(card);
+  if(activeCard===card)activeCard=null;
+ },{passive:true});
+ document.addEventListener("pointercancel",function(){
+  if(activeCard)resetCard(activeCard);
+  activeCard=null;
+ },{passive:true});
+})();
 async function loadSaved(){saved=new Set();if(!user)return;let{data,error}=await db.from("script_favorites").select("script_id").eq("user_id",user.id);if(!error)(data||[]).forEach(x=>saved.add(Number(x.script_id)))}
 async function loadScripts(){
  const queries=[
