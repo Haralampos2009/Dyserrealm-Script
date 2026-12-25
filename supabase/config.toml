@@ -39,3 +39,6 @@ verify_jwt = true
 
 [functions.manage-post]
 verify_jwt = true
+
+[functions.manage-script-copy]
+verify_jwt = true
