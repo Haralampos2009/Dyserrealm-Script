@@ -1,6 +1,7 @@
 (()=>{"use strict";
 const URL="https://krractyhrblivsejrpdm.supabase.co",KEY="sb_publishable_tFu5Dd07GWrVAS7p6_rcFQ_rgKhNqSg";
 const $=id=>document.getElementById(id);
+const frameStyle=document.createElement("style");frameStyle.textContent=".header-profile{position:relative;isolation:isolate;overflow:visible!important}.header-profile[style*='--frame-art']::after{content:'';position:absolute;inset:-12.5%;background-image:var(--frame-art);background-position:center;background-repeat:no-repeat;background-size:contain;pointer-events:none;z-index:5;filter:drop-shadow(0 0 5px #0009)}";document.head.append(frameStyle);
 const appPage=()=>!!(document.getElementById("posts-grid")||document.getElementById("scripts-grid"));
 let db=null,currentUser=null,lookToken=0,authCallbacks=new Set();
 const api=window.DyserrealmCore=window.DyserrealmCore||{};
@@ -39,7 +40,7 @@ async function paintHeader(user){
  try{
   const [loadoutResult,catalogResult,profileResult]=await Promise.all([
    db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id").eq("user_id",user.id).maybeSingle(),
-   db.from("realm_cosmetics").select("id,category,symbol,style_key").eq("active",true),
+   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true),
    db.from("realm_profiles").select("avatar_url").eq("user_id",user.id).maybeSingle()
   ]);
   if(token!==lookToken||currentUser?.id!==user.id)return;
@@ -47,7 +48,7 @@ async function paintHeader(user){
   try{if(savedPhoto&&(!loadout.avatar_cosmetic_id||items.find(x=>x.id===loadout.avatar_cosmetic_id)?.id==="avatar-uploaded"))localStorage.setItem("dyserrealm-avatar-cache:"+user.id,savedPhoto);else localStorage.removeItem("dyserrealm-avatar-cache:"+user.id)}catch{}
   if(!loadoutResult.error&&!catalogResult.error){
    const frame=items.find(x=>x.id===loadout.frame_cosmetic_id),item=items.find(x=>x.id===loadout.avatar_cosmetic_id);
-   if(frame?.style_key)profile.classList.add(frame.style_key);
+   if(frame?.style_key)profile.classList.add(frame.style_key);if(frame?.image_url)profile.style.setProperty("--frame-art",'url("'+frame.image_url.replace(/"/g,"%22")+'")');else profile.style.removeProperty("--frame-art");
    if(item?.style_key)profile.classList.add(item.style_key);
    if(item&&item.id!=="avatar-uploaded"){if(avatar)clearImage(avatar);if(fallback){fallback.textContent=item.symbol||"✦";fallback.hidden=false;fallback.classList.add("header-cosmetic-avatar")}return}
   }
