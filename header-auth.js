@@ -17,6 +17,8 @@ async function paint(user){
  const reveal=()=>{if(token!==lookToken||currentUser?.id!==user?.id)return;if(profile){profile.classList.remove("hidden");profile.classList.add("avatar-ready")}document.documentElement.classList.add("avatar-session-ready")};
  if(!signed){document.documentElement.classList.add("avatar-session-ready");return}
  if(!db||!profile){reveal();return}
+ // Show initials immediately while the saved avatar and cosmetics load in the background.
+ reveal();
  try{
   const [loadoutResult,catalogResult,profileResult]=await Promise.all([
    db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id").eq("user_id",user.id).maybeSingle(),
