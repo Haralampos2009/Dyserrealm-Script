@@ -18,7 +18,7 @@ function preview(item){
  return '<div class="cosmetic-preview '+style+(item.category==="avatar"?" anime-avatar-preview":"")+'">'+image+'</div>';
 }
 function render(){
- const visible=items.filter(item=>(item.id!=="avatar-uploaded"||!!ownAvatarUrl)&&(category==="all"||item.category===category||category==="owned"&&owned.has(item.id))&&(category!=="owned"||owned.has(item.id)));
+ const visible=items.filter(item=>(item.id!=="avatar-uploaded"||!!ownAvatarUrl)&&(category==="all"||category==="free"&&item.category==="avatar"&&Number(item.price)===0||item.category===category||category==="owned"&&owned.has(item.id))&&(category!=="owned"||owned.has(item.id)));
  const pageSize=24,totalPages=Math.max(1,Math.ceil(visible.length/pageSize));page=Math.min(page,totalPages-1);
  const shown=visible.slice(page*pageSize,(page+1)*pageSize);
  $("#cosmetic-grid").innerHTML=shown.length?shown.map(item=>{
