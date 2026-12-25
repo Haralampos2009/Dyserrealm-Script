@@ -80,10 +80,23 @@ async function loadHeaderAvatar(u){
    if(avatarClass)profile.classList.add(avatarClass);
   }
   if(avatarItem&&avatarItem.id!=="avatar-uploaded"){
-   if(fallback){fallback.textContent=avatarItem.symbol||"✦";fallback.hidden=false}
-   reveal();
-   return;
-  }
+    if(avatarItem.image_url){
+     const preloader=new Image();
+     preloader.onload=()=>{
+      if(token!==headerAvatarLookupToken||user?.id!==userId)return;
+      if(img){img.onload=null;img.onerror=null;img.src=avatarItem.image_url;img.hidden=false}
+      if(fallback)fallback.hidden=true;
+      reveal();
+     };
+     preloader.onerror=()=>{if(fallback){fallback.textContent=avatarItem.symbol||"✦";fallback.hidden=false}reveal()};
+     preloader.src=avatarItem.image_url;
+     if(preloader.complete&&preloader.naturalWidth>0)preloader.onload();
+     return;
+    }
+    if(fallback){fallback.textContent=avatarItem.symbol||"✦";fallback.hidden=false}
+    reveal();
+    return;
+   }
   if(savedPhoto&&(!loadout.avatar_cosmetic_id||avatarItem?.id==="avatar-uploaded")){
    const preloader=new Image();
    preloader.onload=()=>{
