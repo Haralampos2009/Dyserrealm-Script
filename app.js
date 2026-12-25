@@ -66,7 +66,7 @@ async function loadHeaderAvatar(u){
   const [profileResult,loadoutResult,catalogResult]=await Promise.all([
    db.from("realm_profiles").select("avatar_url").eq("user_id",userId).maybeSingle(),
    db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id").eq("user_id",userId).maybeSingle(),
-   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true).eq("category","avatar")
+   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true).eq("category","avatar").eq("category","avatar")
   ]);
   if(token!==headerAvatarLookupToken||user?.id!==userId)return;
   if(profileResult.error||loadoutResult.error||catalogResult.error){showInitial();return}
@@ -81,7 +81,7 @@ async function loadHeaderAvatar(u){
    profile.classList.remove("frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose","avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox");
    const frameClass=realmLookClass(frameItem),avatarClass=realmLookClass(avatarItem);
    if(frameClass)profile.classList.add(frameClass);
-   if(frameItem?.image_url)profile.style.setProperty("--frame-art",'url("'+frameItem.image_url.replace(/"/g,"%22")+'")');else profile.style.removeProperty("--frame-art");
+   if(false)profile.style.setProperty("--frame-art",'url("'+frameItem.image_url.replace(/"/g,"%22")+'")');else profile.style.removeProperty("--frame-art");
    if(avatarClass)profile.classList.add(avatarClass);
   }
   if(avatarItem&&avatarItem.id!=="avatar-uploaded"){
