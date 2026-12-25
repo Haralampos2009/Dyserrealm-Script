@@ -34,6 +34,8 @@ async function loadHeaderAvatar(u){
  if(!u?.id||!db)return;
  const token=++headerAvatarLookupToken,userId=u.id;
  const profile=$("#header-profile"),img=$("#header-avatar-image"),fallback=$("#header-avatar-fallback");
+ // Paint the last confirmed avatar synchronously before waiting for Supabase.
+ try{const cached=localStorage.getItem("dyserrealm-avatar-cache:"+userId);if(cached&&img){img.onload=null;img.onerror=null;img.src=cached;img.hidden=false;if(fallback)fallback.hidden=true;if(profile){profile.classList.remove("hidden");profile.classList.add("avatar-ready")}document.documentElement.classList.add("avatar-session-ready")}}catch{}
  // Keep the avatar container hidden until the final choice is resolved and, for photos, decoded.
   // Keep the currently displayed avatar visible during token refreshes and repeated auth events.
   const alreadyReady=!!profile?.classList.contains("avatar-ready");
@@ -404,13 +406,16 @@ async function savePassword(){
  }
  async function loadRoleSettings(){
   const realmNav=$("#settings-realm-dyser-nav");if(realmNav)realmNav.classList.toggle("hidden",!user||user.id!==REALM_DYSER_OWNER_ID);
-  const area=$("#settings-role-area"),status=$("#settings-role-status"),manager=$("#settings-role-manager");
-  if(!user){area.hidden=true;return}
+  const area=$("#settings-role-area"),status=$("#settings-role-status"),manager=$("#settings-role-manager"),keyNav=$("#settings-key-management-nav");
+  if(!user){area.hidden=true;if(keyNav)keyNav.classList.add("hidden");return}
   area.hidden=false;manager.hidden=true;status.textContent="CHECKING YOUR ROLE…";
+  // Use only a previously server-confirmed role to reveal the tab immediately; permissions are rechecked below.
+  try{const cachedRole=localStorage.getItem("dyserrealm-role-cache:"+user.id);if(keyNav)keyNav.classList.toggle("hidden",!["creator","admin"].includes(String(cachedRole||"").toLowerCase()))}catch{}
   const{data,error}=await db.from("site_roles").select("role").eq("user_id",user.id).maybeSingle();
   if(error){status.textContent="ROLE CHECK UNAVAILABLE. Run role-management-setup.sql in Supabase SQL Editor.";return}
   const role=String(data?.role||"user").toLowerCase();
-  const keyNav=$("#settings-key-management-nav");if(keyNav)keyNav.classList.toggle("hidden",!["creator","admin"].includes(role));
+  try{if(["creator","admin"].includes(role))localStorage.setItem("dyserrealm-role-cache:"+user.id,role);else localStorage.removeItem("dyserrealm-role-cache:"+user.id)}catch{}
+  if(keyNav)keyNav.classList.toggle("hidden",!["creator","admin"].includes(role));
   status.textContent="YOUR ROLE: "+(role==="creator"?"✦ CREATOR":role==="admin"?"ADMIN":"MEMBER / NO SPECIAL ROLE");status.dataset.role=role;
   if(!["creator","admin"].includes(role))return;manager.hidden=false;
   if(role==="admin"){$("#role-assign-button").hidden=true;$("#role-target-email").disabled=true;$("#role-target-role").disabled=true;$("#settings-role-list").hidden=true}else await loadRoleAccounts();
