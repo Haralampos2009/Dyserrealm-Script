@@ -8,7 +8,7 @@ function loadoutFor(p){return loadoutsByUser[p.user_id]||{}}
 function safeStyle(item,allowed){return item&&allowed.includes(item.style_key)?item.style_key:""}
 function avatarMarkup(p){
  const l=loadoutFor(p),avatar=cosmeticsById[l.avatar_cosmetic_id],frame=cosmeticsById[l.frame_cosmetic_id];
- const frameClass=safeStyle(frame,["frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose"]);
+ const frameClass=safeStyle(frame,["frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose","frame-angel-wings","frame-shadow-ninja","frame-sakura-dragon","frame-cyber-phantom"]);
  const avatarClass=safeStyle(avatar,["avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox"]);
  const valid=p.avatar_url&&(String(p.avatar_url).startsWith("data:image/")||String(p.avatar_url).startsWith("https://"));
  const image=avatar?.id==="avatar-uploaded"&&valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':avatar?.image_url?'<img src="'+esc(avatar.image_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'" loading="lazy">':avatar?'<span class="profile-avatar-symbol">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':'<span>'+esc(safeInitial(p))+'</span>';
@@ -48,5 +48,5 @@ async function init(){
  await loadProfiles();$("#profile-search").addEventListener("input",renderDirectory);$("#profile-mobile-menu").onclick=()=>document.querySelector(".topbar nav").classList.toggle("open");document.querySelectorAll(".topbar nav a").forEach(a=>a.onclick=()=>document.querySelector(".topbar nav").classList.remove("open"));
  db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(!user){$("#profile-settings-link").classList.add("hidden");$("#profile-login-link").classList.remove("hidden")}});
 }
-const frameStyle=document.createElement("style");frameStyle.textContent=".profile-avatar-frame-art{position:absolute;inset:-18%;width:136%;height:136%;object-fit:contain;pointer-events:none;z-index:4}.profile-avatar{position:relative;overflow:visible!important}";document.head.append(frameStyle);document.addEventListener("DOMContentLoaded",init);
+const frameStyle=document.createElement("style");frameStyle.textContent=".profile-avatar-frame-art{position:absolute;inset:-18%;width:136%;height:136%;object-fit:contain;pointer-events:none;z-index:4}.profile-avatar{position:relative;overflow:visible!important}.profile-avatar.frame-angel-wings .profile-avatar-frame-art,.profile-avatar.frame-shadow-ninja .profile-avatar-frame-art,.profile-avatar.frame-sakura-dragon .profile-avatar-frame-art,.profile-avatar.frame-cyber-phantom .profile-avatar-frame-art{inset:-75%;width:250%;height:250%;object-fit:contain}";document.head.append(frameStyle);document.addEventListener("DOMContentLoaded",init);
 })();
