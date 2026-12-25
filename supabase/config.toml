@@ -27,3 +27,6 @@ verify_jwt = true
 
 [functions.set-site-theme]
 verify_jwt = true
+
+[functions.manage-site-role]
+verify_jwt = true
