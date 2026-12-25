@@ -83,7 +83,7 @@ async function init(){
  if(user){$("#cosmetics-user-label").textContent=user.user_metadata?.display_name||user.email?.split("@")[0]||"Realm member";$("#cosmetics-login").classList.add("hidden")}
  const catalog=await db.from("realm_cosmetics").select("id,name,category,price,symbol,style_key,description,image_url,rarity").eq("active",true).order("price");
  if(catalog.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return}
- items=(catalog.data||[]).filter(x=>x.id!=="avatar-uploaded");items.push({id:"avatar-uploaded",name:"My Previous Avatar",category:"avatar",price:0,symbol:"",style_key:"avatar-uploaded",description:"Your personal uploaded profile photo, saved here so you can equip it again anytime.",active:true});const accountReady=await refreshAccount();if(!user)render();if(accountReady!==false)status("CATALOG ONLINE · "+items.length+" ITEMS");
+ items=(catalog.data||[]).filter(x=>x.id!=="avatar-uploaded"&&x.category!=="frame");items.push({id:"avatar-uploaded",name:"My Previous Avatar",category:"avatar",price:0,symbol:"",style_key:"avatar-uploaded",description:"Your personal uploaded profile photo, saved here so you can equip it again anytime.",active:true});const accountReady=await refreshAccount();if(!user)render();if(accountReady!==false)status("CATALOG ONLINE · "+items.length+" ITEMS");
  $("#cosmetic-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;page=0;document.querySelectorAll(".cosmetic-tab").forEach(x=>x.classList.toggle("active",x===b));render()});
  $("#cosmetic-grid").addEventListener("click",async e=>{
   const buy=e.target.closest("[data-buy]"),equip=e.target.closest("[data-equip]");if(!buy&&!equip)return;
