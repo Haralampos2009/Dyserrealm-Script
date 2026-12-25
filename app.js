@@ -20,7 +20,8 @@ function realmAvatarMarkup(userId,displayName,avatarUrl,sizeClass=""){
  const frameStyle=frame?.image_url?' style="--frame-art:url(&quot;'+esc(frame.image_url)+'&quot;)"':"";
  return '<span class="'+classes+'"'+frameStyle+'>'+image+'</span>';
 }
-function realmBackgroundClass(userId){const l=realmLoadoutsByUser[userId]||{};return realmLookClass(realmCosmeticsById[l.background_cosmetic_id])}\nfunction realmScriptCardClass(userId){const l=realmLoadoutsByUser[userId]||{};return realmLookClass(realmCosmeticsById[l.script_card_cosmetic_id])}
+function realmBackgroundClass(userId){const l=realmLoadoutsByUser[userId]||{};return realmLookClass(realmCosmeticsById[l.background_cosmetic_id])}
+function realmScriptCardClass(userId){const l=realmLoadoutsByUser[userId]||{};return realmLookClass(realmCosmeticsById[l.script_card_cosmetic_id])}
 function realmBackgroundImage(userId){const l=realmLoadoutsByUser[userId]||{},item=realmCosmeticsById[l.background_cosmetic_id],url=String(item?.image_url||"");return /^https:\/\/raw\.githubusercontent\.com\/Haralampos2009\/Dyserrealm-Script\/main\/assets\/avatar-frames\/[a-z0-9-]+\.webp$/.test(url)?url:""}
 function installRealmLookStyles(){
  if(document.getElementById("realm-look-global-style"))return;
