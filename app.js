@@ -535,25 +535,52 @@ async function saveScriptOnServer(payload){
  return result.script;
 }
 async function loadSettingsProfile(){if(!user)return;if(!db?.auth){$("#settings-profile-message").textContent="Supabase is still loading. Refresh the page and try again.";return;}const msg=$("#settings-profile-message");msg.textContent="LOADING PROFILE…";const{data,error}=await db.from("realm_profiles").select("display_name,roblox_username,favorite_game,games,bio,avatar_url,social_links").eq("user_id",user.id).maybeSingle();if(error){msg.textContent=/avatar_url|column/i.test(error.message||"")?"Run the updated profiles-setup.sql in Supabase SQL Editor to enable avatar storage.":"Run profiles-setup.sql in Supabase SQL Editor if the profile table is not installed.";return}profileAvatarData=data?.avatar_url||user.user_metadata?.avatar_url||"";$("#settings-profile-display-name").value=data?.display_name||name();$("#settings-profile-roblox").value=data?.roblox_username||roblox();$("#settings-profile-favorite-game").value=data?.favorite_game||"";$("#settings-profile-games").value=data?.games||"";$("#settings-profile-bio").value=data?.bio||"";const socialLinks=data?.social_links&&typeof data.social_links==="object"?data.social_links:{};["discord","youtube","tiktok","instagram","x","twitch","github"].forEach(k=>{const el=$("#settings-social-"+k);if(el)el.value=socialLinks[k]||""});renderSettingsAvatar();msg.textContent=""}
+async function manageAvatarOnServer(action,file=null,filename="avatar"){
+ const{data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData.session?.access_token;
+ if(!accessToken)throw new Error("Your session expired. Log in again.");
+ const form=new FormData();form.append("action",action);
+ if(action==="upload"&&file)form.append("file",file,filename);
+ if(action==="remove"&&typeof file==="string")form.append("path",file);
+ const response=await fetch(SUPABASE_URL+"/functions/v1/manage-avatar",{
+  method:"POST",headers:{Authorization:"Bearer "+accessToken,apikey:KEY},body:form
+ });
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok||!payload.success)throw new Error(payload.error||"The avatar server could not complete the request.");
+ return payload;
+}
+function getOwnedAvatarPath(url){
+ const marker="/storage/v1/object/public/profile-avatars/";
+ const value=String(url||"");
+ const index=value.indexOf(marker);
+ if(index<0)return "";
+ try{
+  const path=decodeURIComponent(value.slice(index+marker.length).split("?")[0]);
+  return user?.id&&path.startsWith(user.id+"/")&&!path.includes("..")?path:"";
+ }catch{return ""}
+}
 async function persistAvatarImmediately(prepared){if(avatarSaving)throw new Error("An avatar update is already in progress. Please wait.");avatarSaving=true;const saveButton=$("#settings-profile-save"),fileInput=$("#settings-avatar-file"),removeButton=$("#settings-avatar-remove");if(saveButton)saveButton.disabled=true;if(fileInput)fileInput.disabled=true;if(removeButton)removeButton.disabled=true;try{
  if(!requireUser())throw new Error("Log in to save your avatar.");
  if(!db?.auth)throw new Error("Supabase is not ready. Refresh and try again.");
  const msg=$("#settings-profile-message");
+ const previousAvatarUrl=profileAvatarData;
  let avatarUrl="";
  if(prepared){
   msg.textContent="UPLOADING AVATAR…";
-  const path=user.id+"/avatar-"+Date.now()+"."+prepared.extension;
-  const{error:uploadError}=await db.storage.from("profile-avatars").upload(path,prepared.blob,{upsert:false,contentType:prepared.contentType,cacheControl:"3600"});
-  if(uploadError)throw new Error("Avatar upload failed: "+uploadError.message);
-  const publicResult=db.storage.from("profile-avatars").getPublicUrl(path);
-  avatarUrl=publicResult.data?.publicUrl||"";
-  if(!avatarUrl)throw new Error("Supabase did not return a public avatar URL.");
+  const uploadedAvatar=await manageAvatarOnServer("upload",prepared.blob,"avatar."+prepared.extension);
+  avatarUrl=uploadedAvatar.avatar.url;
  }else{
   // Keep the previous image only if the user explicitly cancelled; remove button intentionally clears it.
   avatarUrl="";
  }
  const row={user_id:user.id,display_name:($("#settings-profile-display-name")?.value.trim()||name()),roblox_username:$("#settings-profile-roblox")?.value.trim()||roblox(),favorite_game:$("#settings-profile-favorite-game")?.value.trim()||"",games:$("#settings-profile-games")?.value.trim()||"",bio:$("#settings-profile-bio")?.value.trim()||"",social_links:Object.fromEntries(["discord","youtube","tiktok","instagram","x","twitch","github"].map(k=>[k,$("#settings-social-"+k)?.value.trim()||""])),avatar_url:avatarUrl,updated_at:new Date().toISOString()};
  const saved=await saveProfileOnServer(row);
+ const previousAvatarPath=getOwnedAvatarPath(previousAvatarUrl);
+ const nextAvatarPath=getOwnedAvatarPath(saved.profile.avatar_url||"");
+ if(previousAvatarPath&&previousAvatarPath!==nextAvatarPath){
+  try{await manageAvatarOnServer("remove",previousAvatarPath)}catch(cleanupError){console.warn("Old avatar cleanup failed:",cleanupError)}
+ }
  profileAvatarData=saved.profile.avatar_url||"";
  user={...user,user_metadata:{...(user.user_metadata||{}),display_name:row.display_name,roblox_username:row.roblox_username,avatar_url:profileAvatarData}};
  header(user);
