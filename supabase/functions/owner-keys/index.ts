@@ -149,6 +149,34 @@ Deno.serve(async (req) => {
             }));
             for (const player of results) if (player) savePlayer(player);
           }
+          // Match linked Roblox usernames to site profiles and read registration
+          // dates from Supabase Auth.
+          const linkedUsernames = [...new Set([...playerById.values()].map((p) => p.username).filter(Boolean))];
+          const siteRegisteredAtByUsername = new Map<string, string>();
+          if (linkedUsernames.length) {
+            const { data: profiles } = await admin.from("realm_profiles")
+              .select("user_id,roblox_username")
+              .in("roblox_username", linkedUsernames)
+              .limit(500);
+            const matchingProfiles = (profiles || []).filter((profile: any) =>
+              typeof profile.user_id === "string" && typeof profile.roblox_username === "string"
+            );
+            for (let i = 0; i < matchingProfiles.length; i += 5) {
+              const batch = matchingProfiles.slice(i, i + 5);
+              const registrations = await Promise.all(batch.map(async (profile: any) => {
+                try {
+                  const { data, error } = await admin.auth.admin.getUserById(profile.user_id);
+                  if (error || !data?.user?.created_at) return null;
+                  return { username: profile.roblox_username.toLowerCase(), createdAt: data.user.created_at };
+                } catch {
+                  return null;
+                }
+              }));
+              for (const registration of registrations) {
+                if (registration) siteRegisteredAtByUsername.set(registration.username, registration.createdAt);
+              }
+            }
+          }
           return reply({
             keys: keys.map((item: { bound_roblox_id?: number | string | null }) => {
               const player = playerById.get(Number(item.bound_roblox_id));
@@ -157,6 +185,7 @@ Deno.serve(async (req) => {
                 bound_roblox_username: player?.username || null,
                 bound_roblox_display_name: player?.displayName || null,
                 bound_roblox_created_at: player?.createdAt || null,
+                website_registered_at: player ? siteRegisteredAtByUsername.get(player.username.toLowerCase()) || null : null,
               };
             }),
           });
