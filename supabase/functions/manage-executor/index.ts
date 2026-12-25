@@ -40,6 +40,18 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json().catch(() => null);
+
+    // Creator/Admin users may remove any community directory entry.
+    if (body?.action === "delete") {
+      const id = Number(body?.id);
+      if (!Number.isSafeInteger(id) || id <= 0) return reply({ error: "invalid_executor_id" }, 400);
+      const { data: deleted, error: deleteError } = await admin
+        .from("executors").delete().eq("id", id).select("id").maybeSingle();
+      if (deleteError) throw deleteError;
+      if (!deleted) return reply({ error: "executor_not_found" }, 404);
+      return reply({ success: true, deleted_id: deleted.id });
+    }
+
     const name = String(body?.name || "").trim();
     const platform = String(body?.platform || "");
     const description = String(body?.description || "").trim();
