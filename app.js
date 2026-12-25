@@ -131,7 +131,7 @@ async function loadScripts(){
  scripts=rows.map(s=>({...s,author_avatar_url:profiles[s.author_id]?.avatar_url||"",author_name:s.roblox_username||profiles[s.author_id]?.roblox_username||profiles[s.author_id]?.display_name||(s.author_name&&s.author_name!=="Realm member"?s.author_name:"Realm member"),roblox_username:s.roblox_username||profiles[s.author_id]?.roblox_username||"",images:Array.isArray(s.images)?s.images:[],price:Number(s.price||0),price_currency:s.price_currency||"Robux",discount_percent:Number(s.discount_percent||0),copy_count:Number(s.copy_count||0),code:""}));
  renderScripts()
 }
-const SCRIPT_PAGE_SIZE=12;let scriptPage=1;let committedScriptSearch=null;
+const SCRIPT_PAGE_SIZE=12;let scriptPage=1;let committedScriptSearch=null;let selectedScriptSuggestionId=null;
 const SCRIPT_SEARCH_GROUPS=[
  ["name","names","username","usernames","nickname","nick","displayname","playername","имя","имени","ник","никнейм","юзернейм","отображение","отображать","отображает","показывает","показать","выводит","вывести","вывод","над головой","display","displays","displaying","show","shows"],
  ["avatar","аватар","аватарка","иконка","иконки","profile picture"],
@@ -181,7 +181,8 @@ function renderScripts(){
  renderScriptSearchSuggestions(q);
  const activeQuery=committedScriptSearch;
  let filtered=scripts.filter(s=>scriptFilter==="All"||(scriptFilter==="Saved"?saved.has(s.id):scriptFilter==="Mine"?s.author_id===user?.id:s.category===scriptFilter));
- if(q){
+ if(selectedScriptSuggestionId!==null)filtered=filtered.filter(s=>String(s.id)===String(selectedScriptSuggestionId));
+ if(q&&selectedScriptSuggestionId===null){
   if(activeQuery!==null){
    const exactQuery=scriptSearchNormalize(activeQuery);
    filtered=filtered.filter(s=>{
@@ -622,7 +623,7 @@ $("#script-form").onsubmit=async e=>{
 };
 if($("#posts-grid"))$("#posts-grid").addEventListener("click",e=>{const b=e.target.closest("[data-delete-post]");if(b){e.preventDefault();deletePost(b.dataset.deletePost)}});if($("#post-filters"))$("#post-filters").onclick=e=>{let b=e.target.closest("[data-category]");if(!b)return;postsFilter=b.dataset.category;$$("[data-category]").forEach(x=>x.classList.toggle("active",x===b));loadPosts()};
 if($("#script-filters"))$("#script-filters").onclick=e=>{let b=e.target.closest("[data-script-filter]");if(!b)return;scriptFilter=b.dataset.scriptFilter;scriptPage=1;$("[data-script-filter]").forEach(x=>x.classList.toggle("active",x===b));renderScripts()};
-if($("#script-search")){const search=$("#script-search"),suggestions=$("#script-search-suggestions");search.oninput=()=>{committedScriptSearch=null;scriptPage=1;renderScripts()};search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();committedScriptSearch=search.value.trim();scriptPage=1;renderScripts()}else if(e.key==="Escape"){search.value="";committedScriptSearch=null;scriptPage=1;renderScripts()}});if(suggestions)suggestions.addEventListener("click",e=>{const b=e.target.closest("[data-script-suggestion]");if(!b)return;const found=scripts.find(s=>String(s.id)===b.dataset.scriptSuggestion);if(!found)return;search.value=found.title||found.author_name||"";committedScriptSearch=search.value;scriptPage=1;renderScripts();search.focus()});document.addEventListener("click",e=>{if(!e.target.closest(".script-search-wrap")&&suggestions)suggestions.classList.add("hidden")})}
+if($("#script-search")){const search=$("#script-search"),suggestions=$("#script-search-suggestions");search.oninput=()=>{committedScriptSearch=null;selectedScriptSuggestionId=null;scriptPage=1;renderScripts()};search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();selectedScriptSuggestionId=null;committedScriptSearch=search.value.trim();scriptPage=1;renderScripts()}else if(e.key==="Escape"){search.value="";committedScriptSearch=null;selectedScriptSuggestionId=null;scriptPage=1;renderScripts()}});if(suggestions)suggestions.addEventListener("click",e=>{const b=e.target.closest("[data-script-suggestion]");if(!b)return;const found=scripts.find(s=>String(s.id)===b.dataset.scriptSuggestion);if(!found)return;selectedScriptSuggestionId=String(found.id);committedScriptSearch=search.value.trim();scriptPage=1;renderScripts();search.focus()});document.addEventListener("click",e=>{if(!e.target.closest(".script-search-wrap")&&suggestions)suggestions.classList.add("hidden")})}
 if($("#scripts-pagination"))$("#scripts-pagination").onclick=e=>{const b=e.target.closest("[data-script-page]");if(!b||b.disabled)return;scriptPage=Number(b.dataset.scriptPage)||1;renderScripts();$("#scripts-grid").scrollIntoView({behavior:"smooth",block:"start"})};if($("#scripts-grid"))$("#scripts-grid").onclick=e=>{let d=e.target.closest("[data-delete-script]"),v=e.target.closest("[data-view]"),s=e.target.closest("[data-save]");if(d){deleteScript(d.dataset.deleteScript);return}if(v)showScript(v.dataset.view);if(s)toggleSaved(s.dataset.save)};
 if($("#detail-edit"))$("#detail-edit").onclick=beginEditScript;if($("#detail-copy"))$("#detail-copy").onclick=async()=>{
  const target=activeScript;if(!target?.code){toast("Script code is not loaded.");return}
