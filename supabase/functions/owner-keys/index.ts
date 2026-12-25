@@ -118,26 +118,10 @@ Deno.serve(async (req) => {
             });
           };
 
-          // Use the same Roblox batch endpoint as the ordinary key manager.
-          if (userIds.length) {
-            try {
-              const response = await fetch("https://users.roblox.com/v1/users", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ userIds, excludeBannedUsers: false }),
-              });
-              if (response.ok) {
-                const result = await response.json();
-                for (const player of (Array.isArray(result.data) ? result.data : [])) savePlayer(player);
-              }
-            } catch {
-              // Try individual lookups below.
-            }
-          }
-
-          const missingIds = userIds.filter((id) => !playerById.has(id));
-          for (let i = 0; i < missingIds.length; i += 5) {
-            const batch = missingIds.slice(i, i + 5);
+          // Fetch full Roblox profiles individually. The batch endpoint returns
+          // names but does not include the account creation timestamp.
+          for (let i = 0; i < userIds.length; i += 5) {
+            const batch = userIds.slice(i, i + 5);
             const results = await Promise.all(batch.map(async (id) => {
               try {
                 const response = await fetch("https://users.roblox.com/v1/users/" + id);
@@ -147,7 +131,9 @@ Deno.serve(async (req) => {
                 return null;
               }
             }));
-            for (const player of results) if (player) savePlayer(player);
+            for (const player of results) {
+              if (player) savePlayer(player);
+            }
           }
           // Match linked Roblox usernames to site profiles and read registration
           // dates from Supabase Auth.
