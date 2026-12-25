@@ -421,6 +421,20 @@ async function publishPostOnServer(post){
  if(!response.ok||!payload.success||!payload.post)throw new Error(payload.error||"The server could not publish your post.");
  return payload.post;
 }
+async function saveScriptOnServer(payload){
+ const{data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData.session?.access_token;
+ if(!accessToken)throw new Error("Your session expired. Log in again.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/save-script",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken},
+  body:JSON.stringify(payload)
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success||!result.script)throw new Error(result.error||"The server could not save your script.");
+ return result.script;
+}
 async function loadSettingsProfile(){if(!user)return;if(!db?.auth){$("#settings-profile-message").textContent="Supabase is still loading. Refresh the page and try again.";return;}const msg=$("#settings-profile-message");msg.textContent="LOADING PROFILE…";const{data,error}=await db.from("realm_profiles").select("display_name,roblox_username,favorite_game,games,bio,avatar_url,social_links").eq("user_id",user.id).maybeSingle();if(error){msg.textContent=/avatar_url|column/i.test(error.message||"")?"Run the updated profiles-setup.sql in Supabase SQL Editor to enable avatar storage.":"Run profiles-setup.sql in Supabase SQL Editor if the profile table is not installed.";return}profileAvatarData=data?.avatar_url||user.user_metadata?.avatar_url||"";$("#settings-profile-display-name").value=data?.display_name||name();$("#settings-profile-roblox").value=data?.roblox_username||roblox();$("#settings-profile-favorite-game").value=data?.favorite_game||"";$("#settings-profile-games").value=data?.games||"";$("#settings-profile-bio").value=data?.bio||"";const socialLinks=data?.social_links&&typeof data.social_links==="object"?data.social_links:{};["discord","youtube","tiktok","instagram","x","twitch","github"].forEach(k=>{const el=$("#settings-social-"+k);if(el)el.value=socialLinks[k]||""});renderSettingsAvatar();msg.textContent=""}
 async function persistAvatarImmediately(prepared){if(avatarSaving)throw new Error("An avatar update is already in progress. Please wait.");avatarSaving=true;const saveButton=$("#settings-profile-save"),fileInput=$("#settings-avatar-file"),removeButton=$("#settings-avatar-remove");if(saveButton)saveButton.disabled=true;if(fileInput)fileInput.disabled=true;if(removeButton)removeButton.disabled=true;try{
  if(!requireUser())throw new Error("Log in to save your avatar.");
@@ -704,7 +718,7 @@ if($("#script-form"))$("#script-form").onsubmit=async e=>{
  if(problem){message.textContent=problem;return}
  if(!Number.isInteger(discountPercentValue)||discountPercentValue<0||discountPercentValue>90){message.textContent="Discount must be a whole number from 0% to 90%.";return}
  if(!Number.isFinite(price)||price<0||price>100000000||(priceCurrency==="Robux"&&!Number.isInteger(price))){message.textContent=priceCurrency==="Robux"?"Enter a whole-number Robux price of 0 or more.":"Enter a valid price of 0 or more.";return}
- if(editingScriptId){b.disabled=true;message.textContent="SAVING SCRIPT CHANGES…";try{const{data,error}=await db.from("scripts").update({title:$("#script-name").value.trim(),category:$("#script-category").value,description:$("#script-description").value.trim(),code:$("#script-code").value,price,price_currency:priceCurrency,discount_percent:discountPercentValue}).eq("id",editingScriptId).eq("author_id",user.id).select("id");if(error)throw error;if(!data?.length)throw new Error("Script was not updated. Only its author can edit it.");editingScriptId=null;b.disabled=false;close("script-modal");await loadScripts();toast("Script updated successfully.");return}catch(error){message.textContent=errMsg(error);b.disabled=false;return}}b.disabled=true;let uploaded=[],saved=false,imagesStored=true;
+ if(editingScriptId){b.disabled=true;message.textContent="SAVING SCRIPT CHANGES…";try{await saveScriptOnServer({operation:"update",id:editingScriptId,title:$("#script-name").value.trim(),category:$("#script-category").value,description:$("#script-description").value.trim(),code:$("#script-code").value,price,price_currency:priceCurrency,discount_percent:discountPercentValue});editingScriptId=null;b.disabled=false;close("script-modal");await loadScripts();toast("Script updated successfully.");return}catch(error){message.textContent=errMsg(error);b.disabled=false;return}}b.disabled=true;let uploaded=[],saved=false,imagesStored=true;
  try{
   message.textContent="UPLOADING SCRIPT…";
   for(let i=0;i<files.length;i++){
@@ -723,22 +737,8 @@ if($("#script-form"))$("#script-form").onsubmit=async e=>{
   }
   const base={title:$("#script-name").value.trim(),category:$("#script-category").value,description:$("#script-description").value.trim(),code:$("#script-code").value,author_id:user.id,author_name:name(),roblox_username:roblox()};
   message.textContent="PUBLISHING SCRIPT…";
-  let{error}=await db.from("scripts").insert({...base,images:uploaded,price,price_currency:priceCurrency,discount_percent:discountPercentValue});
-  if(error&&/discount_percent/i.test(String(error.message||"")))throw new Error("Discount support is not installed yet. Run script-discounts-migration.sql in Supabase SQL Editor.");
-  if(error&&isMissingSchemaColumns(error)){
-   const fallbackImages=[...uploaded,{_displayPrice:{amount:price,currency:priceCurrency}}];
-   let fallback=await db.from("scripts").insert({...base,images:fallbackImages});
-   if(!fallback.error){error=null}
-   else if(isMissingSchemaColumns(fallback.error)){
-    fallback=await db.from("scripts").insert({...base,price,price_currency:priceCurrency});
-    if(!fallback.error){error=null;imagesStored=false}
-    else if(isMissingSchemaColumns(fallback.error)){
-     fallback=await db.from("scripts").insert(base);
-     if(!fallback.error){error=null;imagesStored=false}else error=fallback.error
-    }else error=fallback.error
-   }else error=fallback.error
-  }
-  if(error&&/discount_percent/i.test(String(error.message||"")))throw new Error("Discount support is not installed yet. Run script-discounts-migration.sql in Supabase SQL Editor.");if(error)throw error;saved=true
+  await saveScriptOnServer({operation:"create",title:base.title,category:base.category,description:base.description,code:base.code,images:uploaded,price,price_currency:priceCurrency,discount_percent:discountPercentValue});
+  saved=true
  }catch(error){
   if(uploaded.length&&!saved)await db.storage.from("script-images").remove(uploaded.map(x=>x.path));
   message.textContent=errMsg(error);b.disabled=false;return
