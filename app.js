@@ -165,8 +165,20 @@ function scriptSearchScore(s,query){
  }
  return concepts.length?matched/concepts.length:1;
 }
+function renderScriptSearchSuggestions(query){
+ const box=$("#script-search-suggestions");
+ if(!box)return;
+ const q=String(query||"").trim();
+ if(!q||committedScriptSearch!==null){box.classList.add("hidden");box.innerHTML="";return}
+ const base=scripts.filter(s=>scriptFilter==="All"||(scriptFilter==="Saved"?saved.has(s.id):scriptFilter==="Mine"?s.author_id===user?.id:s.category===scriptFilter));
+ const matches=base.map(s=>({script:s,score:scriptSearchScore(s,q)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,6);
+ if(!matches.length){box.innerHTML='<div class="script-search-no-results">NO SIMILAR SCRIPTS OR PUBLISHERS FOUND</div>';box.classList.remove("hidden");return}
+ box.innerHTML=matches.map(({script:s})=>'<button type="button" class="script-search-suggestion" role="option" data-script-suggestion="'+esc(String(s.id))+'"><strong>'+esc(s.title||"Untitled script")+'</strong><small>BY '+esc(s.author_name||"Unknown player")+'</small></button>').join("");
+ box.classList.remove("hidden");
+}
 function renderScripts(){
  const q=$("#script-search").value.trim();
+ renderScriptSearchSuggestions(q);
  const activeQuery=committedScriptSearch;
  let filtered=scripts.filter(s=>scriptFilter==="All"||(scriptFilter==="Saved"?saved.has(s.id):scriptFilter==="Mine"?s.author_id===user?.id:s.category===scriptFilter));
  if(q){
@@ -601,7 +613,7 @@ $("#script-form").onsubmit=async e=>{
 };
 if($("#posts-grid"))$("#posts-grid").addEventListener("click",e=>{const b=e.target.closest("[data-delete-post]");if(b){e.preventDefault();deletePost(b.dataset.deletePost)}});if($("#post-filters"))$("#post-filters").onclick=e=>{let b=e.target.closest("[data-category]");if(!b)return;postsFilter=b.dataset.category;$$("[data-category]").forEach(x=>x.classList.toggle("active",x===b));loadPosts()};
 if($("#script-filters"))$("#script-filters").onclick=e=>{let b=e.target.closest("[data-script-filter]");if(!b)return;scriptFilter=b.dataset.scriptFilter;scriptPage=1;$("[data-script-filter]").forEach(x=>x.classList.toggle("active",x===b));renderScripts()};
-if($("#script-search")){const search=$("#script-search");search.oninput=()=>{committedScriptSearch=null;scriptPage=1;renderScripts()};search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();committedScriptSearch=search.value.trim();scriptPage=1;renderScripts()}else if(e.key==="Escape"){search.value="";committedScriptSearch=null;scriptPage=1;renderScripts()}})}
+if($("#script-search")){const search=$("#script-search"),suggestions=$("#script-search-suggestions");search.oninput=()=>{committedScriptSearch=null;scriptPage=1;renderScripts()};search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();committedScriptSearch=search.value.trim();scriptPage=1;renderScripts()}else if(e.key==="Escape"){search.value="";committedScriptSearch=null;scriptPage=1;renderScripts()}});if(suggestions)suggestions.addEventListener("click",e=>{const b=e.target.closest("[data-script-suggestion]");if(!b)return;const found=scripts.find(s=>String(s.id)===b.dataset.scriptSuggestion);if(!found)return;search.value=found.title||found.author_name||"";committedScriptSearch=search.value;scriptPage=1;renderScripts();search.focus()});document.addEventListener("click",e=>{if(!e.target.closest(".script-search-wrap")&&suggestions)suggestions.classList.add("hidden")})}
 if($("#scripts-pagination"))$("#scripts-pagination").onclick=e=>{const b=e.target.closest("[data-script-page]");if(!b||b.disabled)return;scriptPage=Number(b.dataset.scriptPage)||1;renderScripts();$("#scripts-grid").scrollIntoView({behavior:"smooth",block:"start"})};if($("#scripts-grid"))$("#scripts-grid").onclick=e=>{let d=e.target.closest("[data-delete-script]"),v=e.target.closest("[data-view]"),s=e.target.closest("[data-save]");if(d){deleteScript(d.dataset.deleteScript);return}if(v)showScript(v.dataset.view);if(s)toggleSaved(s.dataset.save)};
 if($("#detail-edit"))$("#detail-edit").onclick=beginEditScript;if($("#detail-copy"))$("#detail-copy").onclick=async()=>{
  const target=activeScript;if(!target?.code){toast("Script code is not loaded.");return}
