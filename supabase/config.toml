@@ -12,3 +12,6 @@ verify_jwt = true
 
 [functions.publish-post]
 verify_jwt = true
+
+[functions.save-script]
+verify_jwt = true
