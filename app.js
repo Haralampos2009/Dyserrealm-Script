@@ -182,8 +182,17 @@ function renderScripts(){
  const activeQuery=committedScriptSearch;
  let filtered=scripts.filter(s=>scriptFilter==="All"||(scriptFilter==="Saved"?saved.has(s.id):scriptFilter==="Mine"?s.author_id===user?.id:s.category===scriptFilter));
  if(q){
-  const ranked=filtered.map(s=>({script:s,score:scriptSearchScore(s,activeQuery===null?q:activeQuery)}));
-  filtered=ranked.filter(x=>activeQuery===null?x.score>0:x.score>=0.5).sort((a,b)=>b.score-a.score).map(x=>x.script);
+  if(activeQuery!==null){
+   const exactQuery=scriptSearchNormalize(activeQuery);
+   filtered=filtered.filter(s=>{
+    const title=scriptSearchNormalize(s.title);
+    const author=scriptSearchNormalize(s.author_name);
+    return title.includes(exactQuery)||author.includes(exactQuery);
+   });
+  }else{
+   const ranked=filtered.map(s=>({script:s,score:scriptSearchScore(s,q)}));
+   filtered=ranked.filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.script);
+  }
  }
  const pages=Math.max(1,Math.ceil(filtered.length/SCRIPT_PAGE_SIZE));
  scriptPage=Math.min(Math.max(1,scriptPage),pages);
