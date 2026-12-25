@@ -2640,3 +2640,35 @@ html[data-ui-theme="light"] .topbar .account #user-label{color:#20283a!important
 .topbar nav.site-tabs a span{display:inline!important}
 .topbar .account .header-icon-button svg{fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 @media(max-width:760px){.topbar nav.site-tabs a{gap:6px!important}.topbar nav.site-tabs a svg{width:15px!important;height:15px!important;flex-basis:15px!important}}
+
+
+/* FINAL NAV ICON VISIBILITY FIX — force inline SVG icons to render */
+header.topbar nav.site-tabs > a{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:9px!important;
+}
+header.topbar nav.site-tabs > a > svg{
+  display:inline-block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:18px!important;
+  height:18px!important;
+  min-width:18px!important;
+  flex:0 0 18px!important;
+  overflow:visible!important;
+  fill:none!important;
+  stroke:#f1f2f4!important;
+  stroke-width:1.8!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+header.topbar nav.site-tabs > a > span{
+  display:inline!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+@media(max-width:760px){
+  header.topbar nav.site-tabs > a > svg{width:16px!important;height:16px!important;min-width:16px!important;flex-basis:16px!important}
+}
