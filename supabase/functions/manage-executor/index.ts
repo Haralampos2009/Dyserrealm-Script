@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
   if ((req.headers.get("origin") || SITE_ORIGIN) !== SITE_ORIGIN) return reply({ error: "origin_not_allowed" }, 403);
 
   try {
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return reply({ error: "login_required" }, 401);
 
     const { data: authData, error: authError } = await admin.auth.getUser(token);
