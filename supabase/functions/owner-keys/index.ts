@@ -108,31 +108,46 @@ Deno.serve(async (req) => {
             .map((item: { bound_roblox_id?: number | string | null }) => Number(item.bound_roblox_id))
             .filter((id: number) => Number.isSafeInteger(id) && id > 0))];
           const playerById = new Map<number, { username: string; displayName: string; createdAt: string | null }>();
-          for (let i = 0; i < userIds.length; i += 8) {
-            const batch = userIds.slice(i, i + 8);
+          const savePlayer = (player: any) => {
+            const id = Number(player?.id);
+            if (!Number.isSafeInteger(id) || id <= 0 || typeof player?.name !== "string" || !player.name) return;
+            playerById.set(id, {
+              username: player.name,
+              displayName: typeof player.displayName === "string" && player.displayName ? player.displayName : player.name,
+              createdAt: typeof player.created === "string" ? player.created : null,
+            });
+          };
+
+          // Use the same Roblox batch endpoint as the ordinary key manager.
+          if (userIds.length) {
+            try {
+              const response = await fetch("https://users.roblox.com/v1/users", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ userIds, excludeBannedUsers: false }),
+              });
+              if (response.ok) {
+                const result = await response.json();
+                for (const player of (Array.isArray(result.data) ? result.data : [])) savePlayer(player);
+              }
+            } catch {
+              // Try individual lookups below.
+            }
+          }
+
+          const missingIds = userIds.filter((id) => !playerById.has(id));
+          for (let i = 0; i < missingIds.length; i += 5) {
+            const batch = missingIds.slice(i, i + 5);
             const results = await Promise.all(batch.map(async (id) => {
               try {
                 const response = await fetch("https://users.roblox.com/v1/users/" + id);
                 if (!response.ok) return null;
-                const player = await response.json();
-                if (typeof player.name !== "string" || !player.name) return null;
-                return {
-                  id,
-                  username: player.name,
-                  displayName: typeof player.displayName === "string" && player.displayName ? player.displayName : player.name,
-                  createdAt: typeof player.created === "string" ? player.created : null,
-                };
+                return await response.json();
               } catch {
                 return null;
               }
             }));
-            for (const player of results) {
-              if (player) playerById.set(player.id, {
-                username: player.username,
-                displayName: player.displayName,
-                createdAt: player.createdAt,
-              });
-            }
+            for (const player of results) if (player) savePlayer(player);
           }
           return reply({
             keys: keys.map((item: { bound_roblox_id?: number | string | null }) => {
