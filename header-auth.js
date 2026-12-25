@@ -51,7 +51,7 @@ async function init(){
  try{const{data}=await db.auth.getSession();await paint(data?.session?.user||null)}catch{await paint(null)}
  db.auth.onAuthStateChange((_event,session)=>paint(session?.user||null));
  const logout=$("logout-button");if(logout)logout.addEventListener("click",async()=>{await db.auth.signOut();paint(null);location.href="index.html"});
- const settings=$("settings-open");if(settings)settings.addEventListener("click",()=>location.href="index.html#settings-profile");
+ const settings=$("settings-open");if(settings)settings.addEventListener("click",()=>{try{sessionStorage.setItem("dyserrealm-settings-return","1")}catch(e){}location.href="index.html#settings-profile"});
  const login=$("login-open");if(login)login.addEventListener("click",()=>location.href="index.html?auth=login");
  const signup=$("signup-open");if(signup)signup.addEventListener("click",()=>location.href="index.html?auth=signup");
  window.addEventListener("dyserrealm:header-user",event=>paint(event.detail?.user||null));
