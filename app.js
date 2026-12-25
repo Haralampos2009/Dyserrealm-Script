@@ -860,14 +860,22 @@ if($("#detail-edit"))if($("#detail-edit"))$("#detail-edit").onclick=beginEditScr
  try{
   await navigator.clipboard.writeText(target.code);
   if(user?.id){
-   const{data,error}=await db.rpc("record_script_copy",{p_script_id:target.id});
-   if(!error){
-    const count=Number(data||0);target.copy_count=count;
+   const{data:sessionData}=await db.auth.getSession();
+   const accessToken=sessionData?.session?.access_token;
+   if(!accessToken){toast("Code copied, but your session expired. Log in again.");return}
+   const response=await fetch(SUPABASE_URL+"/functions/v1/manage-script-copy",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken,"apikey":SUPABASE_ANON_KEY},
+    body:JSON.stringify({script_id:Number(target.id)})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(response.ok&&result.success){
+    const count=Number(result.copy_count||0);target.copy_count=count;
     const cached=scripts.find(x=>Number(x.id)===Number(target.id));if(cached)cached.copy_count=count;
     if($("#detail-copy-count"))$("#detail-copy-count").textContent="COPIED BY "+count+" PLAYERS";
     renderScripts();
     toast("Code copied.");
-   }else{toast("Code copied, but the counter could not be updated.");console.error("record_script_copy:",error)}
+   }else{toast("Code copied, but the counter could not be updated.");console.error("manage-script-copy:",result)}
   }else{toast("Code copied. Sign in to count your copy.")}
  }catch{toast("Clipboard access denied by browser.")}
 };if($("#detail-delete"))if($("#detail-delete"))$("#detail-delete").onclick=()=>{if(activeScript)deleteScript(activeScript.id)};if($("#settings-open"))if($("#settings-open"))$("#settings-open").onclick=(event)=>{if(location.pathname.split("/").pop()!=="index.html"&&location.pathname.split("/").pop()!==""){event?.preventDefault?.();try{sessionStorage.setItem("dyserrealm-settings-return","1");sessionStorage.setItem("dyserrealm-settings-return-url",location.pathname+location.search+location.hash)}catch(e){}location.href="settings.html#settings-profile";return;}try{sessionStorage.removeItem("dyserrealm-settings-return");sessionStorage.removeItem("dyserrealm-settings-return-url")}catch(e){}if(!requireUser())return;if($("#settings-name"))$("#settings-name").value=name();["settings-name-message","settings-profile-message","settings-password-message","settings-role-message","settings-ban-message"].forEach(id=>{const el=$("#"+id);if(el)el.textContent=""});["settings-password","settings-password-confirm"].forEach(id=>{const el=$("#"+id);if(el)el.value=""});if(!$("#settings-modal")){location.href="settings.html#settings-profile";return;}open("settings-modal");loadSettingsProfile();loadRoleSettings()};if($("#realm-dyser-issue"))if($("#realm-dyser-issue"))$("#realm-dyser-issue").onclick=issueRealmDyserKey;
