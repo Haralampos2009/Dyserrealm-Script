@@ -2672,3 +2672,39 @@ header.topbar nav.site-tabs > a > span{
 @media(max-width:760px){
   header.topbar nav.site-tabs > a > svg{width:16px!important;height:16px!important;min-width:16px!important;flex-basis:16px!important}
 }
+
+
+/* Compact navigation tabs and smaller labels */
+header.topbar nav.site-tabs{gap:7px!important}
+header.topbar nav.site-tabs > a{
+  min-height:42px!important;
+  padding:0 12px!important;
+  gap:7px!important;
+  font-size:10px!important;
+  letter-spacing:.1px!important;
+}
+header.topbar nav.site-tabs > a > svg{
+  width:15px!important;
+  height:15px!important;
+  min-width:15px!important;
+  flex-basis:15px!important;
+}
+@media(max-width:1050px){
+  header.topbar nav.site-tabs > a{
+    min-height:39px!important;
+    padding:0 9px!important;
+    font-size:9px!important;
+    gap:6px!important;
+  }
+}
+@media(max-width:760px){
+  header.topbar nav.site-tabs{gap:5px!important}
+  header.topbar nav.site-tabs > a{
+    min-height:36px!important;
+    padding:0 9px!important;
+    font-size:9px!important;
+  }
+  header.topbar nav.site-tabs > a > svg{
+    width:14px!important;height:14px!important;min-width:14px!important;flex-basis:14px!important;
+  }
+}
