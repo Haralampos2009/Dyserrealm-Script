@@ -865,7 +865,7 @@ if($("#detail-edit"))if($("#detail-edit"))$("#detail-edit").onclick=beginEditScr
    if(!accessToken){toast("Code copied, but your session expired. Log in again.");return}
    const response=await fetch(SUPABASE_URL+"/functions/v1/manage-script-copy",{
     method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken,"apikey":SUPABASE_ANON_KEY},
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken,"apikey":KEY},
     body:JSON.stringify({script_id:Number(target.id)})
    });
    const result=await response.json().catch(()=>({}));
