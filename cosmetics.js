@@ -36,9 +36,11 @@ async function refreshAccount(){
  const [wallet,inventory,equipment,profile]=await Promise.all([
   db.from("realm_wallets").select("balance,last_daily_claim").eq("user_id",user.id).maybeSingle(),
   db.from("realm_user_cosmetics").select("cosmetic_id").eq("user_id",user.id),
-  db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id,script_card_cosmetic_id").eq("user_id",user.id).maybeSingle(),
+  db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id").eq("user_id",user.id).maybeSingle(),
   db.from("realm_profiles").select("avatar_url").eq("user_id",user.id).maybeSingle()
  ]);
+ const extraEquipment=await db.from("realm_cosmetic_loadouts").select("script_card_cosmetic_id").eq("user_id",user.id).maybeSingle();
+ if(!equipment.error&&!extraEquipment.error)equipment.data={...(equipment.data||{}),script_card_cosmetic_id:extraEquipment.data?.script_card_cosmetic_id||null};
  if(wallet.error||inventory.error||equipment.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return false}
  balance=Number(wallet.data?.balance||0);owned=new Set((inventory.data||[]).map(x=>x.cosmetic_id));loadout=equipment.data||{};ownAvatarUrl=String(profile.data?.avatar_url||user.user_metadata?.avatar_url||"");if(ownAvatarUrl)owned.add("avatar-uploaded");else owned.delete("avatar-uploaded");
  $("#wallet-balance").textContent=balance.toLocaleString();
@@ -83,7 +85,7 @@ async function init(){
  db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const session=await db.auth.getSession();user=session.data.session?.user||null;
  if(user){$("#cosmetics-user-label").textContent=user.user_metadata?.display_name||user.email?.split("@")[0]||"Realm member";$("#cosmetics-login").classList.add("hidden")}
- const catalog=await db.from("realm_cosmetics").select("id,name,category,price,symbol,style_key,description,image_url,rarity").eq("active",true).order("price");
+ const catalog=await db.from("realm_cosmetics").select("id,name,category,price,symbol,style_key,description,image_url").eq("active",true).order("price");
  if(catalog.error){status("Database setup is incomplete. Run cosmetics-setup.sql in Supabase SQL Editor.");return}
  items=(catalog.data||[]).filter(x=>x.id!=="avatar-uploaded");items.push({id:"avatar-uploaded",name:"My Previous Avatar",category:"avatar",price:0,symbol:"",style_key:"avatar-uploaded",description:"Your personal uploaded profile photo, saved here so you can equip it again anytime.",active:true});const accountReady=await refreshAccount();if(!user)render();if(accountReady!==false)status("CATALOG ONLINE · "+items.length+" ITEMS");
  if(inventoryView){$("#cosmetic-tabs").querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b.dataset.category==="owned"));$("#cosmetic-tabs").querySelectorAll("[data-category]").forEach(b=>{if(b.dataset.category!=="owned")b.hidden=true})}
