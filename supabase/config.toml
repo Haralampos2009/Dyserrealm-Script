@@ -45,3 +45,6 @@ verify_jwt = true
 
 [functions.manage-script-media]
 verify_jwt = true
+
+[functions.manage-avatar]
+verify_jwt = true
