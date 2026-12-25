@@ -5,7 +5,7 @@ async function loadRealmLooks(ids){
  const wanted=[...new Set((ids||[]).filter(Boolean))];if(!wanted.length||!db)return;
  const missing=wanted.filter(id=>!Object.prototype.hasOwnProperty.call(realmLoadoutsByUser,id));
  if(missing.length){const{data,error}=await db.from("realm_cosmetic_loadouts").select("user_id,avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id").in("user_id",missing);if(!error){missing.forEach(id=>realmLoadoutsByUser[id]={});(data||[]).forEach(x=>realmLoadoutsByUser[x.user_id]=x)}}
- const selectedIds=[...new Set(wanted.flatMap(id=>{const l=realmLoadoutsByUser[id]||{};return[l.avatar_cosmetic_id,l.frame_cosmetic_id,l.background_cosmetic_id].filter(Boolean)}))];
+ const selectedIds=[...new Set(wanted.flatMap(id=>{const l=realmLoadoutsByUser[id]||{};return[l.avatar_cosmetic_id,l.background_cosmetic_id].filter(Boolean)}))];
  const missingCosmetics=selectedIds.filter(id=>!Object.prototype.hasOwnProperty.call(realmCosmeticsById,id));
  if(missingCosmetics.length){const{data,error}=await db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").in("id",missingCosmetics).eq("active",true);if(!error)(data||[]).forEach(x=>realmCosmeticsById[x.id]=x)}
  realmCosmeticsLoaded=true;
@@ -13,7 +13,7 @@ async function loadRealmLooks(ids){
 function realmLookClass(item){const key=String(item?.style_key||"");return /^[a-z0-9-]+$/.test(key)?key:""}
 function realmAvatarMarkup(userId,displayName,avatarUrl,sizeClass=""){
  const ready=realmCosmeticsLoaded&&Object.prototype.hasOwnProperty.call(realmLoadoutsByUser,userId);
- const l=ready?(realmLoadoutsByUser[userId]||{}):{},avatar=ready?realmCosmeticsById[l.avatar_cosmetic_id]:null,frame=ready?realmCosmeticsById[l.frame_cosmetic_id]:null,valid=/^(https:\/\/|data:image\/)/i.test(String(avatarUrl||"")),initial=String(displayName||"R").trim()[0]||"R";
+ const l=ready?(realmLoadoutsByUser[userId]||{}):{},avatar=ready?realmCosmeticsById[l.avatar_cosmetic_id]:null,frame=null,valid=/^(https:\/\/|data:image\/)/i.test(String(avatarUrl||"")),initial=String(displayName||"R").trim()[0]||"R";
  const classes=["realm-user-avatar",sizeClass,realmLookClass(frame),realmLookClass(avatar)].filter(Boolean).join(" ");
  // Fail closed: if the cosmetic state is unknown, never render a potentially outdated saved photo.
  const image=!ready?'<span class="realm-user-avatar-fallback">'+esc(initial.toUpperCase())+'</span>':avatar?.id==="avatar-uploaded"&&valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':avatar?.image_url?'<img src="'+esc(avatar.image_url)+'" alt="" loading="lazy">':avatar?'<span class="realm-user-avatar-fallback realm-selected-avatar">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(avatarUrl)+'" alt="" loading="lazy">':'<span class="realm-user-avatar-fallback">'+esc(initial.toUpperCase())+'</span>';
@@ -65,8 +65,8 @@ async function loadHeaderAvatar(u){
  try{
   const [profileResult,loadoutResult,catalogResult]=await Promise.all([
    db.from("realm_profiles").select("avatar_url").eq("user_id",userId).maybeSingle(),
-   db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id").eq("user_id",userId).maybeSingle(),
-   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true)
+   db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id").eq("user_id",userId).maybeSingle(),
+   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true).eq("category","avatar")
   ]);
   if(token!==headerAvatarLookupToken||user?.id!==userId)return;
   if(profileResult.error||loadoutResult.error||catalogResult.error){showInitial();return}
@@ -74,7 +74,7 @@ async function loadHeaderAvatar(u){
   const loadout=loadoutResult.data||{},catalog=catalogResult.data||[];
   try{if(savedPhoto&&(!loadout.avatar_cosmetic_id||catalog.find(x=>x.id===loadout.avatar_cosmetic_id)?.id==="avatar-uploaded"))localStorage.setItem("dyserrealm-avatar-cache:"+userId,savedPhoto);else localStorage.removeItem("dyserrealm-avatar-cache:"+userId)}catch{}
   const avatarItem=catalog.find(x=>x.id===loadout.avatar_cosmetic_id);
-  const frameItem=catalog.find(x=>x.id===loadout.frame_cosmetic_id);
+  const frameItem=null;
   const current={...u,user_metadata:{...(u.user_metadata||{}),avatar_url:savedPhoto}};
   user=current;
   if(profile){
