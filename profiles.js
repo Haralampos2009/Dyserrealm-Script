@@ -11,7 +11,7 @@ function avatarMarkup(p){
  const frameClass=safeStyle(frame,["frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose"]);
  const avatarClass=safeStyle(avatar,["avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox"]);
  const valid=p.avatar_url&&(String(p.avatar_url).startsWith("data:image/")||String(p.avatar_url).startsWith("https://"));
- const image=avatar?.id==="avatar-uploaded"&&valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':avatar?'<span class="profile-avatar-symbol">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':'<span>'+esc(safeInitial(p))+'</span>';
+ const image=avatar?.id==="avatar-uploaded"&&valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':avatar?.image_url?'<img src="'+esc(avatar.image_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'" loading="lazy">':avatar?'<span class="profile-avatar-symbol">'+esc(avatar.symbol||"✦")+'</span>':valid?'<img src="'+esc(p.avatar_url)+'" alt="'+esc((p.display_name||"Member")+" avatar")+'">':'<span>'+esc(safeInitial(p))+'</span>';
  return '<div class="profile-avatar '+(avatar||!valid?"cosmetic-avatar ":"has-avatar ")+frameClass+' '+avatarClass+'">'+image+'</div>';
 }
 function backgroundClass(p){const item=cosmeticsById[loadoutFor(p).background_cosmetic_id];return safeStyle(item,["background-nebula","background-matrix","background-dusk","background-aurora","background-sunset","background-ocean","background-crimson"])}
@@ -27,7 +27,7 @@ async function loadProfiles(){
  const status=$("#profile-page-status");status.textContent="LOADING PLAYER CARDS…";
  const{data,error}=await db.from("realm_profiles").select("user_id,display_name,roblox_username,favorite_game,games,bio,avatar_url,social_links,created_at,updated_at").order("display_name",{ascending:true}).limit(500);
  if(error){status.textContent="Profiles database is not installed yet. Run profiles-setup.sql in Supabase SQL Editor.";$("#profile-directory").innerHTML='<div class="profile-empty">Setup required: open profiles-setup.sql in the repository and run it in Supabase SQL Editor.</div>';return}
- const [cosmeticResult,loadoutResult]=await Promise.all([db.from("realm_cosmetics").select("id,name,category,symbol,style_key").eq("active",true),db.from("realm_cosmetic_loadouts").select("user_id,avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id")]);
+ const [cosmeticResult,loadoutResult]=await Promise.all([db.from("realm_cosmetics").select("id,name,category,symbol,style_key,image_url").eq("active",true),db.from("realm_cosmetic_loadouts").select("user_id,avatar_cosmetic_id,frame_cosmetic_id,background_cosmetic_id")]);
  cosmeticsById={};loadoutsByUser={};
  const cosmeticsReady=!cosmeticResult.error&&!loadoutResult.error;
  if(!cosmeticResult.error)(cosmeticResult.data||[]).forEach(x=>cosmeticsById[x.id]=x);
