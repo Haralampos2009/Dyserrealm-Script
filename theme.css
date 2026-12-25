@@ -2805,3 +2805,7 @@ header.topbar nav.site-tabs>a>svg{
 /* SCRIPT CARD CURSOR TILT — smooth 3D response to mouse movement */
 #scripts-grid .script-card{transform-style:preserve-3d;transform-origin:center center;will-change:transform;transition:transform .16s ease-out,border-color .22s,box-shadow .22s!important}
 @media(hover:none),(pointer:coarse){#scripts-grid .script-card{transform:none!important;will-change:auto}}
+
+
+/* SCRIPT CARD TILT — shared across every script card location */
+.script-card{transform-style:preserve-3d;transform-origin:center center;backface-visibility:hidden;}
