@@ -144,11 +144,11 @@ const SCRIPT_SEARCH_GROUPS=[
  ["admin","админ","администратор","команды"]
 ];
 const SCRIPT_SEARCH_STOP=new Set(["a","an","the","for","to","my","me","script","scripts","that","which","with","and","is","are","of","on","in","с","для","мой","моя","мое","мои","это","который","которая","которое","которые","мне","чтобы","и","в","на","скрипт","скрипты","скрипта","скриптом","скрипте","когда","если","могу","может","нужно","над","покажи","сделай"]);
-function scriptSearchNormalize(v){return String(v||"").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ").trim()}
+function scriptSearchNormalize(v){return String(v||"").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()}
 function scriptSearchScore(s,query){
  const normalize=scriptSearchNormalize;
  const text=normalize([s.title,s.author_name].join(" "));
- const words=normalize(query).split(/\\s+/).filter(w=>w&&!SCRIPT_SEARCH_STOP.has(w));
+ const words=normalize(query).split(/\s+/).filter(w=>w&&!SCRIPT_SEARCH_STOP.has(w));
  if(!words.length)return 1;
  const concepts=[];
  for(const word of words){
