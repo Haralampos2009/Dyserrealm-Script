@@ -421,6 +421,21 @@ async function publishPostOnServer(post){
  if(!response.ok||!payload.success||!payload.post)throw new Error(payload.error||"The server could not publish your post.");
  return payload.post;
 }
+
+async function deleteScriptOnServer(id){
+ const{data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData.session?.access_token;
+ if(!accessToken)throw new Error("Your session expired. Log in again.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/save-script",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken},
+  body:JSON.stringify({operation:"delete",id:Number(id)})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success||!result.deleted)throw new Error(result.error||"The server could not delete your script.");
+ return result;
+}
 async function saveScriptOnServer(payload){
  const{data:sessionData,error:sessionError}=await db.auth.getSession();
  if(sessionError)throw sessionError;
@@ -625,7 +640,19 @@ async function savePassword(){
   finally{button.disabled=false}
  }
  async function toggleSaved(id){if(!requireUser())return;id=Number(id);if(saved.has(id)){let{error}=await db.from("script_favorites").delete().eq("user_id",user.id).eq("script_id",id);if(error)return toast(errMsg(error));saved.delete(id);toast("Removed from saved scripts.")}else{let{error}=await db.from("script_favorites").insert({user_id:user.id,script_id:id});if(error)return toast(errMsg(error));saved.add(id);toast("Script saved to your account.")}renderScripts()}
-function beginEditScript(){if(!requireUser()||!activeScript||activeScript.author_id!==user.id)return;editingScriptId=activeScript.id;$("#script-form").reset();$("#script-name").value=activeScript.title||"";$("#script-category").value=activeScript.category||"Other";$("#script-description").value=activeScript.description||"";$("#script-code").value=activeScript.code||"";$("#script-price").value=Number(activeScript.price||0);$("#script-price-currency").value=activeScript.price_currency||"Robux";$("#script-discount").value=String(discountPercent(activeScript));$("#script-price").step=$("#script-price-currency").value==="Robux"?"1":"0.01";$("#script-modal .kicker").textContent="ARCHIVE / EDIT YOUR SCRIPT";$("#script-modal h2").textContent="EDIT SCRIPT.";$("#script-form button[type=submit]").textContent="SAVE CHANGES ↗";$("#script-media-fields").classList.add("hidden");$("#script-message").textContent="Existing media will be kept unchanged.";clearImagePreviews();close("detail-modal");open("script-modal")} async function deleteScript(id){if(!requireUser())return;const item=scripts.find(x=>Number(x.id)===Number(id));if(!item||item.author_id!==user.id)return toast("You can delete only scripts you published.");if(!confirm('Delete "'+item.title+'" and its images? This cannot be undone.'))return;const{data,error}=await db.from("scripts").delete().eq("id",item.id).eq("author_id",user.id).select("id");if(error)return toast(errMsg(error));if(!data?.length)return toast("Script was not deleted. Log in as its author and try again.");const paths=scriptMedia(item).map(p=>p.path).filter(p=>typeof p==="string"&&p.startsWith(user.id+"/"));let cleanupFailed=false;if(paths.length){const{error:imageError}=await db.storage.from("script-images").remove(paths);cleanupFailed=!!imageError}if(activeScript&&Number(activeScript.id)===Number(item.id)){close("detail-modal");activeScript=null}await loadSaved();await loadScripts();toast(cleanupFailed?"Script deleted, but some images could not be removed.":"Your script was deleted.")}
+function beginEditScript(){if(!requireUser()||!activeScript||activeScript.author_id!==user.id)return;editingScriptId=activeScript.id;$("#script-form").reset();$("#script-name").value=activeScript.title||"";$("#script-category").value=activeScript.category||"Other";$("#script-description").value=activeScript.description||"";$("#script-code").value=activeScript.code||"";$("#script-price").value=Number(activeScript.price||0);$("#script-price-currency").value=activeScript.price_currency||"Robux";$("#script-discount").value=String(discountPercent(activeScript));$("#script-price").step=$("#script-price-currency").value==="Robux"?"1":"0.01";$("#script-modal .kicker").textContent="ARCHIVE / EDIT YOUR SCRIPT";$("#script-modal h2").textContent="EDIT SCRIPT.";$("#script-form button[type=submit]").textContent="SAVE CHANGES ↗";$("#script-media-fields").classList.add("hidden");$("#script-message").textContent="Existing media will be kept unchanged.";clearImagePreviews();close("detail-modal");open("script-modal")} async function deleteScript(id){
+ if(!requireUser())return;
+ const item=scripts.find(x=>Number(x.id)===Number(id));
+ if(!item||item.author_id!==user.id)return toast("You can delete only scripts you published.");
+ if(!confirm('Delete "'+item.title+'" and its images? This cannot be undone.'))return;
+ try{
+  const result=await deleteScriptOnServer(item.id);
+  if(activeScript&&Number(activeScript.id)===Number(item.id)){close("detail-modal");activeScript=null}
+  await loadSaved();
+  await loadScripts();
+  toast(result.cleanup_failed?"Script deleted, but some media files could not be removed.":"Your script was deleted.");
+ }catch(error){toast(error.message||"The server could not delete your script.")}
+}
 function genKey(){let n=Math.max(3,Math.min(6,Number($("#key-groups").value)||4)),prefix=$("#key-prefix").value.replace(/[^a-z0-9]/gi,"").slice(0,10).toUpperCase(),alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",bytes=new Uint8Array(n*4);if(!crypto?.getRandomValues)return toast("Secure random generator unavailable.");crypto.getRandomValues(bytes);let parts=[];for(let i=0;i<bytes.length;i+=4)parts.push([...bytes.slice(i,i+4)].map(b=>alphabet[b%alphabet.length]).join(""));$("#key-output").textContent=(prefix?prefix+"-":"")+parts.join("-");$("#key-message").textContent="GENERATED LOCALLY // NOT SERVER-VALIDATED"}
 const MAX_SCRIPT_IMAGES=4,MAX_SCRIPT_IMAGE_BYTES=5*1024*1024,MAX_SCRIPT_VIDEOS=2,MAX_SCRIPT_VIDEO_BYTES=50*1024*1024;let imagePreviewUrls=[];
 function clearImagePreviews(){imagePreviewUrls.forEach(u=>URL.revokeObjectURL(u));imagePreviewUrls=[];const p=$("#script-image-preview");if(p)p.innerHTML=""}
