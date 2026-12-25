@@ -147,7 +147,7 @@ const SCRIPT_SEARCH_STOP=new Set(["a","an","the","for","to","my","me","script","
 function scriptSearchNormalize(v){return String(v||"").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu," ").trim()}
 function scriptSearchScore(s,query){
  const normalize=scriptSearchNormalize;
- const text=normalize([s.title,s.description,s.author_name,s.roblox_username,s.category].join(" "));
+ const text=normalize([s.title,s.author_name].join(" "));
  const words=normalize(query).split(/\\s+/).filter(w=>w&&!SCRIPT_SEARCH_STOP.has(w));
  if(!words.length)return 1;
  const concepts=[];
