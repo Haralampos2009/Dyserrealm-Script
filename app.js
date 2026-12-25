@@ -450,6 +450,20 @@ async function updateAuthorNameOnServer(displayName){
  if(!response.ok||!result.success)throw new Error(result.detail||result.error||"The server could not update your author name.");
  return result;
 }
+async function setSiteThemeOnServer(theme){
+ const{data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const accessToken=sessionData.session?.access_token;
+ if(!accessToken)throw new Error("Your session expired. Log in again.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/set-site-theme",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken},
+  body:JSON.stringify({theme})
+ });
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success)throw new Error(result.error||"The server could not save the theme.");
+ return result;
+}
 async function manageFavoriteOnServer(operation,scriptId){
  const{data:sessionData,error:sessionError}=await db.auth.getSession();
  if(sessionError)throw sessionError;
@@ -753,8 +767,7 @@ async function initSeasonThemeSettings(){
      radios.forEach(x=>x.disabled=true);
      if(message)message.textContent="SAVING THEME…";
      try{
-       const {error}=await db.from("site_settings").upsert({key:"season_theme",value:r.value,updated_at:new Date().toISOString(),updated_by:user.id},{onConflict:"key"});
-       if(error)throw error;
+       await setSiteThemeOnServer(r.value);
        apply(r.value);
        if(message)message.textContent=label(r.value)+" — SHARED WITH ALL VISITORS.";
      }catch(error){
