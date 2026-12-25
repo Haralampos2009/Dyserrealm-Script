@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
 
   try {
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return reply({ error: "login_required" }, 401);
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
