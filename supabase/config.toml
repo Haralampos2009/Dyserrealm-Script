@@ -9,3 +9,6 @@ verify_jwt = true
 
 [functions.save-profile]
 verify_jwt = true
+
+[functions.publish-post]
+verify_jwt = true
