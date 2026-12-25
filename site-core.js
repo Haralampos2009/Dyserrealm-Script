@@ -62,7 +62,7 @@ api.onAuthChange=fn=>{authCallbacks.add(fn);return()=>authCallbacks.delete(fn)};
 api.getUser=()=>currentUser;
 function clearImage(img){if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}}
 async function paintHeader(user){
- const token=++lookToken,signed=!!user,name=user?.user_metadata?.display_name||user?.user_metadata?.username||user?.email?.split("@")[0]||"";
+ const token=++lookToken,signed=!!user;let name=user?.user_metadata?.display_name||user?.user_metadata?.username||user?.email?.split("@")[0]||"";
  const label=$("user-label"),profile=$("header-profile"),settings=$("settings-open"),login=$("login-open"),signup=$("signup-open"),logout=$("logout-button"),avatar=$("header-avatar-image"),fallback=$("header-avatar-fallback");
  if(label)label.textContent=signed?name:"";
  if(settings)settings.classList.toggle("hidden",!signed);if(login)login.classList.toggle("hidden",signed);if(signup)signup.classList.toggle("hidden",signed);if(logout)logout.classList.toggle("hidden",!signed);
@@ -78,10 +78,10 @@ async function paintHeader(user){
   const [loadoutResult,catalogResult,profileResult]=await Promise.all([
    db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id").eq("user_id",user.id).maybeSingle(),
    db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true),
-   db.from("realm_profiles").select("avatar_url").eq("user_id",user.id).maybeSingle()
+   db.from("realm_profiles").select("display_name,avatar_url").eq("user_id",user.id).maybeSingle()
   ]);
   if(token!==lookToken||currentUser?.id!==user.id)return;
-  const items=catalogResult.data||[],loadout=loadoutResult.data||{},savedPhoto=profileResult.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||"";
+  const items=catalogResult.data||[],loadout=loadoutResult.data||{},savedPhoto=profileResult.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||"";if(profileResult.data?.display_name){name=String(profileResult.data.display_name).trim()||name;const currentLabel=$("user-label");if(currentLabel)currentLabel.textContent=name;if(currentUser?.id===user.id){currentUser={...currentUser,user_metadata:{...(currentUser.user_metadata||{}),display_name:name}};api.user=currentUser}}
   try{if(savedPhoto&&(!loadout.avatar_cosmetic_id||items.find(x=>x.id===loadout.avatar_cosmetic_id)?.id==="avatar-uploaded"))localStorage.setItem("dyserrealm-avatar-cache:"+user.id,savedPhoto);else localStorage.removeItem("dyserrealm-avatar-cache:"+user.id)}catch{}
   if(!loadoutResult.error&&!catalogResult.error){
    const frame=items.find(x=>x.id===loadout.frame_cosmetic_id),item=items.find(x=>x.id===loadout.avatar_cosmetic_id);
