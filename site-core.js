@@ -15,6 +15,7 @@ api.ready=(async()=>{
 })();
 function publish(user){
  currentUser=user||null;api.user=currentUser;
+ if(currentUser?.id&&db){const uid=currentUser.id;db.from("site_roles").select("role").eq("user_id",uid).maybeSingle().then(({data,error})=>{if(error)return;try{const role=String(data?.role||"user").toLowerCase();if(["creator","admin"].includes(role))localStorage.setItem("dyserrealm-role-cache:"+uid,role);else localStorage.removeItem("dyserrealm-role-cache:"+uid)}catch{}}).catch(()=>{})}
  window.dispatchEvent(new CustomEvent("dyserrealm:auth-changed",{detail:{user:currentUser,db}}));
  authCallbacks.forEach(fn=>{try{fn(currentUser)}catch(e){console.error(e)}});
  if(!appPage())paintHeader(currentUser);
@@ -36,15 +37,12 @@ async function paintHeader(user){
  try{const cached=localStorage.getItem("dyserrealm-avatar-cache:"+user.id);if(cached&&avatar){avatar.src=cached;avatar.hidden=false;if(fallback)fallback.hidden=true}}catch{}
  if(!db||!profile)return;
  try{
-  const [loadoutResult,catalogResult,profileResult,roleResult]=await Promise.all([
+  const [loadoutResult,catalogResult,profileResult]=await Promise.all([
    db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id").eq("user_id",user.id).maybeSingle(),
    db.from("realm_cosmetics").select("id,category,symbol,style_key").eq("active",true),
-   db.from("realm_profiles").select("avatar_url").eq("user_id",user.id).maybeSingle(),
-   db.from("site_roles").select("role").eq("user_id",user.id).maybeSingle()
+   db.from("realm_profiles").select("avatar_url").eq("user_id",user.id).maybeSingle()
   ]);
   if(token!==lookToken||currentUser?.id!==user.id)return;
-  const role=String(roleResult.data?.role||"user").toLowerCase();
-  try{if(!roleResult.error&&["creator","admin"].includes(role))localStorage.setItem("dyserrealm-role-cache:"+user.id,role);else if(!roleResult.error)localStorage.removeItem("dyserrealm-role-cache:"+user.id)}catch{}
   const items=catalogResult.data||[],loadout=loadoutResult.data||{},savedPhoto=profileResult.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||"";
   try{if(savedPhoto&&(!loadout.avatar_cosmetic_id||items.find(x=>x.id===loadout.avatar_cosmetic_id)?.id==="avatar-uploaded"))localStorage.setItem("dyserrealm-avatar-cache:"+user.id,savedPhoto);else localStorage.removeItem("dyserrealm-avatar-cache:"+user.id)}catch{}
   if(!loadoutResult.error&&!catalogResult.error){
