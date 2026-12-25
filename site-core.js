@@ -32,6 +32,8 @@ async function paintHeader(user){
  if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}
  if(profile)profile.classList.add("avatar-ready");
  document.documentElement.classList.add("avatar-session-ready");
+ // Reuse the last confirmed uploaded avatar while the profile query refreshes.
+ try{const cached=localStorage.getItem("dyserrealm-avatar-cache:"+user.id);if(cached&&avatar){avatar.src=cached;avatar.hidden=false;if(fallback)fallback.hidden=true}}catch{}
  if(!db||!profile)return;
  try{
   const [loadoutResult,catalogResult,profileResult]=await Promise.all([
@@ -41,6 +43,7 @@ async function paintHeader(user){
   ]);
   if(token!==lookToken||currentUser?.id!==user.id)return;
   const items=catalogResult.data||[],loadout=loadoutResult.data||{},savedPhoto=profileResult.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||"";
+  try{if(savedPhoto&&(!loadout.avatar_cosmetic_id||items.find(x=>x.id===loadout.avatar_cosmetic_id)?.id==="avatar-uploaded"))localStorage.setItem("dyserrealm-avatar-cache:"+user.id,savedPhoto);else localStorage.removeItem("dyserrealm-avatar-cache:"+user.id)}catch{}
   if(!loadoutResult.error&&!catalogResult.error){
    const frame=items.find(x=>x.id===loadout.frame_cosmetic_id),item=items.find(x=>x.id===loadout.avatar_cosmetic_id);
    if(frame?.style_key)profile.classList.add(frame.style_key);
