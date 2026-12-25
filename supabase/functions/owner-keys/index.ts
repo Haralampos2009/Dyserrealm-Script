@@ -149,6 +149,18 @@ Deno.serve(async (req) => {
           }
           const username = String(body.roblox_username || "").trim();
           if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return reply({ error: "bad_request" }, 400);
+          // Match ordinary key transfers: the recipient must already have a
+          // Dyserrealm Script profile with this Roblox username.
+          const { data: profiles, error: profileError } = await admin
+            .from("realm_profiles")
+            .select("user_id,roblox_username")
+            .ilike("roblox_username", username)
+            .limit(2);
+          if (profileError) return reply({ error: "profile_lookup_failed" }, 503);
+          const profile = (profiles || []).find((p: { roblox_username?: string }) =>
+            String(p.roblox_username || "").toLowerCase() === username.toLowerCase()
+          );
+          if (!profile) return reply({ error: "player_not_registered" }, 404);
           let robloxId: number | null = null;
           try {
             const response = await fetch("https://users.roblox.com/v1/usernames/users", {
