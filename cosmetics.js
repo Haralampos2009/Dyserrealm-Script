@@ -6,7 +6,7 @@ const inventoryView=new URLSearchParams(location.search).get("view")==="inventor
 function status(message){$("#cosmetic-status").textContent=message}
 function preview(item){
  const style=esc(item.style_key);
- if(item.category==="effect")return '<div class="cosmetic-preview effect-cosmetic-preview '+style+'"><span class="effect-preview-avatar">D</span><i class="realm-avatar-effect-layer '+style+'" aria-hidden="true"></i><small>YOUR AVATAR · EFFECT</small></div>';
+ if(item.category==="effect")return '<div class="cosmetic-preview effect-cosmetic-preview '+style+'"><span class="effect-preview-wrap"><span class="effect-preview-avatar">D</span><i class="realm-avatar-effect-layer '+style+'" aria-hidden="true"></i></span><small>YOUR AVATAR · EFFECT</small></div>';
  if(item.category==="script_card")return '<div class="cosmetic-preview script-card-cosmetic-preview '+style+'"><span> D_ </span><small>SCRIPT CARD</small></div>';
  if(item.category==="background"&&item.image_url&&/^https:\/\/raw\.githubusercontent\.com\/Haralampos2009\/Dyserrealm-Script\/main\/assets\/avatar-frames\/[a-z0-9-]+\.webp$/.test(item.image_url))return '<div class="cosmetic-preview background-art-preview" style="background-image:linear-gradient(180deg,#09071008,#09071066),url(&quot;'+esc(item.image_url)+'&quot;)"><span class="background-preview-label">CARD ART</span></div>';
  if(item.category==="frame"&&item.image_url){
