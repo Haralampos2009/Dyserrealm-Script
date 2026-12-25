@@ -14,26 +14,36 @@ body.library-page main{min-height:calc(100vh - 160px)}
 
 body.library-page .site-tabs a[href="profiles.html"]{display:none!important}
 
-.detail-author{display:flex;align-items:center;gap:10px;margin:10px 0 14px;color:var(--green,#67f5cf);font:600 12px "IBM Plex Mono",monospace}.detail-author-avatar{width:42px!important;height:42px!important}.script-card.card-ember{border-color:#ff795e;box-shadow:inset 0 0 35px #ff4d2d22,0 0 18px #ff4d2d33}.script-card.card-neon{border-color:#42f5e8;box-shadow:inset 0 0 35px #42f5e822,0 0 20px #42f5e833}.script-card.card-royal{border-color:#bd8aff;box-shadow:inset 0 0 35px #8f4bff2a,0 0 20px #8f4bff44}.script-card.card-anime{border-color:#ff9bd6;box-shadow:inset 0 0 45px #ff75c622,0 0 20px #ff75c633}.script-card.card-void{border-color:#7381ff;box-shadow:inset 0 0 45px #343cff33,0 0 20px #343cff44}.script-card.card-ember:before{background:#ff795e}.script-card.card-neon:before{background:#42f5e8}.script-card.card-royal:before{background:#bd8aff}.script-card.card-anime:before{background:#ff9bd6}.script-card.card-void:before{background:#7381ff}.script-card.has-profile-art{border-color:#9b70c7;box-shadow:inset 0 0 35px #08060e55,0 8px 26px #0005}.script-card.has-profile-art:before{background:var(--green);box-shadow:0 0 12px #b5ff3b88}.script-card.has-profile-art .script-card-content{position:relative;z-index:1}.script-card.has-profile-art .script-card-image{border-radius:8px}.script-card.has-profile-art .script-description{color:#e0d7ec;text-shadow:0 1px 5px #000;}/* Full-card artwork: the card surface itself gets a rich patterned colour fill. */
+.detail-author{display:flex;align-items:center;gap:10px;margin:10px 0 14px;color:var(--green,#67f5cf);font:600 12px "IBM Plex Mono",monospace}.detail-author-avatar{width:42px!important;height:42px!important}.script-card.card-ember{border-color:#ff795e;box-shadow:inset 0 0 35px #ff4d2d22,0 0 18px #ff4d2d33}.script-card.card-neon{border-color:#42f5e8;box-shadow:inset 0 0 35px #42f5e822,0 0 20px #42f5e833}.script-card.card-royal{border-color:#bd8aff;box-shadow:inset 0 0 35px #8f4bff2a,0 0 20px #8f4bff44}.script-card.card-anime{border-color:#ff9bd6;box-shadow:inset 0 0 45px #ff75c622,0 0 20px #ff75c633}.script-card.card-void{border-color:#7381ff;box-shadow:inset 0 0 45px #343cff33,0 0 20px #343cff44}.script-card.card-ember:before{background:#ff795e}.script-card.card-neon:before{background:#42f5e8}.script-card.card-royal:before{background:#bd8aff}.script-card.card-anime:before{background:#ff9bd6}.script-card.card-void:before{background:#7381ff}.script-card.has-profile-art{border-color:#9b70c7;box-shadow:inset 0 0 35px #08060e55,0 8px 26px #0005}.script-card.has-profile-art:before{background:var(--green);box-shadow:0 0 12px #b5ff3b88}.script-card.has-profile-art .script-card-content{position:relative;z-index:1}.script-card.has-profile-art .script-card-image{border-radius:8px}.script-card.has-profile-art .script-description{color:#e0d7ec;text-shadow:0 1px 5px #000;}/* Default cards stay clean. Decorative patterns are reserved for purchased/equipped cosmetics. */
 body.library-page .script-card{
- background-color:#211832!important;
- background-image:
-  radial-gradient(ellipse at 14% 12%,rgba(198,126,255,.34),transparent 38%),
-  radial-gradient(ellipse at 88% 82%,rgba(54,225,205,.20),transparent 42%),
-  repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0px,rgba(255,255,255,.035) 1px,transparent 1px,transparent 13px),
-  linear-gradient(145deg,#302044 0%,#1d1a32 48%,#101d2a 100%)!important;
- background-blend-mode:screen,screen,normal,normal;
- border-color:rgba(184,133,244,.55);
- box-shadow:inset 0 0 55px rgba(145,91,204,.16),0 10px 28px rgba(0,0,0,.28);
+ background:linear-gradient(145deg,#171321 0%,#11101c 58%,#101722 100%)!important;
+ border-color:#342542;
+ box-shadow:0 8px 22px rgba(0,0,0,.22);
 }
 body.library-page .script-card:hover{
- background-image:
-  radial-gradient(ellipse at 14% 12%,rgba(211,143,255,.42),transparent 40%),
-  radial-gradient(ellipse at 88% 82%,rgba(54,225,205,.27),transparent 44%),
-  repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0px,rgba(255,255,255,.045) 1px,transparent 1px,transparent 13px),
-  linear-gradient(145deg,#39234d 0%,#211d3a 48%,#122631 100%)!important;
+ background:linear-gradient(145deg,#171321 0%,#11101c 58%,#101722 100%)!important;
 }
-body.library-page .script-card-content{background:transparent!important}
+body.library-page .script-card.card-ember{
+ background-image:radial-gradient(ellipse at 12% 10%,rgba(255,132,82,.42),transparent 42%),repeating-linear-gradient(135deg,rgba(255,190,130,.07) 0 2px,transparent 2px 12px),linear-gradient(145deg,#4a1d24,#251526 58%,#171321)!important;
+ border-color:#ff795e;box-shadow:inset 0 0 45px rgba(255,77,45,.18),0 0 18px #ff4d2d33;
+}
+body.library-page .script-card.card-neon{
+ background-image:radial-gradient(ellipse at 85% 12%,rgba(66,245,232,.34),transparent 43%),repeating-linear-gradient(0deg,rgba(66,245,232,.07) 0 1px,transparent 1px 13px),repeating-linear-gradient(90deg,rgba(66,245,232,.06) 0 1px,transparent 1px 13px),linear-gradient(145deg,#10343a,#142332 60%,#111321)!important;
+ border-color:#42f5e8;box-shadow:inset 0 0 45px #42f5e822,0 0 20px #42f5e833;
+}
+body.library-page .script-card.card-royal{
+ background-image:radial-gradient(ellipse at 50% 0%,rgba(189,138,255,.42),transparent 48%),repeating-linear-gradient(45deg,rgba(220,190,255,.07) 0 2px,transparent 2px 15px),linear-gradient(145deg,#38204f,#211936 60%,#171321)!important;
+ border-color:#bd8aff;box-shadow:inset 0 0 45px #8f4bff2a,0 0 20px #8f4bff44;
+}
+body.library-page .script-card.card-anime{
+ background-image:radial-gradient(ellipse at 18% 18%,rgba(255,155,214,.42),transparent 43%),radial-gradient(ellipse at 88% 85%,rgba(255,210,235,.18),transparent 38%),repeating-linear-gradient(135deg,rgba(255,190,225,.08) 0 2px,transparent 2px 16px),linear-gradient(145deg,#512844,#30203e 60%,#1d172b)!important;
+ border-color:#ff9bd6;box-shadow:inset 0 0 45px #ff75c622,0 0 20px #ff75c633;
+}
+body.library-page .script-card.card-void{
+ background-image:radial-gradient(ellipse at 80% 10%,rgba(115,129,255,.4),transparent 44%),repeating-linear-gradient(135deg,rgba(145,155,255,.07) 0 1px,transparent 1px 11px),linear-gradient(145deg,#202653,#171b38 58%,#111321)!important;
+ border-color:#7381ff;box-shadow:inset 0 0 45px #343cff33,0 0 20px #343cff44;
+}
+body.library-page .script-card[class*="card-"] .script-card-content{background:transparent!important}
 </style><script src="analytics.js?v=20261025-seasonalfix1" defer></script><script src="nav-active.js?v=20261223-active-tabs3" defer></script>
 <script src="password-toggle.js?v=20261225-pin2" defer></script>
 </head>
