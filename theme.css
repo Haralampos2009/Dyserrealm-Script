@@ -3058,9 +3058,6 @@ html body #home .hero .orb-area.ice-pond-scene{
 }
 .ice-pond-art{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 22px 35px rgba(0,0,0,.24))}
 .pond-penguin{transform-box:fill-box;transform-origin:center 85%;filter:drop-shadow(0 5px 5px rgba(0,16,24,.25))}
-.penguin--idle{animation:penguin-bob 2.8s ease-in-out infinite}
-.penguin--small{animation-delay:-1.1s}
-.penguin--dive{animation:penguin-dive 6.4s cubic-bezier(.45,0,.25,1) 1s infinite}
 .penguin-shadow{fill:#052332;opacity:.22}
 .penguin-flipper{fill:url(#penguin-dark);stroke:#6f8e9b;stroke-opacity:.35;stroke-width:1.5}
 .penguin-flipper--far{opacity:.82}
@@ -3071,32 +3068,8 @@ html body #home .hero .orb-area.ice-pond-scene{
 .penguin-eye-glint{fill:#fff}
 .penguin-beak,.penguin-foot{fill:url(#penguin-orange);stroke:#bb6941;stroke-width:1}
 .penguin-feather{fill:none;stroke:#8ca8b1;stroke-opacity:.35;stroke-width:1.4;stroke-linecap:round}
-.pond-snowfall{animation:snow-sway 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-.pond-ripple{transform-box:fill-box;transform-origin:center;animation:pond-ripple 2.2s ease-out infinite}
-.pond-ripple--two{animation-delay:1.1s}
-.pond-splash{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:pond-splash 6.4s ease-out 1s infinite}
-.ice-pond-scene:hover .penguin--idle{animation-duration:1.9s}
 
 @keyframes hero-letter-appear{from{opacity:0;filter:blur(7px)}to{opacity:1;filter:blur(0)}}
-@keyframes penguin-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(1.6deg)}}
-@keyframes penguin-dive{
-  0%,35%{opacity:1;transform:translateY(0) rotate(0)}
-  45%{opacity:1;transform:translateY(-39px) rotate(-12deg)}
-  54%{opacity:1;transform:translateY(-62px) rotate(-38deg)}
-  61%{opacity:1;transform:translateY(7px) rotate(-72deg)}
-  67%{opacity:0;transform:translateY(78px) rotate(-103deg)}
-  88%{opacity:0;transform:translateY(78px) rotate(-103deg)}
-  95%{opacity:.7;transform:translateY(-4px) rotate(-4deg)}
-  100%{opacity:1;transform:translateY(0) rotate(0)}
-}
-@keyframes snow-sway{from{transform:translateY(-2px)}to{transform:translateY(7px)}}
-@keyframes pond-ripple{0%{opacity:.12;transform:scale(.72)}45%{opacity:.8}100%{opacity:.08;transform:scale(1.34)}}
-@keyframes pond-splash{
-  0%,59%{opacity:0;transform:scale(.45) translateY(8px)}
-  64%{opacity:.95;transform:scale(1) translateY(0)}
-  72%{opacity:0;transform:scale(1.22) translateY(-5px)}
-  100%{opacity:0;transform:scale(.45) translateY(8px)}
-}
 
 @media(max-width:760px){
   html body #home .hero h1.hero-brand-title{font-size:clamp(42px,10.6vw,76px)!important;letter-spacing:-.08em!important;margin-bottom:12px!important}
@@ -3106,8 +3079,6 @@ html body #home .hero .orb-area.ice-pond-scene{
 }
 @media(prefers-reduced-motion:reduce){
   .hero-brand-letter{opacity:1!important;filter:none!important;animation:none!important;transition:none!important}
-  .penguin--idle,.penguin--dive,.pond-snowfall,.pond-ripple,.pond-splash{animation:none!important}
-  .penguin--dive{opacity:1!important;transform:none!important}
 }
 
 /* Full-bleed winter hero: wordmark, landscape and water share one scene. */
@@ -3127,7 +3098,7 @@ html body #home .hero .orb-area.ice-pond-scene{
 }
 .ice-pond-art{display:block;width:100%;height:100%;filter:none!important}
 .hero-wordmark{
-  position:absolute;z-index:2;top:22%;left:0;right:0;
+  position:absolute;z-index:3;top:22%;left:0;right:0;
   display:flex;flex-direction:column;align-items:center;pointer-events:none;
 }
 html body #home .hero h1.hero-brand-title{
@@ -3160,7 +3131,7 @@ html body #home .hero h1.hero-brand-title{
   font:600 clamp(10px,1.2vw,14px)/1.5 "IBM Plex Mono",monospace!important;
   letter-spacing:.28em!important;text-shadow:0 3px 16px #020a12!important;
 }
-.hero-copy{position:absolute;inset:0;z-index:3;pointer-events:none}
+.hero-copy{position:absolute;inset:0;z-index:4;pointer-events:none}
 .hero-copy>.kicker{
   position:absolute;top:8%;left:7%;margin:0;color:#d4edf7;
   font:500 10px/1.5 "IBM Plex Mono",monospace;letter-spacing:.2em;
@@ -3199,29 +3170,9 @@ html body #home .hero h1.hero-brand-title{
 .penguin-eye-glint{fill:#fff}
 .penguin-beak,.penguin-foot{fill:url(#penguin-orange);stroke:#bb6941;stroke-width:1}
 .penguin-feather{fill:none;stroke:#8ca8b1;stroke-opacity:.35;stroke-width:1.4;stroke-linecap:round}
-.pond-splash{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:pond-splash-burst 7.2s ease-out infinite}
-.pond-splash--two{animation-delay:-2.4s}
-.pond-splash--three{animation-delay:-4.8s}
 .lake-ripples{transform-box:fill-box;transform-origin:center;animation:lake-ripple 3.4s ease-in-out infinite alternate}
 .winter-snow{transform-box:fill-box;transform-origin:center;animation:snow-drift 9s ease-in-out infinite alternate}
 .winter-stars{animation:star-glint 5s ease-in-out infinite alternate}
-@keyframes penguin-leap{
-  0%,8%{opacity:1;transform:translateY(0) rotate(0)}
-  15%{opacity:1;transform:translateY(-74px) rotate(-8deg)}
-  28%,34%{opacity:1;transform:translateY(-260px) rotate(-14deg)}
-  40%{opacity:1;transform:translateY(-210px) rotate(-28deg)}
-  48%{opacity:1;transform:translateY(-86px) rotate(35deg)}
-  53%{opacity:.92;transform:translateY(10px) rotate(82deg)}
-  59%{opacity:.12;transform:translateY(95px) rotate(94deg)}
-  62%,79%{opacity:0;transform:translateY(140px) rotate(98deg)}
-  90%{opacity:.78;transform:translateY(-14px) rotate(8deg)}
-  100%{opacity:1;transform:translateY(0) rotate(0)}
-}
-@keyframes pond-splash-burst{
-  0%,43%,82%,100%{opacity:0;transform:translateY(12px) scale(.45)}
-  49%{opacity:.95;transform:translateY(0) scale(1)}
-  58%{opacity:0;transform:translateY(-9px) scale(1.2)}
-}
 @keyframes lake-ripple{from{opacity:.28;transform:scaleX(.96)}to{opacity:.8;transform:scaleX(1.04)}}
 @keyframes snow-drift{from{transform:translateY(-3px)}to{transform:translateY(9px)}}
 @keyframes star-glint{from{opacity:.48}to{opacity:1}}
@@ -3240,11 +3191,99 @@ html body #home .hero h1.hero-brand-title{
   .hero-copy>.stats span{font-size:7px}
   .hero-copy>.stats b{font-size:14px}
   #home .hero .hero-index{right:6%;bottom:1.5%;font-size:7px}
-  .penguin-leap{animation-duration:7.2s}
 }
 @media(prefers-reduced-motion:reduce){
   .hero-brand-letter{opacity:1!important;filter:none!important;animation:none!important;transition:none!important}
-  .penguin-leap,.pond-splash,.lake-ripples,.winter-snow,.winter-stars{animation:none!important}
-  .penguin-leap{opacity:1!important;transform:none!important}
-  .pond-splash{opacity:0!important}
+}
+
+/* Waterline reflections and staggered surface-swimming cycles. */
+.hero-water-reflection{
+  position:absolute;z-index:2;left:0;right:0;top:0;
+  display:flex;justify-content:center;align-items:baseline;
+  color:transparent;-webkit-text-fill-color:transparent;
+  background:linear-gradient(0deg,#dff8ffb8 0%,#a7dcef70 55%,#8bcde51a 100%);
+  -webkit-background-clip:text;background-clip:text;
+  font:700 clamp(46px,11.4vw,160px)/.86 "Space Grotesk",sans-serif;
+  letter-spacing:-.085em;white-space:nowrap;pointer-events:none;
+  opacity:.5;mix-blend-mode:screen;
+  transform:scaleY(-.52);transform-origin:bottom center;
+  filter:url(#water-refraction) blur(.7px);
+  -webkit-mask-image:linear-gradient(to top,#000 0%,#000 38%,transparent 100%);
+  mask-image:linear-gradient(to top,#000 0%,#000 38%,transparent 100%);
+  animation:water-reflection 6.8s ease-in-out infinite;
+}
+.hero-water-surface{
+  position:absolute;z-index:1;left:0;right:0;top:0;bottom:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,#c1f1ff08 0%,#77c3dc12 42%,#0a263b24 100%);
+  -webkit-backdrop-filter:blur(1.6px) saturate(1.18);
+  backdrop-filter:blur(1.6px) saturate(1.18);
+}
+.hero-reflection-letter{display:inline-block}
+.pond-penguin.penguin--one{animation:penguin-surface 9.6s cubic-bezier(.42,0,.24,1) -1.6s infinite}
+.pond-penguin.penguin--two{animation:penguin-surface 11.2s cubic-bezier(.42,0,.24,1) -5.1s infinite}
+.pond-penguin.penguin--three{animation:penguin-surface 8.3s cubic-bezier(.42,0,.24,1) -3.4s infinite}
+.penguin-catch{opacity:0;transform-box:fill-box;transform-origin:center;animation:fish-return 9.6s ease-in-out -1.6s infinite}
+.penguin--three .penguin-catch{animation-duration:8.3s;animation-delay:-3.4s}
+.penguin-wake{transform-box:fill-box;transform-origin:center;animation:surface-wake 3.6s ease-out infinite}
+.penguin-wake--one{animation-delay:-1.1s}
+.penguin-wake--two{animation-delay:-2.3s}
+.penguin-wake--three{animation-delay:-.4s}
+.pond-splash{transform-box:fill-box;transform-origin:center bottom}
+.pond-splash--one{animation:penguin-splash 9.6s ease-out -1.6s infinite}
+.pond-splash--two{animation:penguin-splash 11.2s ease-out -5.1s infinite}
+.pond-splash--three{animation:penguin-splash 8.3s ease-out -3.4s infinite}
+.moon-water-glint{stroke-width:3;opacity:.72;animation:water-glimmer 4.2s ease-in-out infinite alternate}
+
+@keyframes penguin-surface{
+  0%,15%{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+  19%{opacity:1;transform:translateY(8px) rotate(3deg) scale(.99)}
+  25%{opacity:.82;transform:translateY(40px) rotate(-8deg) scale(.96)}
+  31%,57%{opacity:0;transform:translateY(112px) rotate(-13deg) scale(.9)}
+  63%{opacity:.08;transform:translateY(72px) rotate(-9deg) scale(.92)}
+  68%{opacity:.76;transform:translateY(14px) rotate(-5deg) scale(.98)}
+  71%{opacity:1;transform:translateY(-3px) rotate(5deg) scale(1.02)}
+  73%{transform:translateY(0) rotate(-4deg) scale(1)}
+  76%{transform:translateY(0) rotate(3deg) scale(1)}
+  79%,100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+}
+@keyframes fish-return{
+  0%,65%{opacity:0;transform:translate(0,5px) rotate(-10deg)}
+  69%{opacity:.95;transform:translate(1px,-1px) rotate(5deg)}
+  74%{opacity:1;transform:translate(0,0) rotate(-3deg)}
+  80%{opacity:.9;transform:translate(0,1px) rotate(2deg)}
+  84%,100%{opacity:0;transform:translate(0,5px) rotate(0)}
+}
+@keyframes penguin-splash{
+  0%,63%,100%{opacity:0;transform:translateY(8px) scale(.45)}
+  68%{opacity:.88;transform:translateY(-2px) scale(1)}
+  74%{opacity:0;transform:translateY(-10px) scale(1.2)}
+}
+@keyframes surface-wake{
+  0%{opacity:.12;transform:scale(.7)}
+  45%{opacity:.72}
+  100%{opacity:.08;transform:scale(1.32)}
+}
+@keyframes water-reflection{
+  0%,100%{opacity:.42}
+  50%{opacity:.58}
+}
+@keyframes water-glimmer{
+  from{opacity:.42}
+  to{opacity:.78}
+}
+
+.winter-hero-lite .hero-water-reflection{filter:blur(1px);animation-duration:9s}
+.winter-hero-lite .hero-water-surface{-webkit-backdrop-filter:none;backdrop-filter:none}
+.winter-hero-lite .winter-snow{animation:none}
+@media(max-width:760px){
+  .hero-water-reflection{font-size:clamp(40px,11vw,66px);letter-spacing:-.085em}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-water-reflection,.pond-penguin,.penguin-catch,.penguin-wake,.pond-splash,
+  .lake-ripples,.winter-snow,.winter-stars,.moon-water-glint{animation:none!important}
+  .hero-water-reflection{opacity:.5!important;filter:blur(1px)!important}
+  .pond-penguin{opacity:1!important;transform:none!important}
+  .penguin-catch{opacity:.9!important;transform:none!important}
+  .penguin-wake,.pond-splash{opacity:0!important}
 }
