@@ -353,10 +353,10 @@ button#logout-button.header-icon-button svg{display:block!important;width:16px!i
 /* Exact header avatar target: this is the span itself, not a child of it. */
 #header-profile.header-profile{
  box-sizing:border-box!important;
- width:42px!important;height:42px!important;
- min-width:42px!important;min-height:42px!important;
- max-width:42px!important;max-height:42px!important;
- flex:0 0 42px!important;
+ width:50px!important;height:50px!important;
+ min-width:50px!important;min-height:50px!important;
+ max-width:50px!important;max-height:50px!important;
+ flex:0 0 50px!important;
 }
 #header-profile #header-avatar-image{
  width:100%!important;height:100%!important;object-fit:cover!important;
