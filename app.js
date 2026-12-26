@@ -2,6 +2,7 @@
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),date=v=>{let d=new Date(v);return isNaN(d)? "":d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})},name=u=>u?.user_metadata?.display_name||u?.user_metadata?.username||u?.email?.split("@")[0]||"Realm member",roblox=()=>user?.user_metadata?.roblox_username||"";
 const GAME_CHOICES=["Roblox","Minecraft","Fortnite","Blox Fruits","Arsenal","Brookhaven","Adopt Me","Murder Mystery 2","Tower of Hell","Genshin Impact","Terraria","Stardew Valley","Rocket League","Valorant","Counter-Strike 2"];
 let selectedHomeGames=new Set(),communityProfilesById=new Map(),friendships=[],friendProfilesById=new Map(),friendSearchResults=[],friendSearchTimer,friendSearchGeneration=0,communityGamesLoadedFor=null,communityGamesLoadingFor=null,communityGamesLoadPromise=null;
+const homeGameArtworkCache=new Map();
 
 async function loadRealmLooks(ids){
  const wanted=[...new Set((ids||[]).filter(Boolean))];if(!wanted.length||!db)return;
@@ -315,7 +316,7 @@ function renderScripts(){
  }
 }
 async function loadCurrentSiteRole(){siteRole="user";if(!user||!db)return;try{const{data,error}=await db.from("site_roles").select("role").eq("user_id",user.id).maybeSingle();if(!error)siteRole=data?.role||"user"}catch{} }
-async function refresh(){await loadCurrentSiteRole();const results=await Promise.allSettled([loadPosts(),loadSaved(),loadScripts()]);for(const result of results){if(result.status==="rejected")console.error("Dyserrealm page data loading failed:",result.reason)}if($("#community-games"))try{await loadCommunityGames()}catch(error){console.error("Community game data loading failed:",error);const status=$("#game-picker-status");if(status){status.textContent="Community game data could not be loaded.";status.className="form-message error"}setFriendSearchStatus("Friend and community data could not be loaded.",true)}}
+async function refresh(){await loadCurrentSiteRole();const results=await Promise.allSettled([loadPosts(),loadSaved(),loadScripts()]);for(const result of results){if(result.status==="rejected")console.error("Dyserrealm page data loading failed:",result.reason)}if($("#community-games"))try{await loadCommunityGames()}catch(error){console.error("Community game data loading failed:",error);const status=$("#game-picker-status");if(status){status.textContent="Community game data could not be loaded.";status.className="form-message error"}setFriendSearchStatus("Friend and community data could not be loaded.",true)}else if($("#settings-friends-panel"))try{const friendsPanel=$("#settings-friends-panel"),friendsTab=document.querySelector('[data-settings-jump="settings-friends-panel"]');if(location.pathname.split("/").pop()==="settings.html"&&location.hash==="#settings-friends-panel"&&!friendsPanel.classList.contains("active"))friendsTab?.click();else await loadFriendships()}catch(error){console.error("Friend list refresh failed:",error);setFriendSearchStatus("Friend list could not be loaded.",true)}}
 async function showScript(id){
  let s=scripts.find(x=>Number(x.id)===Number(id));if(!s)return;
  activeScript=s;$("#detail-copy-count").textContent="COPIED BY "+Number(s.copy_count||0)+" PLAYERS";$("#detail-title").textContent=s.title;const detailDiscount=discountPercent(s),detailBase=displayPriceData(s);$("#detail-price").textContent=formatPrice(s);$("#detail-price").classList.toggle("is-free",Number(s.price||0)===0);$("#detail-price-old").textContent=detailDiscount>0&&detailBase.amount>0?formatOriginalPrice(s):"";$("#detail-price-old").classList.toggle("hidden",!(detailDiscount>0&&detailBase.amount>0));$("#detail-discount").textContent=detailDiscount>0&&detailBase.amount>0?"-"+detailDiscount+"%":"";$("#detail-discount").classList.toggle("hidden",!(detailDiscount>0&&detailBase.amount>0));
@@ -422,12 +423,24 @@ function homeGameNames(profile){
  return [...new Map(values.map(value=>[value.toLowerCase(),value])).values()].slice(0,10);
 }
 function homeProfileName(profile){return profile?.display_name||profile?.roblox_username||"Realm member"}
+function gameArtworkDataUrl(game){
+ const title=String(game||"Game");
+ if(homeGameArtworkCache.has(title))return homeGameArtworkCache.get(title);
+ let hash=2166136261;
+ for(const char of title)hash=Math.imul(hash^char.charCodeAt(0),16777619)>>>0;
+ const palettes=[["#18284f","#7a4fd1","#8dffe1"],["#3e174c","#d15086","#ffc16e"],["#103b42","#249e88","#c7ff70"],["#4a2817","#d8763d","#ffe08a"],["#1b2445","#547cce","#98d8ff"],["#3b1a2e","#b64b65","#ffb5a2"],["#20294c","#7059bd","#d2b4ff"]];
+ const[first,second,accent]=palettes[hash%palettes.length],monogram=title.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase().slice(0,3)||"G";
+ const cx=90+hash%460,cy=65+(hash>>>8)%120,svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+first+'"/><stop offset="1" stop-color="'+second+'"/></linearGradient><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".11"/></pattern></defs><rect width="640" height="360" fill="url(#bg)"/><rect width="640" height="360" fill="url(#grid)"/><circle cx="'+cx+'" cy="'+cy+'" r="125" fill="'+accent+'" fill-opacity=".2"/><path d="M0 300 145 185l105 88 122-150 268 174v63H0Z" fill="'+accent+'" fill-opacity=".2"/><path d="m385 0 255 0v205L494 154Z" fill="#fff" fill-opacity=".06"/><text x="34" y="224" fill="#fff" fill-opacity=".82" font-family="Arial,sans-serif" font-size="118" font-weight="700">'+esc(monogram)+'</text><text x="36" y="328" fill="'+accent+'" font-family="monospace" font-size="17" letter-spacing="3">DYSERREALM / GAME PICKS</text></svg>';
+ const url="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+ homeGameArtworkCache.set(title,url);
+ return url;
+}
 function renderHomeGamePicker(isDirty=false){
  const grid=$("#game-picker-grid"),count=$("#game-selection-count"),status=$("#game-picker-status"),save=$("#game-picker-save");
  if(!grid)return;
  if(count)count.textContent=selectedHomeGames.size+" / 10 SELECTED";
  const choices=[...new Map([...GAME_CHOICES,...selectedHomeGames].map(value=>[value.toLowerCase(),value])).values()];
- grid.innerHTML=choices.map(game=>'<button class="game-pick-button" type="button" data-game-pick="'+esc(game)+'" aria-pressed="'+selectedHomeGames.has(game)+'">'+esc(game)+'</button>').join("");
+ grid.innerHTML=choices.map(game=>'<button class="game-pick-button" type="button" data-game-pick="'+esc(game)+'" aria-pressed="'+selectedHomeGames.has(game)+'"><img class="game-pick-art" src="'+gameArtworkDataUrl(game)+'" alt="" loading="lazy" decoding="async"><span class="game-pick-shade" aria-hidden="true"></span><span class="game-pick-title">'+esc(game)+'</span><span class="game-pick-check" aria-hidden="true">✓</span></button>').join("");
  if(status&&!user){status.textContent="Log in to save games to your public profile.";status.className="form-message"}
  else if(status&&isDirty){status.textContent="Unsaved changes — save to update your public profile.";status.className="form-message"}
  else if(status&&status.textContent==="Log in to save games to your public profile."){status.textContent="Your picks are public. Save to publish changes.";status.className="form-message"}
@@ -437,8 +450,8 @@ function renderCommunityGameMembers(){
  const host=$("#community-game-members");if(!host)return;
  if(!communityProfilesById.size){host.innerHTML='<p class="friend-empty">No public game picks yet. Add yours to start the list.</p>';return}
  host.innerHTML=[...communityProfilesById.values()].slice(0,24).map(profile=>{
-  const games=homeGameNames(profile),gameTags=games.map(game=>'<span class="game-tag">'+esc(game)+'</span>').join("");
-  return '<article class="community-game-card"><div class="community-game-card-head"><div class="community-game-card-name">'+esc(homeProfileName(profile))+'<span class="community-game-card-sub">'+(profile.roblox_username?'ROBLOX · '+esc(profile.roblox_username):'COMMUNITY MEMBER')+'</span></div><button class="friend-action" type="button" data-view-games-user="'+esc(profile.user_id)+'">VIEW PICKS</button></div><div class="game-tags">'+gameTags+'</div></article>';
+  const games=homeGameNames(profile),art=games.map(game=>'<figure class="community-game-art" role="listitem"><img src="'+gameArtworkDataUrl(game)+'" alt="" loading="lazy" decoding="async"><figcaption>'+esc(game)+'</figcaption></figure>').join("");
+  return '<article class="community-game-card"><div class="community-game-card-head"><div class="community-game-card-name">'+esc(homeProfileName(profile))+'<span class="community-game-card-sub">'+(profile.roblox_username?'ROBLOX · '+esc(profile.roblox_username):'COMMUNITY MEMBER')+'</span></div><span class="kicker">'+games.length+' GAME'+(games.length===1?"":"S")+'</span></div><div class="community-game-gallery" role="list">'+art+'</div></article>';
  }).join("");
 }
 function setFriendSearchStatus(message,isError=false){
@@ -564,11 +577,32 @@ async function searchFriendProfiles(){
  }catch(error){if(request!==friendSearchGeneration)return;console.error("Friend profile search failed:",error);friendSearchResults=[];renderFriendSearchResults();setFriendSearchStatus("Profile search failed. Try again in a moment.",true)}
 }
 function viewCommunityGameProfile(id){
- const profile=communityProfilesById.get(String(id))||friendProfilesById.get(String(id)),panel=$("#friend-game-view");
+ const profile=communityProfilesById.get(String(id))||friendProfilesById.get(String(id)),panel=$("#settings-friend-game-view");
  if(!profile||!panel)return;
  const games=homeGameNames(profile);
- panel.innerHTML='<h4>'+esc(homeProfileName(profile))+' / GAME PICKS</h4><p>'+(games.length?games.map(game=>'<span class="game-tag">'+esc(game)+'</span>').join(" "):"No game picks shared yet.")+'</p>';
+ const art=games.map(game=>'<figure class="community-game-art" role="listitem"><img src="'+gameArtworkDataUrl(game)+'" alt="" loading="lazy" decoding="async"><figcaption>'+esc(game)+'</figcaption></figure>').join("");
+ panel.innerHTML='<h4>'+esc(homeProfileName(profile))+' / GAME PICKS</h4>'+(games.length?'<div class="community-game-gallery" role="list">'+art+'</div>':'<p>No game picks shared yet.</p>');
  panel.classList.remove("hidden");
+}
+function ensureFriendSettingsPanel(){
+ const form=$("#settings-form"),sidebar=form?.querySelector(".settings-sidebar"),workspace=form?.querySelector(".settings-workspace");
+ if(!sidebar||!workspace||$("#settings-friends-panel"))return;
+ const nav=document.createElement("button");
+ nav.type="button";nav.className="settings-nav-item";nav.dataset.settingsJump="settings-friends-panel";nav.innerHTML='♧ <span>Friends</span>';
+ const sidebarBottom=sidebar.querySelector(".settings-sidebar-bottom");
+ sidebar.insertBefore(nav,sidebarBottom||null);
+ const panel=document.createElement("section");
+ panel.id="settings-friends-panel";panel.className="settings-role-area settings-tab-panel settings-friends-settings-panel";panel.setAttribute("aria-labelledby","settings-friends-title");
+ panel.innerHTML='<div class="kicker">COMMUNITY / CONNECTIONS</div><h3 id="settings-friends-title">FRIENDS & GAME PICKS.</h3><p>Search public profiles, send or answer friend requests, and browse the games people enjoy.</p><label class="friend-search-label" for="friend-search">SEARCH DISPLAY NAME OR ROBLOX NAME<input id="friend-search" type="search" maxlength="40" placeholder="Type at least 2 characters"></label><div id="friend-search-status" class="form-message" role="status">Log in to send friend requests.</div><div id="friend-search-results" class="friend-list"></div><div class="friend-list-head"><div class="kicker">INCOMING REQUESTS</div></div><div id="friend-requests" class="friend-list"><p class="friend-empty">Log in to manage requests.</p></div><div class="friend-list-head"><div class="kicker">YOUR FRIENDS</div></div><div id="friend-list" class="friend-list"><p class="friend-empty">Log in to see your friends.</p></div><div id="settings-friend-game-view" class="friend-game-view hidden" aria-live="polite"></div>';
+ const before=workspace.querySelector("#settings-role-area");
+ workspace.insertBefore(panel,before||null);
+}
+function openFriendSettings(){
+ if(!requireUser())return;
+ const settings=$("#settings-modal");
+ if(!settings){location.href="settings.html#settings-friends-panel";return}
+ open("settings-modal");
+ document.querySelector('[data-settings-jump="settings-friends-panel"]')?.click();
 }
 async function runFriendAction(action,button){
  if(action==="login"){if(!requireUser())return;return}
@@ -588,10 +622,15 @@ async function runFriendAction(action,button){
  finally{button.disabled=false}
 }
 function initCommunityGamesEvents(){
- const section=$("#community-games");if(!section)return;
- renderHomeGamePicker();
- section.addEventListener("click",event=>{
-  const pick=event.target.closest("[data-game-pick]");
+ ensureFriendSettingsPanel();
+ const section=$("#community-games");
+ if(section)renderHomeGamePicker();
+ document.addEventListener("click",event=>{
+  const friendsTab=event.target.closest('[data-settings-jump="settings-friends-panel"]');
+  if(friendsTab)loadFriendships().catch(error=>{console.error("Friend list refresh failed:",error);setFriendSearchStatus("Friend list could not be loaded.",true)});
+  if($("#home-open-friends")&&event.target.closest("#home-open-friends")){openFriendSettings();return}
+  const inHomeGames=section&&section.contains(event.target);
+  const pick=inHomeGames&&event.target.closest("[data-game-pick]");
   if(pick){
    const game=pick.dataset.gamePick;
    if(selectedHomeGames.has(game))selectedHomeGames.delete(game);
@@ -599,7 +638,7 @@ function initCommunityGamesEvents(){
    else selectedHomeGames.add(game);
    renderHomeGamePicker(true);return;
   }
-  const add=event.target.closest("#custom-game-add");
+  const add=inHomeGames&&event.target.closest("#custom-game-add");
   if(add){
    const input=$("#custom-game-name"),status=$("#game-picker-status"),game=String(input?.value||"").replace(/[,\r\n]/g," ").trim().replace(/\s+/g," ").slice(0,40);
    if(game.length<2){if(status){status.textContent="Enter a game name with at least 2 characters.";status.className="form-message error"}return}
@@ -607,12 +646,15 @@ function initCommunityGamesEvents(){
    if(selectedHomeGames.size>=10){if(status){status.textContent="You can choose up to 10 games.";status.className="form-message error"}return}
    selectedHomeGames.add(game);if(input)input.value="";renderHomeGamePicker(true);return;
   }
-  const save=event.target.closest("#game-picker-save");if(save){saveHomeGamePicks();return}
+  const save=inHomeGames&&event.target.closest("#game-picker-save");if(save){saveHomeGamePicks();return}
   const view=event.target.closest("[data-view-games-user]");if(view){viewCommunityGameProfile(view.dataset.viewGamesUser);return}
   const action=event.target.closest("[data-friend-action]");if(action)runFriendAction(action.dataset.friendAction,action);
  });
  const search=$("#friend-search");
- if(search)search.addEventListener("input",()=>{friendSearchGeneration++;clearTimeout(friendSearchTimer);friendSearchTimer=setTimeout(searchFriendProfiles,250)});
+ if(search){
+  search.addEventListener("input",()=>{friendSearchGeneration++;clearTimeout(friendSearchTimer);friendSearchTimer=setTimeout(searchFriendProfiles,250)});
+  search.addEventListener("keydown",event=>{if(event.key==="Enter")event.preventDefault()});
+ }
  const customGameInput=$("#custom-game-name");
  if(customGameInput)customGameInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();$("#custom-game-add")?.click()}});
 }
@@ -1189,4 +1231,4 @@ if($("#generate-key"))if($("#generate-key"))$("#generate-key").onclick=genKey;if
 $$("[data-close]").forEach(button=>button.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();const id=button.dataset.close;if(id&&$("#"+id))close(id)}));document.addEventListener("click",e=>{const tabLink=e.target.closest("a[data-tab]");if(tabLink){const id=tabLink.dataset.tab;if(["home","feed","library"].includes(id)){return}}const closeButton=e.target.closest("[data-close]");if(closeButton){e.preventDefault();close(closeButton.dataset.close);return}const openButton=e.target.closest("[data-open]");if(openButton){e.preventDefault();open(openButton.dataset.open)}});document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".modal:not(.hidden)").forEach(m=>close(m.id))});if($("#mobile-menu"))if($("#mobile-menu"))$("#mobile-menu").onclick=()=>document.querySelector(".topbar nav")?.classList.toggle("open");$$(".topbar nav a").forEach(a=>a.onclick=()=>document.querySelector(".topbar nav").classList.remove("open"))}
 async function init(){events();genKey();const standalone=location.pathname.split("/").pop()==="settings.html";if(!window.supabase?.createClient){notice("Supabase client failed to load. Check connection and refresh.");$("#posts-grid").innerHTML="";$("#scripts-grid").innerHTML="";return}try{db=window.DyserrealmCore?.db||window.dyserrealmSupabaseClient||window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.dyserrealmSupabaseClient=db;let{data,error}=await db.auth.getSession();if(error)throw error;let initialUser=data.session?.user||null;header(initialUser);if(initialUser){loadHeaderAvatar(initialUser);if(standalone){if($("#settings-name"))$("#settings-name").value=name(initialUser);open("settings-modal");loadSettingsProfile();loadRoleSettings()}}else if(standalone){setMode("login");open("auth-modal")}const themeTask=initSeasonThemeSettings();if(initialUser&&!standalone){try{const ban=await db.rpc("check_my_site_ban");if(!ban.error){const b=Array.isArray(ban.data)?ban.data[0]:ban.data;const isBanned=b?.is_banned===true||b?.is_banned==="true";if(isBanned){await db.auth.signOut();initialUser=null;header(null);toast("ACCOUNT BANNED"+(b.ban_until?" until "+new Date(b.ban_until).toLocaleString("en-US"):" permanently")+(b.reason?": "+b.reason:""))}}}catch(banError){console.warn("Ban status check failed; keeping restored session active.",banError)}}await themeTask;if(!standalone)await refresh();const params=new URLSearchParams(location.search);if(params.get("auth")==="login"||params.get("auth")==="signup"){setMode(params.get("auth")==="signup"?"signup":"login");open("auth-modal")}}catch(e){notice(errMsg(e));$("#posts-grid").innerHTML="";$("#scripts-grid").innerHTML=""}if(window.DyserrealmCore?.onAuthChange){window.DyserrealmCore.onAuthChange(next=>{let changed=user?.id!==next?.id;header(next);initSeasonThemeSettings();if(next)loadHeaderAvatar(next);if(changed&&!standalone)refresh().catch(e=>notice(errMsg(e)))})}else if(db?.auth){db.auth.onAuthStateChange((_event,session)=>{let next=session?.user||null,changed=user?.id!==next?.id;header(next);initSeasonThemeSettings();if(next)loadHeaderAvatar(next);if(changed&&!standalone)refresh().catch(e=>notice(errMsg(e)))})}}
 window.addEventListener("message",event=>{if(event.origin!==location.origin||event.data?.type!=="realm-cosmetics-updated")return;realmLoadoutsByUser={};realmCosmeticsById={};realmCosmeticsLoaded=false;commentProfileCache.clear();if(user?.id)loadHeaderAvatar(user);if($("#posts-grid"))loadPosts();if($("#scripts-grid"))loadScripts()});
-document.addEventListener("DOMContentLoaded",()=>{setActiveTab();init().then(()=>{const standalone=location.pathname.split("/").pop()==="settings.html";if(standalone)return;const wantsSettings=location.hash==="#settings-profile"||location.hash==="#settings-cosmetics";if(!wantsSettings)return;if(!user){setMode("login");open("auth-modal");toast("Log in to open Settings.");return;}const settingsName=$("#settings-name");if(settingsName)settingsName.value=name();open("settings-modal");loadSettingsProfile();loadRoleSettings();if(location.hash==="#settings-cosmetics")document.querySelector('[data-settings-jump="settings-cosmetics-panel"]')?.click();})})})();
+document.addEventListener("DOMContentLoaded",()=>{setActiveTab();init().then(()=>{const standalone=location.pathname.split("/").pop()==="settings.html";if(standalone){if(user&&location.hash==="#settings-friends-panel")document.querySelector('[data-settings-jump="settings-friends-panel"]')?.click();return}const wantsSettings=location.hash==="#settings-profile"||location.hash==="#settings-cosmetics"||location.hash==="#settings-friends-panel";if(!wantsSettings)return;if(!user){setMode("login");open("auth-modal");toast("Log in to open Settings.");return;}const settingsName=$("#settings-name");if(settingsName)settingsName.value=name();open("settings-modal");loadSettingsProfile();loadRoleSettings();if(location.hash==="#settings-cosmetics")document.querySelector('[data-settings-jump="settings-cosmetics-panel"]')?.click();if(location.hash==="#settings-friends-panel")document.querySelector('[data-settings-jump="settings-friends-panel"]')?.click();})})})();
