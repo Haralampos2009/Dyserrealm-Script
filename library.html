@@ -47,10 +47,17 @@ body.library-page .script-card[class*="card-"] .script-card-content{background:t
 
 /* MOBILE LIBRARY FILTERS — wrap tabs into rows instead of pushing outside the panel. */
 @media(max-width:760px){
+ body.library-page main,
+ body.library-page #library{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+ }
  body.library-page #library #script-filters{
   display:grid!important;
   grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  grid-auto-rows:minmax(36px,auto)!important;
+  grid-auto-rows:36px!important;
   align-items:stretch!important;
   justify-content:stretch!important;
   gap:7px!important;
@@ -71,15 +78,15 @@ body.library-page .script-card[class*="card-"] .script-card-content{background:t
   width:100%!important;
   min-width:0!important;
   max-width:100%!important;
-  min-height:36px!important;
-  height:auto!important;
+  min-height:0!important;
+  height:36px!important;
   margin:0!important;
-  padding:7px 4px!important;
+  padding:4px 3px!important;
   box-sizing:border-box!important;
   white-space:normal!important;
   overflow-wrap:anywhere!important;
   text-align:center!important;
-  line-height:1.2!important;
+  line-height:1.15!important;
   font-size:9px!important;
  }
 }
