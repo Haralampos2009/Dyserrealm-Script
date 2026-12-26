@@ -331,3 +331,7 @@ body.executors-page .topbar .account #user-label{
 .script-search-suggestion small{font:9px var(--mono);color:var(--green)}
 .script-search-no-results{padding:12px;color:var(--muted);font:10px var(--mono)}
 @media(max-width:680px){.script-search-wrap{width:100%}}
+
+/* Keep Settings and Log out icon buttons exactly the same compact size. */
+.account #settings-open.header-icon-button,.account #logout-button.header-icon-button{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 36px!important;}
+.account #settings-open.header-icon-button svg,.account #logout-button.header-icon-button svg{width:18px!important;height:18px!important;display:block!important;}
