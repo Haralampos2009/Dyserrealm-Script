@@ -3,7 +3,6 @@ const URL="https://krractyhrblivsejrpdm.supabase.co",KEY="sb_publishable_tFu5Dd0
 const $=id=>document.getElementById(id);
 const frameStyle=document.createElement("style");frameStyle.textContent=".header-profile{position:relative;isolation:isolate;overflow:visible!important}.header-profile[style*='--frame-art']::after{content:'';position:absolute;inset:-12.5%;background-image:var(--frame-art);background-position:center;background-repeat:no-repeat;background-size:contain;pointer-events:none;z-index:5;filter:drop-shadow(0 0 5px #0009)}";document.head.append(frameStyle);
 const appPage=()=>!!(document.getElementById("posts-grid")||document.getElementById("scripts-grid"));
-const hasDedicatedHeader=()=>!!document.querySelector('script[src*="header-auth.js"]');
 let db=null,currentUser=null,lookToken=0,authCallbacks=new Set();
 const api=window.DyserrealmCore=window.DyserrealmCore||{};
 api.ready=(async()=>{
@@ -62,7 +61,7 @@ function publish(user){
  if(currentUser?.id&&db){const uid=currentUser.id;db.from("site_roles").select("role").eq("user_id",uid).maybeSingle().then(({data,error})=>{if(error)return;try{const role=String(data?.role||"user").toLowerCase();if(["creator","admin"].includes(role))localStorage.setItem("dyserrealm-role-cache:"+uid,role);else localStorage.removeItem("dyserrealm-role-cache:"+uid)}catch{}}).catch(()=>{})}
  window.dispatchEvent(new CustomEvent("dyserrealm:auth-changed",{detail:{user:currentUser,db}}));
  authCallbacks.forEach(fn=>{try{fn(currentUser)}catch(e){console.error(e)}});
- if(!appPage()&&!hasDedicatedHeader())paintHeader(currentUser);
+ if(!appPage())paintHeader(currentUser);
 }
 api.onAuthChange=fn=>{authCallbacks.add(fn);return()=>authCallbacks.delete(fn)};
 api.getUser=()=>currentUser;
@@ -106,7 +105,7 @@ async function paintHeader(user){
 }
 api.paintHeader=paintHeader;
 api.ready.then(()=>{
- if(appPage()||hasDedicatedHeader())return;
+ if(appPage())return;
  const logout=$("logout-button");if(logout)logout.addEventListener("click",async()=>{await db.auth.signOut();location.href="index.html"});
  const settings=$("settings-open");if(settings)settings.addEventListener("click",()=>{try{sessionStorage.setItem("dyserrealm-settings-return","1");sessionStorage.setItem("dyserrealm-settings-return-url",location.pathname+location.search+location.hash)}catch(e){}location.href="settings.html#settings-profile"});
  const login=$("login-open");if(login)login.addEventListener("click",()=>location.href="index.html?auth=login");
