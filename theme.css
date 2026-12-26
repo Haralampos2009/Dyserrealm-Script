@@ -3109,3 +3109,142 @@ html body #home .hero .orb-area.ice-pond-scene{
   .penguin--idle,.penguin--dive,.pond-snowfall,.pond-ripple,.pond-splash{animation:none!important}
   .penguin--dive{opacity:1!important;transform:none!important}
 }
+
+/* Full-bleed winter hero: wordmark, landscape and water share one scene. */
+html body #home .hero{
+  position:relative!important;display:block!important;isolation:isolate;
+  width:100%!important;max-width:none!important;height:clamp(760px,calc(100svh - 58px),980px)!important;
+  min-height:760px!important;margin:0!important;padding:0!important;overflow:hidden!important;
+  border:0!important;border-radius:0 0 28px 28px!important;background:#081624!important;
+}
+html body #home .hero::before{display:none!important}
+html body #home .hero .orb-area.ice-pond-scene{
+  display:block!important;position:absolute!important;inset:0!important;z-index:0!important;
+  width:100%!important;height:100%!important;max-width:none!important;min-height:0!important;
+  margin:0!important;padding:0!important;aspect-ratio:auto!important;overflow:hidden!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.ice-pond-art{display:block;width:100%;height:100%;filter:none!important}
+.hero-wordmark{
+  position:absolute;z-index:2;top:22%;left:0;right:0;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
+}
+html body #home .hero h1.hero-brand-title{
+  display:flex!important;align-items:baseline!important;justify-content:center!important;
+  width:max-content!important;max-width:100%!important;margin:0!important;padding:0 .06em!important;
+  color:#f5fbff!important;-webkit-text-fill-color:#f5fbff!important;
+  -webkit-text-stroke:1px #0a1726c9;paint-order:stroke fill;
+  font:700 clamp(46px,11.4vw,160px)/.86 "Space Grotesk",sans-serif!important;
+  letter-spacing:-.085em!important;white-space:nowrap!important;overflow:visible!important;
+  text-shadow:0 5px 16px #020a12b8,0 0 56px #aacfff45!important;
+}
+.hero-brand-letter{
+  display:inline-block;flex:0 0 auto;opacity:0;filter:blur(7px);
+  pointer-events:auto;
+  color:#f5fbff;-webkit-text-fill-color:currentColor;
+  animation:hero-letter-appear .72s cubic-bezier(.2,.8,.2,1) both;
+  transition:transform .2s ease,color .2s ease,text-shadow .2s ease;
+}
+.hero-brand-letter:nth-child(3n){color:#b8eaff;-webkit-text-fill-color:currentColor}
+.hero-brand-letter:hover{
+  transform:translateY(-.1em) rotate(-1.5deg);color:#e8faff;
+  text-shadow:0 0 26px #aee4ffb0;
+}
+.hero-brand-suffix{
+  margin-top:-.05em;color:#a9deef;font:600 clamp(10px,1vw,15px)/1.4 "IBM Plex Mono",monospace;
+  letter-spacing:.42em;text-shadow:0 3px 14px #020a12;
+}
+#home .hero .hero-brand-tagline{
+  margin:11px 0 0!important;color:#eef8ff!important;
+  font:600 clamp(10px,1.2vw,14px)/1.5 "IBM Plex Mono",monospace!important;
+  letter-spacing:.28em!important;text-shadow:0 3px 16px #020a12!important;
+}
+.hero-copy{position:absolute;inset:0;z-index:3;pointer-events:none}
+.hero-copy>.kicker{
+  position:absolute;top:8%;left:7%;margin:0;color:#d4edf7;
+  font:500 10px/1.5 "IBM Plex Mono",monospace;letter-spacing:.2em;
+  text-shadow:0 2px 12px #020a12;
+}
+.hero-copy>.kicker .status-dot{background:#a9eaff;box-shadow:0 0 12px #8cdcff}
+.hero-copy>p{
+  position:absolute;left:7%;bottom:22%;max-width:min(420px,40vw);margin:0;
+  color:#eef7ff!important;font-size:clamp(13px,1.25vw,17px)!important;line-height:1.65!important;
+  text-shadow:0 2px 12px #020a12,0 1px 3px #020a12;
+}
+.hero-copy>.actions{
+  position:absolute;left:7%;bottom:12%;margin:0!important;
+  pointer-events:auto;gap:10px;
+}
+.hero-copy>.stats{
+  position:absolute;left:7%;bottom:3.5%;max-width:70%;margin:0!important;
+  gap:clamp(14px,2.4vw,34px);text-shadow:0 2px 10px #020a12;
+}
+.hero-copy>.stats span{color:#e1edf5!important}
+.hero-copy>.stats b{color:#b9eaff!important}
+#home .hero .hero-index{
+  z-index:3;right:6%;bottom:4%;color:#e1edf5;text-shadow:0 2px 10px #020a12;
+}
+.pond-penguin{transform-box:fill-box;transform-origin:center 85%;filter:drop-shadow(0 7px 8px #020a1280)}
+.penguin-leap{animation:penguin-leap 7.2s cubic-bezier(.45,0,.25,1) infinite}
+.penguin-leap--two{animation-delay:-2.4s}
+.penguin-leap--three{animation-delay:-4.8s}
+.penguin-shadow{fill:#04121d;opacity:.42}
+.penguin-flipper{fill:url(#penguin-dark);stroke:#90b3c5;stroke-opacity:.35;stroke-width:1.5}
+.penguin-flipper--far{opacity:.82}
+.penguin-body,.penguin-head{fill:url(#penguin-dark);stroke:#a7c7d7;stroke-opacity:.25;stroke-width:1.5}
+.penguin-belly,.penguin-face{fill:url(#penguin-white)}
+.penguin-cheek{fill:#c4dfe8;opacity:.72}
+.penguin-eye{fill:#06111a}
+.penguin-eye-glint{fill:#fff}
+.penguin-beak,.penguin-foot{fill:url(#penguin-orange);stroke:#bb6941;stroke-width:1}
+.penguin-feather{fill:none;stroke:#8ca8b1;stroke-opacity:.35;stroke-width:1.4;stroke-linecap:round}
+.pond-splash{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:pond-splash-burst 7.2s ease-out infinite}
+.pond-splash--two{animation-delay:-2.4s}
+.pond-splash--three{animation-delay:-4.8s}
+.lake-ripples{transform-box:fill-box;transform-origin:center;animation:lake-ripple 3.4s ease-in-out infinite alternate}
+.winter-snow{transform-box:fill-box;transform-origin:center;animation:snow-drift 9s ease-in-out infinite alternate}
+.winter-stars{animation:star-glint 5s ease-in-out infinite alternate}
+@keyframes penguin-leap{
+  0%,8%{opacity:1;transform:translateY(0) rotate(0)}
+  15%{opacity:1;transform:translateY(-74px) rotate(-8deg)}
+  28%,34%{opacity:1;transform:translateY(-260px) rotate(-14deg)}
+  40%{opacity:1;transform:translateY(-210px) rotate(-28deg)}
+  48%{opacity:1;transform:translateY(-86px) rotate(35deg)}
+  53%{opacity:.92;transform:translateY(10px) rotate(82deg)}
+  59%{opacity:.12;transform:translateY(95px) rotate(94deg)}
+  62%,79%{opacity:0;transform:translateY(140px) rotate(98deg)}
+  90%{opacity:.78;transform:translateY(-14px) rotate(8deg)}
+  100%{opacity:1;transform:translateY(0) rotate(0)}
+}
+@keyframes pond-splash-burst{
+  0%,43%,82%,100%{opacity:0;transform:translateY(12px) scale(.45)}
+  49%{opacity:.95;transform:translateY(0) scale(1)}
+  58%{opacity:0;transform:translateY(-9px) scale(1.2)}
+}
+@keyframes lake-ripple{from{opacity:.28;transform:scaleX(.96)}to{opacity:.8;transform:scaleX(1.04)}}
+@keyframes snow-drift{from{transform:translateY(-3px)}to{transform:translateY(9px)}}
+@keyframes star-glint{from{opacity:.48}to{opacity:1}}
+
+@media(max-width:760px){
+  html body #home .hero{height:clamp(800px,calc(100svh - 66px),1000px)!important;min-height:800px!important}
+  .hero-wordmark{top:20%}
+  html body #home .hero h1.hero-brand-title{font-size:clamp(40px,11vw,66px)!important;letter-spacing:-.085em!important}
+  .hero-brand-suffix{font-size:10px;letter-spacing:.34em}
+  #home .hero .hero-brand-tagline{margin-top:7px!important;font-size:9px!important;letter-spacing:.18em!important}
+  .hero-copy>.kicker{top:5%;left:7%;font-size:8px;letter-spacing:.14em}
+  .hero-copy>p{left:8%;right:8%;bottom:28%;max-width:none;font-size:13px!important;text-align:center}
+  .hero-copy>.actions{left:5%;right:5%;bottom:18%;gap:8px}
+  .hero-copy>.actions .btn{flex:1;min-width:0;padding:11px 8px;font-size:8px;white-space:normal}
+  .hero-copy>.stats{left:6%;right:6%;bottom:5%;max-width:none;justify-content:space-between;gap:7px}
+  .hero-copy>.stats span{font-size:7px}
+  .hero-copy>.stats b{font-size:14px}
+  #home .hero .hero-index{right:6%;bottom:1.5%;font-size:7px}
+  .penguin-leap{animation-duration:7.2s}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-brand-letter{opacity:1!important;filter:none!important;animation:none!important;transition:none!important}
+  .penguin-leap,.pond-splash,.lake-ripples,.winter-snow,.winter-stars{animation:none!important}
+  .penguin-leap{opacity:1!important;transform:none!important}
+  .pond-splash{opacity:0!important}
+}
