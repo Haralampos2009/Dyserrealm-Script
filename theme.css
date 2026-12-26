@@ -2918,3 +2918,105 @@ html[data-season-theme] body .topbar nav.site-tabs>a[aria-current="page"]::after
   html[data-season-theme] body .topbar nav.site-tabs>a>span,
   html[data-season-theme] body .topbar nav.site-tabs>a::after{transition:none!important;animation:none!important}
 }
+
+/* Compact, full-width sticky header with a scroll-following reading guide. */
+header.topbar{
+  position:sticky!important;top:0!important;z-index:100!important;
+  box-sizing:border-box!important;width:100%!important;max-width:none!important;
+  min-height:68px!important;height:68px!important;margin:0 auto 22px!important;
+  padding:0 clamp(14px,2.4vw,34px)!important;gap:14px!important;flex-wrap:nowrap!important;
+  border-radius:0 0 18px 18px!important;
+  transition:min-height .22s ease,height .22s ease,padding .22s ease,box-shadow .22s ease!important;
+}
+header.topbar:after{border-radius:inherit!important}
+header.topbar .brand{gap:9px!important;font-size:12px!important}
+header.topbar .brand-logo{width:38px!important;height:38px!important;flex-basis:38px!important;border-radius:11px!important}
+header.topbar nav.site-tabs{gap:6px!important}
+header.topbar nav.site-tabs>a{min-height:38px!important;height:38px!important;padding:0 10px!important;gap:6px!important;font-size:10px!important}
+header.topbar nav.site-tabs>a>svg{width:14px!important;height:14px!important;min-width:14px!important;flex-basis:14px!important}
+header.topbar .account{min-height:38px!important;padding-left:10px!important;margin-left:0!important;gap:6px!important}
+header.topbar .account .btn{min-height:36px!important;padding:0 10px!important}
+header.topbar .account .header-profile,
+header.topbar .account #header-profile.header-profile{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;flex:0 0 36px!important}
+header.topbar .account .roblox-avatar-wrap,
+header.topbar .account #user-label .roblox-avatar-wrap{width:30px!important;height:30px!important;flex:0 0 30px!important}
+header.topbar.is-scrolled{
+  min-height:58px!important;height:58px!important;margin-bottom:20px!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+header.topbar.is-scrolled .brand-logo{width:32px!important;height:32px!important;flex-basis:32px!important}
+header.topbar.is-scrolled nav.site-tabs>a{min-height:34px!important;height:34px!important}
+
+header.topbar .account .discord-join-link{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  flex:0 0 auto!important;min-height:36px!important;padding:0 11px!important;
+  border:1px solid color-mix(in srgb,var(--season-accent,var(--green,#b5ff3b)) 46%,transparent)!important;
+  border-radius:10px!important;background:color-mix(in srgb,var(--season-accent,var(--green,#b5ff3b)) 9%,transparent)!important;
+  color:var(--season-copy,#f3f7fb)!important;-webkit-text-fill-color:var(--season-copy,#f3f7fb)!important;
+  font:600 9px/1 "IBM Plex Mono",monospace!important;letter-spacing:.35px!important;white-space:nowrap!important;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease!important;
+}
+header.topbar .account .discord-join-link svg{display:block!important;width:16px!important;height:16px!important;flex:0 0 16px!important;fill:currentColor!important}
+header.topbar .account .discord-join-link:hover,
+header.topbar .account .discord-join-link:focus-visible{
+  border-color:var(--season-accent,var(--green,#b5ff3b))!important;
+  background:color-mix(in srgb,var(--season-accent,var(--green,#b5ff3b)) 17%,transparent)!important;
+  transform:translateY(-1px)!important;outline:none!important;
+}
+
+.scroll-guide{
+  position:fixed;top:82px;right:14px;bottom:30px;z-index:90;width:24px;
+  opacity:0;pointer-events:none;transition:opacity .2s ease;
+}
+.scroll-guide.is-visible{opacity:1}
+.scroll-guide__track{
+  position:absolute;top:0;bottom:0;left:50%;width:2px;overflow:hidden;
+  border-radius:99px;background:rgba(255,255,255,.18);transform:translateX(-50%);
+}
+.scroll-guide__fill{
+  display:block;width:100%;height:var(--page-scroll-progress);
+  border-radius:inherit;background:var(--season-accent,var(--green,#b5ff3b));
+  box-shadow:0 0 10px color-mix(in srgb,var(--season-accent,var(--green,#b5ff3b)) 48%,transparent);
+}
+.scroll-guide__marker{
+  position:absolute;top:var(--page-scroll-progress);left:50%;width:25px;height:25px;padding:0;
+  display:grid;place-items:center;pointer-events:auto;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--season-accent,var(--green,#b5ff3b)) 72%,transparent);
+  border-radius:50%;background:var(--season-surface,#101720);color:var(--season-accent,var(--green,#b5ff3b));
+  box-shadow:0 0 14px color-mix(in srgb,var(--season-accent,var(--green,#b5ff3b)) 22%,transparent);
+  transform:translate(-50%,-50%);transition:top .12s linear,background .18s ease;
+}
+.scroll-guide__marker:hover,.scroll-guide__marker:focus-visible{background:var(--season-accent,var(--green,#b5ff3b));color:#071018;outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
+.scroll-guide__marker svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+@media(max-width:1050px){
+  header.topbar{gap:8px!important;padding-inline:14px!important}
+  header.topbar .brand-logo{width:34px!important;height:34px!important;flex-basis:34px!important}
+  header.topbar nav.site-tabs{gap:4px!important}
+  header.topbar nav.site-tabs>a{padding-inline:8px!important;font-size:9px!important}
+  header.topbar .account{padding-left:7px!important;gap:4px!important}
+  header.topbar .account .discord-join-link span{display:none!important}
+  header.topbar .account .discord-join-link{width:34px!important;padding:0!important}
+}
+@media(max-width:760px){
+  header.topbar{
+    top:0!important;width:100%!important;min-height:58px!important;height:auto!important;
+    margin:0 auto 16px!important;padding:8px 12px!important;gap:8px!important;
+    flex-wrap:wrap!important;border-radius:0 0 16px 16px!important;
+  }
+  header.topbar.is-scrolled{min-height:54px!important;height:auto!important;margin-bottom:14px!important;padding-block:6px!important}
+  header.topbar .brand{font-size:10px!important;gap:7px!important}
+  header.topbar .brand-logo{width:32px!important;height:32px!important;flex-basis:32px!important}
+  header.topbar .account{min-height:34px!important;margin-left:auto!important;padding-left:0!important;border-left:0!important;gap:4px!important}
+  header.topbar .account .btn{min-height:32px!important;padding:0 8px!important;font-size:9px!important}
+  header.topbar .account .header-profile,
+  header.topbar .account #header-profile.header-profile{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex-basis:32px!important}
+  header.topbar .account .discord-join-link{min-height:32px!important;width:32px!important}
+  header.topbar nav.site-tabs{order:3!important;width:100%!important;max-width:100%!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 1px 4px!important;gap:5px!important}
+  header.topbar nav.site-tabs>a{min-height:32px!important;height:32px!important;padding:0 8px!important;font-size:8px!important}
+  header.topbar nav.site-tabs>a>svg{width:12px!important;height:12px!important;min-width:12px!important;flex-basis:12px!important}
+  .scroll-guide{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  header.topbar,header.topbar .account .discord-join-link,.scroll-guide,.scroll-guide__marker{transition:none!important}
+}
