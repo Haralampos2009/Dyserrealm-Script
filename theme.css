@@ -2911,7 +2911,10 @@ html[data-season-theme] body .topbar nav.site-tabs>a[aria-current="page"]::after
   html[data-season-theme] body header.topbar{position:sticky!important;top:0!important;margin:0 auto 20px!important}
 }
 @media(prefers-reduced-motion:reduce){
-  .topbar nav.site-tabs>a,
-  .topbar nav.site-tabs>a>span,
-  .topbar nav.site-tabs>a::after{transition:none!important}
+  html[data-ui-theme] body .topbar nav.site-tabs>a,
+  html[data-ui-theme] body .topbar nav.site-tabs>a>span,
+  html[data-ui-theme] body .topbar nav.site-tabs>a::after,
+  html[data-season-theme] body .topbar nav.site-tabs>a,
+  html[data-season-theme] body .topbar nav.site-tabs>a>span,
+  html[data-season-theme] body .topbar nav.site-tabs>a::after{transition:none!important;animation:none!important}
 }
