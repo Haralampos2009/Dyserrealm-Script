@@ -12,9 +12,35 @@ type GuardianInput = {
   text: string;
 };
 
+type ProfanityLanguage = "en" | "ru" | "el" | "es" | "fr" | "de" | "pt" | "it" | "pl" | "tr";
+
+// Conservative word-level dictionary. Matches are review signals only; no automatic penalties.
+const PROFANITY_PATTERNS: Array<{ language: ProfanityLanguage; pattern: RegExp }> = [
+  { language: "en", pattern: /(?<![\p{L}\p{N}])(?:fuck(?:er|ers|ing|ed|s)?|shit(?:ty|s)?|bitch(?:es)?|asshole(?:s)?|bastard(?:s)?|motherfucker(?:s)?|cunt(?:s)?|dickhead(?:s)?)(?![\p{L}\p{N}])/iu },
+  { language: "ru", pattern: /(?<![\p{L}\p{N}])(?:бляд\p{L}*|бля|су\p{L}*ка|хуй\p{L}*|хуе\p{L}*|пизд\p{L}*|еб\p{L}*|ёб\p{L}*|говн\p{L}*|муда\p{L}*к\p{L}*|долбо[её]б\p{L}*)(?![\p{L}\p{N}])/iu },
+  { language: "el", pattern: /(?<![\p{L}\p{N}])(?:γαμ\p{L}*|σκατ\p{L}*|μαλακ\p{L}*|πουτσ\p{L}*|μουν\p{L}*|αρχιδ\p{L}*|κωλ\p{L}*|παπαρ\p{L}*)(?![\p{L}\p{N}])/iu },
+  { language: "es", pattern: /(?<![\p{L}\p{N}])(?:mierda|joder|putas?|coño|cabr[oó]nes?|gilipollas|pendejos?|chingar\p{L}*)(?![\p{L}\p{N}])/iu },
+  { language: "fr", pattern: /(?<![\p{L}\p{N}])(?:putain|merde|connards?|connasses?|salopes?|encul[eé](?:e|s|es)?|bordel|foutre)(?![\p{L}\p{N}])/iu },
+  { language: "de", pattern: /(?<![\p{L}\p{N}])(?:schei(?:ß|ss)e|arschlöcher?|fick(?:en|t|e|st)?|hurensöhne?|wichser|fotze)(?![\p{L}\p{N}])/iu },
+  { language: "pt", pattern: /(?<![\p{L}\p{N}])(?:porra|merda|caralho|foda(?:-se)?|putas?|cuz[aã]o|filho\s+da\s+puta)(?![\p{L}\p{N}])/iu },
+  { language: "it", pattern: /(?<![\p{L}\p{N}])(?:cazzo|merda|stronz[oaie]?|puttane?|vaffanculo|figlio\s+di\s+puttana)(?![\p{L}\p{N}])/iu },
+  { language: "pl", pattern: /(?<![\p{L}\p{N}])(?:kurw\p{L}*|chuj\p{L}*|pierd\p{L}*|jeb\p{L}*|skurwysyn\p{L}*|g[oó]wno)(?![\p{L}\p{N}])/iu },
+  { language: "tr", pattern: /(?<![\p{L}\p{N}])(?:amk|amına|siktir|orospu|piç|bok)(?![\p{L}\p{N}])/iu },
+];
+
+function detectProfanityLanguages(value: string): ProfanityLanguage[] {
+  const normalized = value.normalize("NFKC");
+  return PROFANITY_PATTERNS
+    .filter(({ pattern }) => pattern.test(normalized))
+    .map(({ language }) => language);
+}
+
 function detectSignals(value: string): { reasons: string[]; severity: "low" | "medium" } {
   const text = value.normalize("NFKC");
   const reasons: string[] = [];
+
+  const profanityLanguages = detectProfanityLanguages(text);
+  for (const language of profanityLanguages) reasons.push(`profanity_detected_${language}`);
 
   const urls = text.match(/https?:\/\/|www\./gi) || [];
   if (urls.length >= 4) reasons.push("many_links");
