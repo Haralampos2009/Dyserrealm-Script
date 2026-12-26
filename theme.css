@@ -223,26 +223,20 @@ html[data-season-theme="halloween"] body{background-color:#100817;color:#fff2e5}
 html[data-season-theme="halloween"] .topbar{border-bottom-color:#ff8b2c55}
 html[data-season-theme="halloween"] .brand b{border-color:#ff8b2c;color:#ff8b2c;box-shadow:0 0 22px #ff8b2c20}
 html[data-season-theme="halloween"] .brand b span{color:#c26bff}
-html[data-season-theme="halloween"] body::before{content:"🕸️";position:fixed;z-index:29;pointer-events:none;top:86px;right:18px;font-size:clamp(30px,5vw,58px);opacity:.42;filter:drop-shadow(0 0 8px #c26bff66)}
-html[data-season-theme="halloween"] body::after{content:"🎃";position:fixed;z-index:29;pointer-events:none;left:16px;bottom:16px;font-size:clamp(26px,4vw,44px);opacity:.72;filter:drop-shadow(0 0 10px #ff8b2c66)}
 html[data-season-theme="winter"]{--bg:#06111d;--panel:#0d2031;--line:#24465e;--text:#edfaff;--muted:#a6c3d5;--green:#7ce7ff;--purple:#b4c9ff;--button-primary-color:#7ce7ff;--button-secondary-color:#b4c9ff;--button-secondary-border:#b4c9ff88;color-scheme:dark}
 html[data-season-theme="winter"] body{background-color:#06111d;color:#edfaff}
 html[data-season-theme="winter"] .topbar{border-bottom-color:#7ce7ff44}
 html[data-season-theme="winter"] .brand b{border-color:#7ce7ff;color:#7ce7ff;box-shadow:0 0 22px #7ce7ff18}
-html[data-season-theme="winter"] body::before{content:"❄️  ·  ❄️";position:fixed;z-index:29;pointer-events:none;top:88px;right:14px;font-size:clamp(20px,3vw,34px);opacity:.65;animation:season-snow 5s ease-in-out infinite alternate}
-html[data-season-theme="winter"] body::after{content:"❄  ❄  ❄";position:fixed;z-index:29;pointer-events:none;left:12px;bottom:10px;color:#a8eaff;font-size:24px;letter-spacing:10px;opacity:.7;animation:season-snow 6s ease-in-out infinite alternate-reverse}
 html[data-season-theme="summer"]{--bg:#09150f;--panel:#10251b;--line:#2c563e;--text:#f0fff4;--muted:#b0cdb8;--green:#8cf0a5;--purple:#ff9fd7;--button-primary-color:#8cf0a5;--button-secondary-color:#ff9fd7;--button-secondary-border:#ff9fd788;color-scheme:dark}
 html[data-season-theme="summer"] body{background-color:#09150f;color:#f0fff4}
 html[data-season-theme="summer"] .topbar{border-bottom-color:#8cf0a544}
 html[data-season-theme="summer"] .brand b{border-color:#8cf0a5;color:#8cf0a5}
-html[data-season-theme="summer"] body::before{content:"🌸  ✿";position:fixed;z-index:29;pointer-events:none;top:88px;right:16px;font-size:clamp(22px,3vw,36px);opacity:.62}
-html[data-season-theme="summer"] body::after{content:"🌿";position:fixed;z-index:29;pointer-events:none;left:14px;bottom:12px;font-size:32px;opacity:.7}
 @keyframes season-snow{from{transform:translateY(-2px)}to{transform:translateY(10px)}}
 .season-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
 .season-theme-option{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);cursor:pointer;transition:border-color .2s,transform .2s}
 .season-theme-option:has(input:checked){border-color:var(--green);box-shadow:0 0 0 1px color-mix(in srgb,var(--green) 35%,transparent),0 8px 24px #0002}
 .season-theme-option input{position:absolute;top:12px;right:12px;accent-color:var(--green)}
-.season-theme-preview{height:68px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:23px;letter-spacing:5px}
+.season-theme-preview{height:68px;display:flex;align-items:center;justify-content:center;border-radius:8px;font:600 12px var(--mono);letter-spacing:1px}
 .season-default-preview{background:linear-gradient(135deg,#080a0f,#302044);color:#b7f36b;font-family:monospace}
 .season-halloween-preview{background:linear-gradient(135deg,#17091f,#4c1d3f);color:#ff8b2c}
 .season-winter-preview{background:linear-gradient(135deg,#06111d,#1e4a68);color:#a8eaff}
@@ -275,9 +269,6 @@ html[data-season-theme="halloween"] .card,html[data-season-theme="halloween"] .p
 html[data-season-theme="halloween"] .script-card,html[data-season-theme="halloween"] .settings-account-card,
 html[data-season-theme="halloween"] .settings-profile-card,html[data-season-theme="halloween"] .settings-appearance-card,
 html[data-season-theme="halloween"] .settings-security-card{border-color:#a65bc655;box-shadow:0 8px 30px #13051e55}
-html[data-season-theme="halloween"] .season-theme-option:has(input[value="halloween"]:checked)::after{content:"🦇";position:absolute;right:12px;bottom:8px;font-size:20px}
-html[data-season-theme="halloween"] body::before{content:"🕸️  🦇";right:20px;top:90px;letter-spacing:8px;animation:season-haunt 4s ease-in-out infinite alternate}
-html[data-season-theme="halloween"] body::after{content:"🎃  🕯️";color:#ff9b35;letter-spacing:8px;animation:season-haunt 3s ease-in-out infinite alternate-reverse}
 @keyframes season-haunt{from{transform:translateY(-3px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
 
 html[data-season-theme="winter"]{
@@ -298,9 +289,6 @@ html[data-season-theme="winter"] .card,html[data-season-theme="winter"] .panel,h
 html[data-season-theme="winter"] .script-card,html[data-season-theme="winter"] .settings-account-card,
 html[data-season-theme="winter"] .settings-profile-card,html[data-season-theme="winter"] .settings-appearance-card,
 html[data-season-theme="winter"] .settings-security-card{border-color:#7ce7ff44;box-shadow:0 8px 30px #00152255}
-html[data-season-theme="winter"] .season-theme-option:has(input[value="winter"]:checked)::after{content:"☃️";position:absolute;right:12px;bottom:8px;font-size:20px}
-html[data-season-theme="winter"] body::before{content:"❄️  ✨  ❄️";right:20px;top:90px;letter-spacing:7px;animation:season-snow 4s ease-in-out infinite alternate}
-html[data-season-theme="winter"] body::after{content:"❄️  ⛄  ❄️";color:#a8eaff;letter-spacing:6px;animation:season-snow 5s ease-in-out infinite alternate-reverse}
 
 html[data-season-theme="summer"]{
   --text:#f0fff4;--muted:#c1e5cb;--green:#8cf0a5;--purple:#ff9fd7;
@@ -320,9 +308,6 @@ html[data-season-theme="summer"] .card,html[data-season-theme="summer"] .panel,h
 html[data-season-theme="summer"] .script-card,html[data-season-theme="summer"] .settings-account-card,
 html[data-season-theme="summer"] .settings-profile-card,html[data-season-theme="summer"] .settings-appearance-card,
 html[data-season-theme="summer"] .settings-security-card{border-color:#8cf0a544;box-shadow:0 8px 30px #001a0d55}
-html[data-season-theme="summer"] .season-theme-option:has(input[value="summer"]:checked)::after{content:"🌺";position:absolute;right:12px;bottom:8px;font-size:20px}
-html[data-season-theme="summer"] body::before{content:"☀️  🌴  🌺";right:18px;top:90px;letter-spacing:5px;animation:season-haunt 5s ease-in-out infinite alternate}
-html[data-season-theme="summer"] body::after{content:"🌿  🌼  🌿";color:#a4ffb5;letter-spacing:5px;animation:season-haunt 6s ease-in-out infinite alternate-reverse}
 
 /* The Summer preview uses its own green/pink palette. */
 .season-summer-preview{background:linear-gradient(135deg,#103d28,#d88b27);color:#fff0a6}
@@ -617,12 +602,6 @@ html[data-season-theme="summer"] :is(.btn.primary,.filter.active,.mini-btn.saved
 html[data-season-theme="halloween"] :is(input,textarea,select,pre,.key-output){background:#130c1a!important;border-color:#69436f!important}
 html[data-season-theme="winter"] :is(input,textarea,select,pre,.key-output){background:#071b2a!important;border-color:#315c78!important}
 html[data-season-theme="summer"] :is(input,textarea,select,pre,.key-output){background:#0a2a1d!important;border-color:#356d4c!important}
-.seasonal-particles{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;contain:strict}
-.seasonal-particle{position:absolute;top:-12vh;left:var(--x);opacity:var(--opacity,.8);font-size:var(--size,18px);animation:seasonal-fall var(--duration,12s) linear var(--delay,0s) infinite;will-change:transform}
-@keyframes seasonal-fall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}100%{transform:translate3d(var(--drift,30px),115vh,0) rotate(360deg)}}
-html[data-season-theme="halloween"] .seasonal-particle{filter:drop-shadow(0 0 7px #ff8a2b40)}
-html[data-season-theme="winter"] .seasonal-particle{filter:drop-shadow(0 0 5px #bcefff80)}
-html[data-season-theme="summer"] .seasonal-particle{filter:drop-shadow(0 0 5px #ff9fd755)}
 @media(max-width:760px){
  .topbar{height:auto!important;min-height:64px!important;padding:10px 12px!important;gap:8px!important;flex-wrap:wrap!important}
  .brand{font-size:10px!important;white-space:nowrap}.account{gap:5px!important;max-width:100%;flex-wrap:wrap!important}
@@ -649,10 +628,8 @@ html[data-season-theme="summer"] .seasonal-particle{filter:drop-shadow(0 0 5px #
  .modal{padding:8px!important;align-items:flex-start!important;overflow-y:auto!important}.modal-card{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;box-sizing:border-box!important;padding:24px 16px!important}
  #settings-form.modal-card{padding-top:72px!important}#settings-form .settings-workspace{padding:18px 12px 40px!important}
  #settings-form .settings-workspace input,#settings-form .settings-workspace select,#settings-form .settings-workspace textarea{font-size:16px!important}.settings-sidebar{max-width:100vw!important}
- .seasonal-particle{font-size:var(--size-mobile,14px)}
 }
 @media(max-width:380px){.account #settings-open,.account #logout-button{font-size:9px!important;padding-inline:7px!important}.hero h1{font-size:43px!important}.stats{grid-template-columns:1fr!important}.key-controls{grid-template-columns:1fr!important}.key-controls button{grid-column:auto}}
-@media(prefers-reduced-motion:reduce){.seasonal-particle{animation:none!important;display:none!important}}
 
 /* Unified account header + seasonal styling for embedded verification */
 .header-profile{width:36px;height:36px;flex:0 0 36px;display:inline-grid;place-items:center;overflow:hidden;border:1px solid var(--season-emphasis,var(--green));border-radius:50%;background:var(--season-panel,#10141c);color:var(--season-heading,#fff)!important;text-decoration:none!important;font-weight:700}
@@ -864,13 +841,6 @@ html[data-season-theme="newyear"] .key-generator-page .key-panel{background:line
 #settings-form .settings-sidebar,#settings-form .settings-workspace,.profile-card,.executor-card,.library-card{background-color:rgba(10,13,20,.53)!important}
 
 
-/* Unique emoji decorations for every theme, including Easter and New Year */
-html[data-season-theme="default"] body::before{content:"✨  🌌";position:fixed;z-index:29;pointer-events:none;top:90px;right:20px;font-size:clamp(22px,3vw,34px);opacity:.62}
-html[data-season-theme="default"] body::after{content:"💠";position:fixed;z-index:29;pointer-events:none;left:16px;bottom:14px;font-size:30px;opacity:.72}
-html[data-season-theme="easter"] body::before{content:"🐣  🌷  🐰";position:fixed;z-index:29;pointer-events:none;top:90px;right:18px;font-size:clamp(22px,3vw,36px);opacity:.85;filter:drop-shadow(0 0 8px #ffc0d888);animation:season-haunt 5s ease-in-out infinite alternate}
-html[data-season-theme="easter"] body::after{content:"🥚  🌼";position:fixed;z-index:29;pointer-events:none;left:16px;bottom:14px;font-size:30px;opacity:.85;filter:drop-shadow(0 0 8px #ffd6e888)}
-html[data-season-theme="newyear"] body::before{content:"🎆  ✨  🎇";position:fixed;z-index:29;pointer-events:none;top:90px;right:18px;font-size:clamp(22px,3vw,36px);opacity:.85;filter:drop-shadow(0 0 9px #ffd45b88);animation:season-haunt 4s ease-in-out infinite alternate}
-html[data-season-theme="newyear"] body::after{content:"🎄  🎁";position:fixed;z-index:29;pointer-events:none;left:16px;bottom:14px;font-size:30px;opacity:.85;filter:drop-shadow(0 0 9px #ffd45b88)}
 
 
 /* ULTRA-TRANSPARENT SEASON THEMES — make uploaded background images fully visible */
@@ -2813,3 +2783,9 @@ header.topbar nav.site-tabs>a>svg{
 
 /* SETTINGS OVERLAY — hide the global navigation while the full-screen settings workspace is open */
 body:has(#settings-modal:not(.hidden)) header.topbar{display:none!important}
+
+@media(max-width:760px){
+  .topbar nav.site-tabs{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important}
+  .topbar nav.site-tabs a{flex:0 0 auto!important;white-space:nowrap!important}
+  .topbar .menu{display:none!important}
+}
