@@ -2821,3 +2821,95 @@ body:has(#settings-modal:not(.hidden)) header.topbar{display:none!important}
 }
 @keyframes realm-scan-pass{to{transform:translateY(130vh)}}
 @media(prefers-reduced-motion:reduce){.scanlines::after{display:none;animation:none}}
+
+.topbar{
+  position:sticky!important;
+  top:0!important;
+  margin:0 auto 24px!important;
+}
+html[data-ui-theme] body .topbar,
+html[data-season-theme] body .topbar{
+  background:color-mix(in srgb,var(--season-panel,#0c1018) 72%,transparent)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+  border-color:color-mix(in srgb,var(--season-heading,#f5f0ff) 18%,transparent)!important;
+}
+html[data-ui-theme] body .topbar nav.site-tabs>a,
+html[data-season-theme] body .topbar nav.site-tabs>a{
+  position:relative!important;
+  gap:0!important;
+  overflow:visible!important;
+  background:transparent!important;
+  border-color:color-mix(in srgb,var(--season-heading,#f5f0ff) 18%,transparent)!important;
+  transition:transform .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease,gap .22s ease!important;
+}
+html[data-ui-theme] body .topbar nav.site-tabs>a>span,
+html[data-season-theme] body .topbar nav.site-tabs>a>span{
+  display:inline-block!important;
+  max-width:0!important;
+  overflow:hidden!important;
+  opacity:0!important;
+  transform:translateY(4px)!important;
+  white-space:nowrap!important;
+  transition:max-width .24s ease,opacity .18s ease,transform .24s ease!important;
+}
+html[data-ui-theme] body .topbar nav.site-tabs>a::after,
+html[data-season-theme] body .topbar nav.site-tabs>a::after{
+  content:"";
+  position:absolute;
+  right:18%;
+  bottom:3px;
+  left:18%;
+  height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg,#b071ff,#55eee5);
+  box-shadow:0 0 10px rgba(85,238,229,.48);
+  transform:scaleX(0);
+  transform-origin:center;
+  transition:transform .24s ease;
+  pointer-events:none;
+}
+html[data-ui-theme] body .topbar nav.site-tabs>a:hover,
+html[data-ui-theme] body .topbar nav.site-tabs>a:focus-visible,
+html[data-ui-theme] body .topbar nav.site-tabs>a.active-tab,
+html[data-ui-theme] body .topbar nav.site-tabs>a[aria-current="page"],
+html[data-season-theme] body .topbar nav.site-tabs>a:hover,
+html[data-season-theme] body .topbar nav.site-tabs>a:focus-visible,
+html[data-season-theme] body .topbar nav.site-tabs>a.active-tab,
+html[data-season-theme] body .topbar nav.site-tabs>a[aria-current="page"]{
+  gap:7px!important;
+  transform:translateY(-2px)!important;
+  background:color-mix(in srgb,var(--season-heading,#f5f0ff) 7%,transparent)!important;
+  border-color:color-mix(in srgb,var(--season-heading,#f5f0ff) 42%,transparent)!important;
+  box-shadow:0 0 18px rgba(176,113,255,.16),0 0 18px rgba(85,238,229,.10)!important;
+}
+html[data-ui-theme] body .topbar nav.site-tabs>a:hover>span,
+html[data-ui-theme] body .topbar nav.site-tabs>a:focus-visible>span,
+html[data-ui-theme] body .topbar nav.site-tabs>a.active-tab>span,
+html[data-ui-theme] body .topbar nav.site-tabs>a[aria-current="page"]>span,
+html[data-season-theme] body .topbar nav.site-tabs>a:hover>span,
+html[data-season-theme] body .topbar nav.site-tabs>a:focus-visible>span,
+html[data-season-theme] body .topbar nav.site-tabs>a.active-tab>span,
+html[data-season-theme] body .topbar nav.site-tabs>a[aria-current="page"]>span{
+  max-width:160px!important;
+  opacity:1!important;
+  transform:translateY(0)!important;
+}
+html[data-ui-theme] body .topbar nav.site-tabs>a:hover::after,
+html[data-ui-theme] body .topbar nav.site-tabs>a:focus-visible::after,
+html[data-ui-theme] body .topbar nav.site-tabs>a.active-tab::after,
+html[data-ui-theme] body .topbar nav.site-tabs>a[aria-current="page"]::after,
+html[data-season-theme] body .topbar nav.site-tabs>a:hover::after,
+html[data-season-theme] body .topbar nav.site-tabs>a:focus-visible::after,
+html[data-season-theme] body .topbar nav.site-tabs>a.active-tab::after,
+html[data-season-theme] body .topbar nav.site-tabs>a[aria-current="page"]::after{
+  transform:scaleX(1);
+}
+@media(max-width:760px){
+  .topbar{position:sticky!important;top:0!important;margin:0 auto 20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .topbar nav.site-tabs>a,
+  .topbar nav.site-tabs>a>span,
+  .topbar nav.site-tabs>a::after{transition:none!important}
+}
