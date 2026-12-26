@@ -17,7 +17,8 @@ type ProfanityLanguage = "en" | "ru" | "el" | "es" | "fr" | "de" | "pt" | "it" |
 // Conservative word-level dictionary. Matches are review signals only; no automatic penalties.
 const PROFANITY_PATTERNS: Array<{ language: ProfanityLanguage; pattern: RegExp }> = [
   { language: "en", pattern: /(?<![\p{L}\p{N}])(?:fuck(?:er|ers|ing|ed|s)?|shit(?:ty|s)?|bitch(?:es)?|asshole(?:s)?|bastard(?:s)?|motherfucker(?:s)?|cunt(?:s)?|dickhead(?:s)?)(?![\p{L}\p{N}])/iu },
-  { language: "ru", pattern: /(?<![\p{L}\p{N}])(?:бляд\p{L}*|бля|су\p{L}*ка|хуй\p{L}*|хуе\p{L}*|пизд\p{L}*|еб\p{L}*|ёб\p{L}*|говн\p{L}*|муда\p{L}*к\p{L}*|долбо[её]б\p{L}*)(?![\p{L}\p{N}])/iu },
+  // Russian: include common inflections and spellings such as блять, нихуя, нахуя and ё/е variants.
+  { language: "ru", pattern: /(?<![\p{L}\p{N}])(?:бля(?:д\p{L}*|т\p{L}*)?|су(?:к(?:а|и|у|ой|ою|ами|е)?|чар\p{L}*)|хуй\p{L}*|ху[еяию]\p{L}*|ни\s*хуя|на\s*хуя|нихуя|нахуя|оху\p{L}*|поху\p{L}*|пизд\p{L}*|еб\p{L}*|ёб\p{L}*|говн\p{L}*|муда\p{L}*к\p{L}*|долбо[её]б\p{L}*|мраз\p{L}*|гандон\p{L}*|залуп\p{L}*|хер\p{L}*)(?![\p{L}\p{N}])/iu },
   { language: "el", pattern: /(?<![\p{L}\p{N}])(?:γαμ\p{L}*|σκατ\p{L}*|μαλακ\p{L}*|πουτσ\p{L}*|μουν\p{L}*|αρχιδ\p{L}*|κωλ\p{L}*|παπαρ\p{L}*)(?![\p{L}\p{N}])/iu },
   { language: "es", pattern: /(?<![\p{L}\p{N}])(?:mierda|joder|putas?|coño|cabr[oó]nes?|gilipollas|pendejos?|chingar\p{L}*)(?![\p{L}\p{N}])/iu },
   { language: "fr", pattern: /(?<![\p{L}\p{N}])(?:putain|merde|connards?|connasses?|salopes?|encul[eé](?:e|s|es)?|bordel|foutre)(?![\p{L}\p{N}])/iu },
@@ -28,19 +29,24 @@ const PROFANITY_PATTERNS: Array<{ language: ProfanityLanguage; pattern: RegExp }
   { language: "tr", pattern: /(?<![\p{L}\p{N}])(?:amk|amına|siktir|orospu|piç|bok)(?![\p{L}\p{N}])/iu },
 ];
 
+function normalizeGuardianText(value: string): string {
+  // NFKC normalizes compatibility characters; folding ё to е catches common Russian spelling variants.
+  return value.normalize("NFKC").replace(/ё/giu, "е");
+}
+
 function detectProfanityLanguages(value: string): ProfanityLanguage[] {
-  const normalized = value.normalize("NFKC");
+  const normalized = normalizeGuardianText(value);
   return PROFANITY_PATTERNS
     .filter(({ pattern }) => pattern.test(normalized))
     .map(({ language }) => language);
 }
 
 function detectSignals(value: string): { reasons: string[]; severity: "low" | "medium" } {
-  const text = value.normalize("NFKC");
+  const text = normalizeGuardianText(value);
   const reasons: string[] = [];
 
   const profanityLanguages = detectProfanityLanguages(text);
-  for (const language of profanityLanguages) reasons.push(`profanity_detected_${language}`);
+  for (const language of profanityLanguages) reasons.push("profanity_detected_" + language);
 
   const urls = text.match(/https?:\/\/|www\./gi) || [];
   if (urls.length >= 4) reasons.push("many_links");
