@@ -46,14 +46,14 @@ function detectSignals(value: string): { reasons: string[]; severity: "low" | "m
   const reasons: string[] = [];
 
   const profanityLanguages = detectProfanityLanguages(text);
-  for (const language of profanityLanguages) reasons.push(`profanity_detected_${language}`);
+  for (const language of profanityLanguages) reasons.push("profanity_detected_" + language);
 
-  const urls = text.match(/https?:\\/\\/|www\\./gi) || [];
+  const urls = text.match(/https?:\/\/|www\./gi) || [];
   if (urls.length >= 4) reasons.push("many_links");
 
-  if (/(.)\\1{11,}/u.test(text)) reasons.push("repeated_characters");
+  if (/(.)\1{11,}/u.test(text)) reasons.push("repeated_characters");
 
-  const words = text.toLocaleLowerCase().match(/[\\p{L}\\p{N}]{2,}/gu) || [];
+  const words = text.toLocaleLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || [];
   let repeatedWordRun = 1;
   for (let i = 1; i < words.length; i++) {
     repeatedWordRun = words[i] === words[i - 1] ? repeatedWordRun + 1 : 1;
@@ -63,7 +63,7 @@ function detectSignals(value: string): { reasons: string[]; severity: "low" | "m
     }
   }
 
-  const lines = text.split(/\\r?\\n/).map((line) => line.trim().toLocaleLowerCase()).filter((line) => line.length >= 12);
+  const lines = text.split(/\r?\n/).map((line) => line.trim().toLocaleLowerCase()).filter((line) => line.length >= 12);
   const lineCounts = new Map<string, number>();
   for (const line of lines) {
     const count = (lineCounts.get(line) || 0) + 1;
@@ -74,8 +74,8 @@ function detectSignals(value: string): { reasons: string[]; severity: "low" | "m
     }
   }
 
-  const letters = text.match(/[\\p{L}]/gu) || [];
-  const uppercase = text.match(/[\\p{Lu}]/gu) || [];
+  const letters = text.match(/[\p{L}]/gu) || [];
+  const uppercase = text.match(/[\p{Lu}]/gu) || [];
   if (letters.length >= 40 && uppercase.length / letters.length >= 0.85) {
     reasons.push("excessive_caps");
   }
