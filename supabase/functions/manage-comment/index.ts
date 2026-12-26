@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { observeWithGuardian } from "../_shared/guardian-observer.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -57,6 +58,13 @@ Deno.serve(async (req) => {
       }).select("id,script_id,user_id,author_name,body,created_at").single();
 
       if (result.error) throw result.error;
+      await observeWithGuardian(admin, {
+        contentType: "comment",
+        contentId: result.data.id,
+        authorId: user.id,
+        authorName,
+        text: comment,
+      });
       return reply({ success: true, comment: result.data });
     }
 
