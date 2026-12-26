@@ -236,7 +236,7 @@ async function loadScripts(){
  scripts=rows.map(s=>({...s,author_avatar_url:profiles[s.author_id]?.avatar_url||"",author_name:profiles[s.author_id]?.display_name||s.roblox_username||profiles[s.author_id]?.roblox_username||(s.author_name&&s.author_name!=="Realm member"?s.author_name:"Realm member"),roblox_username:s.roblox_username||profiles[s.author_id]?.roblox_username||"",images:Array.isArray(s.images)?s.images:[],price:Number(s.price||0),price_currency:s.price_currency||"Robux",discount_percent:Number(s.discount_percent||0),copy_count:Number(s.copy_count||0),code:""}));
  renderScripts()
 }
-const SCRIPT_PAGE_SIZE=12;let scriptPage=1;let committedScriptSearch=null;let selectedScriptSuggestionId=null;
+const SCRIPT_PAGE_SIZE=12;let scriptPage=1;let committedScriptSearch=null;let selectedScriptSuggestionId=null;let scriptSearchRenderTimer=0;
 const SCRIPT_SEARCH_GROUPS=[
  ["name","names","username","usernames","nickname","nick","displayname","playername","имя","имени","ник","никнейм","юзернейм","отображение","отображать","отображает","показывает","показать","выводит","вывести","вывод","над головой","display","displays","displaying","show","shows"],
  ["avatar","аватар","аватарка","иконка","иконки","profile picture"],
@@ -797,6 +797,7 @@ function initAppearanceThemeSettings(){
 async function initSeasonThemeSettings(){
  const allowed=["default","halloween","winter","summer","easter","newyear"];
  const radios=Array.from(document.querySelectorAll('input[name="season-theme"]'));
+ if(!radios.length)return;
  const message=$("#season-theme-message"),grid=$(".season-theme-grid");
  const root=document.documentElement;
  const label=value=>({"halloween":"HALLOWEEN THEME ACTIVE — BACKGROUND IMAGE APPLIED.","winter":"WINTER THEME ACTIVE — BACKGROUND IMAGE APPLIED.","summer":"SUMMER THEME ACTIVE — BACKGROUND IMAGE APPLIED.","easter":"EASTER THEME ACTIVE — BACKGROUND IMAGE APPLIED.","newyear":"NEW YEAR THEME ACTIVE — BACKGROUND IMAGE APPLIED.","default":"ORIGINAL DYSERREALM THEME ACTIVE."}[value]||"ORIGINAL DYSERREALM THEME ACTIVE.");
@@ -811,7 +812,10 @@ async function initSeasonThemeSettings(){
  let theme="default";
  try{const cached=localStorage.getItem("dyserrealm-season-theme-cache");if(allowed.includes(cached))theme=cached}catch{}
  try{
-   if(db?.from){
+   if(window.DyserrealmSeasonTheme?.ready){
+     const sharedTheme=await window.DyserrealmSeasonTheme.ready;
+     if(allowed.includes(sharedTheme))theme=sharedTheme;
+   }else if(db?.from){
      const {data,error}=await db.from("site_settings").select("value").eq("key","season_theme").maybeSingle();
      if(!error&&allowed.includes(data?.value)){theme=data.value;try{localStorage.setItem("dyserrealm-season-theme-cache",theme)}catch{}}
      else if(error)console.warn("Could not load shared site theme:",error.message);
@@ -896,7 +900,49 @@ if($("#script-form"))$("#script-form").onsubmit=async e=>{
 };
 if($("#posts-grid"))$("#posts-grid").addEventListener("click",e=>{const b=e.target.closest("[data-delete-post]");if(b){e.preventDefault();deletePost(b.dataset.deletePost)}});if($("#post-filters"))if($("#post-filters"))$("#post-filters").onclick=e=>{let b=e.target.closest("[data-category]");if(!b)return;postsFilter=b.dataset.category;$$("[data-category]").forEach(x=>x.classList.toggle("active",x===b));loadPosts()};
 if($("#script-filters"))if($("#script-filters"))$("#script-filters").onclick=e=>{const b=e.target.closest("[data-script-filter]");if(!b)return;scriptFilter=b.dataset.scriptFilter;selectedScriptSuggestionId=null;scriptPage=1;$$("[data-script-filter]").forEach(x=>x.classList.toggle("active",x===b));renderScripts()};
-if($("#script-search")){const search=$("#script-search"),suggestions=$("#script-search-suggestions");search.oninput=()=>{committedScriptSearch=null;selectedScriptSuggestionId=null;scriptPage=1;renderScripts()};search.addEventListener("focus",()=>{if(search.value.trim())renderScriptSearchSuggestions(search.value)});search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();selectedScriptSuggestionId=null;committedScriptSearch=search.value.trim();scriptPage=1;renderScripts()}else if(e.key==="Escape"){search.value="";committedScriptSearch=null;selectedScriptSuggestionId=null;scriptPage=1;renderScripts()}});if(suggestions)suggestions.addEventListener("click",e=>{const b=e.target.closest("[data-script-suggestion]");if(!b)return;const found=scripts.find(s=>String(s.id)===b.dataset.scriptSuggestion);if(!found)return;selectedScriptSuggestionId=String(found.id);committedScriptSearch=search.value.trim();scriptPage=1;renderScripts();search.focus()});document.addEventListener("click",e=>{if(!e.target.closest(".script-search-wrap")&&suggestions)suggestions.classList.add("hidden")})}
+if($("#script-search")){
+ const search=$("#script-search"),suggestions=$("#script-search-suggestions");
+ search.oninput=()=>{
+  clearTimeout(scriptSearchRenderTimer);
+  scriptSearchRenderTimer=setTimeout(()=>{
+   committedScriptSearch=null;
+   selectedScriptSuggestionId=null;
+   scriptPage=1;
+   renderScripts();
+  },120);
+ };
+ search.addEventListener("focus",()=>{if(search.value.trim())renderScriptSearchSuggestions(search.value)});
+ search.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!=="Escape")return;
+  clearTimeout(scriptSearchRenderTimer);
+  if(e.key==="Enter"){
+   e.preventDefault();
+   selectedScriptSuggestionId=null;
+   committedScriptSearch=search.value.trim();
+   scriptPage=1;
+   renderScripts();
+  }else{
+   search.value="";
+   committedScriptSearch=null;
+   selectedScriptSuggestionId=null;
+   scriptPage=1;
+   renderScripts();
+  }
+ });
+ if(suggestions)suggestions.addEventListener("click",e=>{
+  const b=e.target.closest("[data-script-suggestion]");
+  if(!b)return;
+  const found=scripts.find(s=>String(s.id)===b.dataset.scriptSuggestion);
+  if(!found)return;
+  clearTimeout(scriptSearchRenderTimer);
+  selectedScriptSuggestionId=String(found.id);
+  committedScriptSearch=search.value.trim();
+  scriptPage=1;
+  renderScripts();
+  search.focus();
+ });
+ document.addEventListener("click",e=>{if(!e.target.closest(".script-search-wrap")&&suggestions)suggestions.classList.add("hidden")});
+}
 if($("#scripts-pagination"))if($("#scripts-pagination"))$("#scripts-pagination").onclick=e=>{const b=e.target.closest("[data-script-page]");if(!b||b.disabled)return;scriptPage=Number(b.dataset.scriptPage)||1;renderScripts();$("#scripts-grid").scrollIntoView({behavior:"smooth",block:"start"})};if($("#scripts-grid"))if($("#scripts-grid"))$("#scripts-grid").onclick=e=>{let d=e.target.closest("[data-delete-script]"),v=e.target.closest("[data-view]"),s=e.target.closest("[data-save]");if(d){deleteScript(d.dataset.deleteScript);return}if(v)showScript(v.dataset.view);if(s)toggleSaved(s.dataset.save)};
 if($("#detail-edit"))if($("#detail-edit"))$("#detail-edit").onclick=beginEditScript;if($("#detail-copy"))if($("#detail-copy"))$("#detail-copy").onclick=async()=>{
  const target=activeScript;if(!target?.code){toast("Script code is not loaded.");return}

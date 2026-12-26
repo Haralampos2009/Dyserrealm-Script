@@ -9,12 +9,14 @@
   let sentForThisPage = false;
 
   // Apply the visitor's saved seasonal theme on every page, without touching page background images.
-  try {
-    const allowedThemes = ["default", "halloween", "winter", "summer"];
-    const savedTheme = localStorage.getItem("dyserrealm-season-theme") || "default";
-    document.documentElement.dataset.seasonTheme = allowedThemes.includes(savedTheme) ? savedTheme : "default";
-  } catch (_) {
-    document.documentElement.dataset.seasonTheme = "default";
+  if (!window.DyserrealmSeasonTheme) {
+    try {
+      const allowedThemes = ["default", "halloween", "winter", "summer"];
+      const savedTheme = localStorage.getItem("dyserrealm-season-theme") || "default";
+      document.documentElement.dataset.seasonTheme = allowedThemes.includes(savedTheme) ? savedTheme : "default";
+    } catch (_) {
+      document.documentElement.dataset.seasonTheme = "default";
+    }
   }
 
   async function loadSharedSeasonTheme() {
@@ -190,7 +192,7 @@
 
   function start() {
     buildUI();
-    loadSharedSeasonTheme();
+    if (!window.DyserrealmSeasonTheme) loadSharedSeasonTheme();
     if (readConsent() === "analytics") recordPageView();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });

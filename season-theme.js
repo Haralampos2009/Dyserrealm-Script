@@ -4,10 +4,10 @@
   var ALLOWED = ["default", "halloween", "winter", "summer", "easter", "newyear"];
   var IMAGES = {
     halloween: "assets/themes/halloween/halloween.jpg",
-    winter: "assets/themes/winter/winter.jpg",
+    winter: "assets/themes/winter/winter-optimized.jpg",
     summer: "assets/themes/summer/summer.jpg",
-    easter: "assets/themes/easter/easter.jpg",
-    newyear: "assets/themes/newyear/newyear.jpg"
+    easter: "assets/themes/easter/easter-optimized.jpg",
+    newyear: "assets/themes/newyear/newyear-optimized.jpg"
   };
   var API_URL = "https://krractyhrblivsejrpdm.supabase.co/rest/v1/site_settings?key=eq.season_theme&select=value&limit=1";
   var API_KEY = "sb_publishable_tFu5Dd07GWrVAS7p6_rcFQ_rgKhNqSg";
@@ -43,7 +43,6 @@
     }
   }
 
-  window.DyserrealmSeasonTheme = { apply: apply, cacheKey: CACHE_KEY, allowed: ALLOWED.slice() };
   var cached = null;
   try {
     var value = localStorage.getItem(CACHE_KEY);
@@ -51,7 +50,7 @@
   } catch (e) {}
   if (cached) apply(cached);
 
-  fetch(API_URL, {
+  var ready = fetch(API_URL, {
     cache: "no-store",
     headers: { apikey: API_KEY, Authorization: "Bearer " + API_KEY }
   }).then(async function (response) {
@@ -71,8 +70,20 @@
   }).then(function (rows) {
     if (rows && rows[0] && ALLOWED.includes(rows[0].value)) apply(rows[0].value);
     else if (!cached) apply("default");
+    return ALLOWED.includes(document.documentElement.dataset.seasonTheme)
+      ? document.documentElement.dataset.seasonTheme
+      : "default";
   }).catch(function (error) {
     console.error("[Dyserrealm season theme]", error && error.message ? error.message : error);
     if (!cached) apply("default");
+    return ALLOWED.includes(document.documentElement.dataset.seasonTheme)
+      ? document.documentElement.dataset.seasonTheme
+      : "default";
   });
+  window.DyserrealmSeasonTheme = {
+    apply: apply,
+    cacheKey: CACHE_KEY,
+    allowed: ALLOWED.slice(),
+    ready: ready
+  };
 })();

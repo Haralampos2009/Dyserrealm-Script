@@ -245,7 +245,7 @@ html[data-season-theme="summer"] .brand b{border-color:#8cf0a5;color:#8cf0a5}
 @media(max-width:520px){.season-theme-grid{grid-template-columns:1fr}.season-theme-preview{height:56px}}
 
 /* Seasonal background images: upload each image to the matching folder using the exact filename below. */
-html[data-season-theme="winter"] body{background-image:linear-gradient(180deg,rgba(3,12,23,.25),rgba(3,12,23,.48)),url("./assets/themes/winter/winter.jpg")!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
+html[data-season-theme="winter"] body{background-image:linear-gradient(180deg,rgba(3,12,23,.25),rgba(3,12,23,.48)),url("./assets/themes/winter/winter-optimized.jpg")!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
 html[data-season-theme="halloween"] body{background-image:linear-gradient(180deg,rgba(14,4,22,.25),rgba(14,4,22,.52)),url("./assets/themes/halloween/halloween.jpg")!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
 html[data-season-theme="summer"] body{background-image:linear-gradient(180deg,rgba(3,28,20,.20),rgba(3,28,20,.40)),url("./assets/themes/summer/summer.jpg")!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
 
@@ -744,7 +744,7 @@ html[data-season-theme="halloween"] body {
 }
 html[data-season-theme="winter"] body {
   background-color:#061827!important;
-  background-image:radial-gradient(ellipse at 15% 15%,#39c9ff33,transparent 42%),linear-gradient(180deg,#06182710,#07111f35),url("./assets/themes/winter/winter.jpg")!important;
+  background-image:radial-gradient(ellipse at 15% 15%,#39c9ff33,transparent 42%),linear-gradient(180deg,#06182710,#07111f35),url("./assets/themes/winter/winter-optimized.jpg")!important;
   background-position:center,center,center!important;background-size:cover,cover,cover!important;background-attachment:fixed,fixed,fixed!important;background-repeat:no-repeat,no-repeat,no-repeat!important;
 }
 html[data-season-theme="summer"] body {
@@ -1136,16 +1136,16 @@ html[data-season-theme="halloween"] body{
   background-image:linear-gradient(180deg,rgba(5,5,12,.25),rgba(5,5,12,.62)),url("assets/themes/halloween/halloween.jpg")!important;
 }
 html[data-season-theme="winter"] body{
-  background-image:linear-gradient(180deg,rgba(5,5,12,.25),rgba(5,5,12,.62)),url("assets/themes/winter/winter.jpg")!important;
+  background-image:linear-gradient(180deg,rgba(5,5,12,.25),rgba(5,5,12,.62)),url("assets/themes/winter/winter-optimized.jpg")!important;
 }
 html[data-season-theme="summer"] body{
   background-image:linear-gradient(180deg,rgba(5,5,12,.25),rgba(5,5,12,.62)),url("assets/themes/summer/summer.jpg")!important;
 }
 html[data-season-theme="easter"] body{
-  background-image:linear-gradient(180deg,rgba(5,5,12,.25),rgba(5,5,12,.62)),url("assets/themes/easter/easter.jpg")!important;
+  background-image:linear-gradient(180deg,rgba(5,5,12,.25),rgba(5,5,12,.62)),url("assets/themes/easter/easter-optimized.jpg")!important;
 }
 html[data-season-theme="newyear"] body{
-  background-image:linear-gradient(180deg,rgba(5,5,12,.25),rgba(5,5,12,.62)),url("assets/themes/newyear/newyear.jpg")!important;
+  background-image:linear-gradient(180deg,rgba(5,5,12,.25),rgba(5,5,12,.62)),url("assets/themes/newyear/newyear-optimized.jpg")!important;
 }
 
 /* FINAL CROSS-PAGE THEME SYNC: same seasonal palette on HOME, FEED, LIBRARY,
