@@ -1,5 +1,7 @@
 (()=>{"use strict";const SUPABASE_URL="https://krractyhrblivsejrpdm.supabase.co",KEY="sb_publishable_tFu5Dd07GWrVAS7p6_rcFQ_rgKhNqSg",REALM_DYSER_OWNER_ID="07479c2f-12b4-4292-b2d5-3675473f025b",$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let db,user=null,siteRole="user",postsFilter="All",scriptFilter="All",scripts=[],saved=new Set(),activeScript=null,editingScriptId=null,mode="signup",timer,avatarLookupToken=0,profileAvatarData="",avatarSaving=false;let commentProfileCache=new Map(),realmCosmeticsById={},realmLoadoutsByUser={},realmCosmeticsLoaded=false;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),date=v=>{let d=new Date(v);return isNaN(d)? "":d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})},name=u=>u?.user_metadata?.display_name||u?.user_metadata?.username||u?.email?.split("@")[0]||"Realm member",roblox=()=>user?.user_metadata?.roblox_username||"";
+const GAME_CHOICES=["Roblox","Minecraft","Fortnite","Blox Fruits","Arsenal","Brookhaven","Adopt Me","Murder Mystery 2","Tower of Hell","Genshin Impact","Terraria","Stardew Valley","Rocket League","Valorant","Counter-Strike 2"];
+let selectedHomeGames=new Set(),communityProfilesById=new Map(),friendships=[],friendProfilesById=new Map(),friendSearchResults=[],friendSearchTimer,friendSearchGeneration=0,communityGamesLoadedFor=null,communityGamesLoadingFor=null,communityGamesLoadPromise=null;
 
 async function loadRealmLooks(ids){
  const wanted=[...new Set((ids||[]).filter(Boolean))];if(!wanted.length||!db)return;
@@ -313,7 +315,7 @@ function renderScripts(){
  }
 }
 async function loadCurrentSiteRole(){siteRole="user";if(!user||!db)return;try{const{data,error}=await db.from("site_roles").select("role").eq("user_id",user.id).maybeSingle();if(!error)siteRole=data?.role||"user"}catch{} }
-async function refresh(){await loadCurrentSiteRole();const results=await Promise.allSettled([loadPosts(),loadSaved(),loadScripts()]);for(const result of results){if(result.status==="rejected")console.error("Dyserrealm page data loading failed:",result.reason)}}
+async function refresh(){await loadCurrentSiteRole();const results=await Promise.allSettled([loadPosts(),loadSaved(),loadScripts()]);for(const result of results){if(result.status==="rejected")console.error("Dyserrealm page data loading failed:",result.reason)}if($("#community-games"))try{await loadCommunityGames()}catch(error){console.error("Community game data loading failed:",error);const status=$("#game-picker-status");if(status){status.textContent="Community game data could not be loaded.";status.className="form-message error"}setFriendSearchStatus("Friend and community data could not be loaded.",true)}}
 async function showScript(id){
  let s=scripts.find(x=>Number(x.id)===Number(id));if(!s)return;
  activeScript=s;$("#detail-copy-count").textContent="COPIED BY "+Number(s.copy_count||0)+" PLAYERS";$("#detail-title").textContent=s.title;const detailDiscount=discountPercent(s),detailBase=displayPriceData(s);$("#detail-price").textContent=formatPrice(s);$("#detail-price").classList.toggle("is-free",Number(s.price||0)===0);$("#detail-price-old").textContent=detailDiscount>0&&detailBase.amount>0?formatOriginalPrice(s):"";$("#detail-price-old").classList.toggle("hidden",!(detailDiscount>0&&detailBase.amount>0));$("#detail-discount").textContent=detailDiscount>0&&detailBase.amount>0?"-"+detailDiscount+"%":"";$("#detail-discount").classList.toggle("hidden",!(detailDiscount>0&&detailBase.amount>0));
@@ -414,6 +416,205 @@ async function saveProfileOnServer(profile){
  const payload=await response.json().catch(()=>({}));
  if(!response.ok||!payload.success||!payload.profile)throw new Error(payload.error||"The server could not save your profile.");
  return payload;
+}
+function homeGameNames(profile){
+ const values=[profile?.favorite_game,...String(profile?.games||"").split(",")].map(value=>String(value||"").replace(/[\r\n]/g," ").trim().slice(0,40)).filter(Boolean);
+ return [...new Map(values.map(value=>[value.toLowerCase(),value])).values()].slice(0,10);
+}
+function homeProfileName(profile){return profile?.display_name||profile?.roblox_username||"Realm member"}
+function renderHomeGamePicker(isDirty=false){
+ const grid=$("#game-picker-grid"),count=$("#game-selection-count"),status=$("#game-picker-status"),save=$("#game-picker-save");
+ if(!grid)return;
+ if(count)count.textContent=selectedHomeGames.size+" / 10 SELECTED";
+ const choices=[...new Map([...GAME_CHOICES,...selectedHomeGames].map(value=>[value.toLowerCase(),value])).values()];
+ grid.innerHTML=choices.map(game=>'<button class="game-pick-button" type="button" data-game-pick="'+esc(game)+'" aria-pressed="'+selectedHomeGames.has(game)+'">'+esc(game)+'</button>').join("");
+ if(status&&!user){status.textContent="Log in to save games to your public profile.";status.className="form-message"}
+ else if(status&&isDirty){status.textContent="Unsaved changes — save to update your public profile.";status.className="form-message"}
+ else if(status&&status.textContent==="Log in to save games to your public profile."){status.textContent="Your picks are public. Save to publish changes.";status.className="form-message"}
+ if(save)save.disabled=false;
+}
+function renderCommunityGameMembers(){
+ const host=$("#community-game-members");if(!host)return;
+ if(!communityProfilesById.size){host.innerHTML='<p class="friend-empty">No public game picks yet. Add yours to start the list.</p>';return}
+ host.innerHTML=[...communityProfilesById.values()].slice(0,24).map(profile=>{
+  const games=homeGameNames(profile),gameTags=games.map(game=>'<span class="game-tag">'+esc(game)+'</span>').join("");
+  return '<article class="community-game-card"><div class="community-game-card-head"><div class="community-game-card-name">'+esc(homeProfileName(profile))+'<span class="community-game-card-sub">'+(profile.roblox_username?'ROBLOX · '+esc(profile.roblox_username):'COMMUNITY MEMBER')+'</span></div><button class="friend-action" type="button" data-view-games-user="'+esc(profile.user_id)+'">VIEW PICKS</button></div><div class="game-tags">'+gameTags+'</div></article>';
+ }).join("");
+}
+function setFriendSearchStatus(message,isError=false){
+ const status=$("#friend-search-status");if(!status)return;
+ status.textContent=message;status.className="form-message"+(isError?" error":"");
+}
+function renderFriendSearchResults(){
+ const host=$("#friend-search-results");if(!host)return;
+ if(!friendSearchResults.length){host.innerHTML="";return}
+ host.innerHTML=friendSearchResults.map(profile=>{
+  const id=String(profile.user_id),relation=friendships.find(row=>row.requester_id===id&&row.addressee_id===user?.id||row.addressee_id===id&&row.requester_id===user?.id);
+  let action="";
+  if(!user)action='<button class="friend-action" type="button" data-friend-action="login">LOG IN TO ADD</button>';
+  else if(id===user.id)action='<span class="friend-profile-sub">THIS IS YOU</span>';
+  else if(relation?.status==="accepted")action='<span class="friend-profile-sub">ALREADY FRIENDS</span>';
+  else if(relation?.status==="pending"&&relation.requester_id===user.id)action='<span class="friend-profile-sub">REQUEST SENT</span>';
+  else if(relation?.status==="pending")action='<button class="friend-action primary-action" type="button" data-friend-action="accept" data-request-id="'+esc(relation.id)+'">ACCEPT REQUEST</button>';
+  else action='<button class="friend-action primary-action" type="button" data-friend-action="send" data-user-id="'+esc(id)+'">ADD FRIEND +</button>';
+  return '<div class="friend-profile-row"><div class="friend-profile-name">'+esc(homeProfileName(profile))+'<span class="friend-profile-sub">'+(profile.roblox_username?'ROBLOX · '+esc(profile.roblox_username):'PUBLIC PROFILE')+'</span><div class="friend-profile-actions"><button class="friend-action" type="button" data-view-games-user="'+esc(id)+'">VIEW PICKS</button>'+action+'</div></div></div>';
+ }).join("");
+}
+function renderFriendships(){
+ const requests=$("#friend-requests"),list=$("#friend-list");if(!requests||!list)return;
+ if(!user){requests.innerHTML='<p class="friend-empty">Log in to manage requests.</p>';list.innerHTML='<p class="friend-empty">Log in to see your friends.</p>';return}
+ const incoming=friendships.filter(row=>row.status==="pending"&&row.addressee_id===user.id);
+ const outgoing=friendships.filter(row=>row.status==="pending"&&row.requester_id===user.id);
+ requests.innerHTML=[...incoming.map(row=>{
+  const profile=friendProfilesById.get(row.requester_id),display=homeProfileName(profile);
+  return '<div class="friend-request-row"><div class="friend-profile-name">'+esc(display)+'<span class="friend-profile-sub">WANTS TO CONNECT</span></div><div class="friend-request-actions"><button class="friend-action primary-action" type="button" data-friend-action="accept" data-request-id="'+esc(row.id)+'">ACCEPT</button><button class="friend-action" type="button" data-friend-action="decline" data-request-id="'+esc(row.id)+'">DECLINE</button></div></div>';
+ }),...outgoing.map(row=>'<p class="friend-empty">Request sent to '+esc(homeProfileName(friendProfilesById.get(row.addressee_id)))+'.</p>')].join("")||'<p class="friend-empty">No pending requests.</p>';
+ const accepted=friendships.filter(row=>row.status==="accepted");
+ list.innerHTML=accepted.map(row=>{
+  const otherId=row.requester_id===user.id?row.addressee_id:row.requester_id,profile=friendProfilesById.get(otherId);
+  return '<div class="friend-profile-row"><div class="friend-profile-name">'+esc(homeProfileName(profile))+'<span class="friend-profile-sub">'+(profile?.roblox_username?'ROBLOX · '+esc(profile.roblox_username):'FRIEND')+'</span><div class="friend-profile-actions"><button class="friend-action primary-action" type="button" data-view-games-user="'+esc(otherId)+'">VIEW GAMES</button><button class="friend-action" type="button" data-friend-action="remove" data-user-id="'+esc(otherId)+'">REMOVE FRIEND</button></div></div></div>';
+ }).join("")||'<p class="friend-empty">Your accepted friends will appear here.</p>';
+}
+async function loadCommunityGameMembers(){
+ const host=$("#community-game-members");if(!host||!db)return;
+ host.innerHTML='<p class="loading">LOADING COMMUNITY PICKS...</p>';
+ const{data,error}=await db.from("realm_profiles").select("user_id,display_name,roblox_username,favorite_game,games").neq("favorite_game","").order("updated_at",{ascending:false}).limit(24);
+ if(error){host.innerHTML='<p class="friend-empty">Community game picks could not be loaded.</p>';console.error("Community game profile query failed:",error);return}
+ communityProfilesById=new Map((data||[]).filter(profile=>homeGameNames(profile).length).map(profile=>[String(profile.user_id),profile]));
+ if(user){const own=communityProfilesById.get(user.id);if(own)communityProfilesById.delete(user.id);communityProfilesById=new Map([[user.id,own].filter(([,profile])=>profile),...communityProfilesById])}
+ renderCommunityGameMembers();
+}
+async function loadFriendships(){
+ const requests=$("#friend-requests"),list=$("#friend-list");if(!requests||!list||!db)return;
+ if(!user){friendships=[];friendProfilesById=new Map();renderFriendships();setFriendSearchStatus("Log in to send friend requests.");return}
+ const{data,error}=await db.from("realm_friendships").select("id,requester_id,addressee_id,status,created_at").or("requester_id.eq."+user.id+",addressee_id.eq."+user.id).order("created_at",{ascending:false}).limit(100);
+ if(error){
+  const missing=/realm_friendships|relation .* does not exist|could not find the table/i.test(String(error.message||""));
+  setFriendSearchStatus(missing?"Friend features are not configured yet.":"Friend list could not be loaded.",true);
+  requests.innerHTML='<p class="friend-empty">'+(missing?"The friend database setup is pending.":"Could not load friend requests.")+'</p>';
+  list.innerHTML='<p class="friend-empty">'+(missing?"Apply realm-friends-setup.sql and deploy manage-friends to enable friends.":"Could not load your friends.")+'</p>';
+  console.error("Friendship query failed:",error);friendships=[];friendProfilesById=new Map();return;
+ }
+ friendships=data||[];
+ const ids=[...new Set(friendships.flatMap(row=>[row.requester_id,row.addressee_id]).filter(id=>id!==user.id))];
+ if(!ids.length)friendProfilesById=new Map();
+ else{
+  const{data:profiles,error:profileError}=await db.from("realm_profiles").select("user_id,display_name,roblox_username,favorite_game,games").in("user_id",ids);
+  if(profileError){console.error("Friend profile query failed:",profileError);friendProfilesById=new Map()}
+  else friendProfilesById=new Map((profiles||[]).map(profile=>[String(profile.user_id),profile]));
+ }
+ renderFriendships();renderFriendSearchResults();
+}
+async function loadCommunityGames(force=false){
+ if(!$("#community-games")||!db)return;
+ const profileUser=user,key=profileUser?.id||"guest";
+ if(!force&&communityGamesLoadedFor===key)return;
+ if(!force&&communityGamesLoadingFor===key&&communityGamesLoadPromise)return communityGamesLoadPromise;
+ communityGamesLoadingFor=key;
+ communityGamesLoadPromise=(async()=>{
+  if(profileUser){
+   const{data:profile,error}=await db.from("realm_profiles").select("favorite_game,games").eq("user_id",profileUser.id).maybeSingle();
+   if(error){const status=$("#game-picker-status");if(status){status.textContent="Your game picks could not be loaded.";status.className="form-message error"}console.error("Own game profile query failed:",error)}
+   else if(user?.id===profileUser.id)selectedHomeGames=new Set(homeGameNames(profile||{}));
+  }else selectedHomeGames=new Set();
+  renderHomeGamePicker();
+  await Promise.all([loadCommunityGameMembers(),loadFriendships()]);
+  communityGamesLoadedFor=key;
+ })();
+ try{await communityGamesLoadPromise}
+ finally{if(communityGamesLoadingFor===key){communityGamesLoadingFor=null;communityGamesLoadPromise=null}}
+}
+async function saveHomeGamePicks(){
+ if(!requireUser())return;
+ const status=$("#game-picker-status"),button=$("#game-picker-save");
+ if(selectedHomeGames.size>10){if(status){status.textContent="Choose no more than 10 games.";status.className="form-message error"}return}
+ button.disabled=true;if(status){status.textContent="SAVING GAME PICKS…";status.className="form-message"}
+ try{
+  const{data:current,error}=await db.from("realm_profiles").select("*").eq("user_id",user.id).maybeSingle();
+  if(error)throw error;
+  const picks=[...selectedHomeGames];
+  const row={...(current||{}),user_id:user.id,display_name:current?.display_name||name(),roblox_username:current?.roblox_username||roblox(),favorite_game:picks[0]||"",games:picks.join(", "),bio:current?.bio||"",social_links:current?.social_links||{},avatar_url:current?.avatar_url||user.user_metadata?.avatar_url||"",updated_at:new Date().toISOString()};
+  await saveProfileOnServer(row);
+  if($("#settings-profile-favorite-game"))$("#settings-profile-favorite-game").value=row.favorite_game;
+  if($("#settings-profile-games"))$("#settings-profile-games").value=row.games;
+  if(status){status.textContent="Your game picks are saved and visible on Home.";status.className="form-message success"}
+  await loadCommunityGameMembers();toast("Game picks saved.");
+ }catch(error){
+  console.error("Game preference save failed:",error);
+  if(status){status.textContent="Could not save your game picks: "+(error.message||"Try again.");status.className="form-message error"}
+ }finally{button.disabled=false}
+}
+async function searchFriendProfiles(){
+ const request=++friendSearchGeneration;
+ const input=$("#friend-search"),term=String(input?.value||"").trim().replace(/[%_*]/g," ").replace(/\s+/g," ").slice(0,40);
+ if(!input||!db)return;
+ if(term.length<2){friendSearchResults=[];$("#friend-search-results").innerHTML="";setFriendSearchStatus(user?"Enter at least 2 characters to search.":"Log in to send friend requests.");return}
+ setFriendSearchStatus("SEARCHING PUBLIC PROFILES…");
+ try{
+  const columns="user_id,display_name,roblox_username,favorite_game,games";
+  const[byDisplay,byRoblox]=await Promise.all([
+   db.from("realm_profiles").select(columns).ilike("display_name","%"+term+"%").limit(12),
+   db.from("realm_profiles").select(columns).ilike("roblox_username","%"+term+"%").limit(12)
+  ]);
+  if(request!==friendSearchGeneration)return;
+  if(byDisplay.error)throw byDisplay.error;if(byRoblox.error)throw byRoblox.error;
+  friendSearchResults=[...new Map([...(byDisplay.data||[]),...(byRoblox.data||[])].map(profile=>[String(profile.user_id),profile])).values()].slice(0,12);
+  friendSearchResults.forEach(profile=>communityProfilesById.set(String(profile.user_id),profile));
+  renderFriendSearchResults();setFriendSearchStatus(friendSearchResults.length?"Select a profile to view picks or send a request.":"No matching public profiles.");
+ }catch(error){if(request!==friendSearchGeneration)return;console.error("Friend profile search failed:",error);friendSearchResults=[];renderFriendSearchResults();setFriendSearchStatus("Profile search failed. Try again in a moment.",true)}
+}
+function viewCommunityGameProfile(id){
+ const profile=communityProfilesById.get(String(id))||friendProfilesById.get(String(id)),panel=$("#friend-game-view");
+ if(!profile||!panel)return;
+ const games=homeGameNames(profile);
+ panel.innerHTML='<h4>'+esc(homeProfileName(profile))+' / GAME PICKS</h4><p>'+(games.length?games.map(game=>'<span class="game-tag">'+esc(game)+'</span>').join(" "):"No game picks shared yet.")+'</p>';
+ panel.classList.remove("hidden");
+}
+async function runFriendAction(action,button){
+ if(action==="login"){if(!requireUser())return;return}
+ if(!requireUser())return;
+ const body={action};
+ if(button.dataset.requestId)body.request_id=button.dataset.requestId;
+ if(button.dataset.userId)body.target_user_id=button.dataset.userId;
+ if(action==="remove"&&!confirm("Remove this friend?"))return;
+ button.disabled=true;setFriendSearchStatus("UPDATING FRIENDS…");
+ try{
+  const{data,error}=await db.functions.invoke("manage-friends",{body});
+  if(error){const detail=error.context&&typeof error.context.json==="function"?await error.context.json().catch(()=>null):null;throw new Error(detail?.error||error.message||"Friend request could not be updated.")}
+  if(!data?.success)throw new Error(data?.error||"Friend request could not be updated.");
+  setFriendSearchStatus(data.message||"Friend list updated.");
+  await loadFriendships();renderFriendSearchResults();
+ }catch(error){console.error("Friend action failed:",error);setFriendSearchStatus(error.message||"Friend request could not be updated.",true)}
+ finally{button.disabled=false}
+}
+function initCommunityGamesEvents(){
+ const section=$("#community-games");if(!section)return;
+ renderHomeGamePicker();
+ section.addEventListener("click",event=>{
+  const pick=event.target.closest("[data-game-pick]");
+  if(pick){
+   const game=pick.dataset.gamePick;
+   if(selectedHomeGames.has(game))selectedHomeGames.delete(game);
+   else if(selectedHomeGames.size>=10){const status=$("#game-picker-status");if(status){status.textContent="You can choose up to 10 games.";status.className="form-message error"}return}
+   else selectedHomeGames.add(game);
+   renderHomeGamePicker(true);return;
+  }
+  const add=event.target.closest("#custom-game-add");
+  if(add){
+   const input=$("#custom-game-name"),status=$("#game-picker-status"),game=String(input?.value||"").replace(/[,\r\n]/g," ").trim().replace(/\s+/g," ").slice(0,40);
+   if(game.length<2){if(status){status.textContent="Enter a game name with at least 2 characters.";status.className="form-message error"}return}
+   if([...selectedHomeGames].some(value=>value.toLowerCase()===game.toLowerCase())){if(status){status.textContent="That game is already selected.";status.className="form-message error"}return}
+   if(selectedHomeGames.size>=10){if(status){status.textContent="You can choose up to 10 games.";status.className="form-message error"}return}
+   selectedHomeGames.add(game);if(input)input.value="";renderHomeGamePicker(true);return;
+  }
+  const save=event.target.closest("#game-picker-save");if(save){saveHomeGamePicks();return}
+  const view=event.target.closest("[data-view-games-user]");if(view){viewCommunityGameProfile(view.dataset.viewGamesUser);return}
+  const action=event.target.closest("[data-friend-action]");if(action)runFriendAction(action.dataset.friendAction,action);
+ });
+ const search=$("#friend-search");
+ if(search)search.addEventListener("input",()=>{friendSearchGeneration++;clearTimeout(friendSearchTimer);friendSearchTimer=setTimeout(searchFriendProfiles,250)});
+ const customGameInput=$("#custom-game-name");
+ if(customGameInput)customGameInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();$("#custom-game-add")?.click()}});
 }
 async function publishPostOnServer(post){
  const{data:sessionData,error:sessionError}=await db.auth.getSession();
@@ -613,7 +814,7 @@ async function saveSettingsProfile(){
   profileAvatarData=saved.profile.avatar_url||"";
   user={...user,user_metadata:{...(user.user_metadata||{}),display_name:row.display_name,roblox_username:row.roblox_username,avatar_url:profileAvatarData}};
   header(user);
-  renderSettingsAvatar();await refresh();
+  renderSettingsAvatar();await refresh();await loadCommunityGameMembers();
   msg.textContent=saved.metadata_synced?"PUBLIC PROFILE SAVED SUCCESSFULLY.":"PROFILE SAVED. Account display sync warning.";
   toast("Profile saved.");
  }catch(e){const m=String(e?.message||"");msg.textContent=/row-level security|permission denied|42501/i.test(m)?"SAVE FAILED: Supabase is blocking this write. Run profiles-setup.sql in Supabase SQL Editor and retry.":"SAVE FAILED: "+(e?.message||errMsg(e))}
@@ -842,7 +1043,7 @@ async function initSeasonThemeSettings(){
    });
  });
 }
-function events(){const avatarInput=$("#settings-avatar-file"),avatarFileName=$("#settings-avatar-file-name");if(avatarInput){avatarInput.addEventListener("click",()=>{avatarInput.value=""});avatarInput.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;const msg=$("#settings-profile-message");const previousAvatar=profileAvatarData;if(avatarFileName)avatarFileName.textContent=file.name;let instantUrl="";try{instantUrl=URL.createObjectURL(file);profileAvatarData=instantUrl;renderSettingsAvatar();msg.textContent="AVATAR PREVIEW UPDATED — CHECKING AND SAVING…";const prepared=await prepareAvatar(file);await persistAvatarImmediately(prepared);if(instantUrl)URL.revokeObjectURL(instantUrl);toast("Avatar updated.")}catch(error){msg.textContent="AVATAR SHOWN IN PREVIEW, BUT NOT SAVED: "+(error.message||"Could not save avatar.");if(avatarFileName)avatarFileName.textContent=file.name;/* Keep the selected local preview visible so image processing or cloud errors do not make the avatar appear unselected. */}})}const removeAvatarButton=$("#settings-avatar-remove");if(removeAvatarButton)removeAvatarButton.onclick=async()=>{const previousAvatar=profileAvatarData;profileAvatarData="";if(avatarFileName)avatarFileName.textContent="No image selected";if(avatarInput)avatarInput.value="";renderSettingsAvatar();try{await persistAvatarImmediately(null);toast("Avatar removed.")}catch(error){profileAvatarData=previousAvatar;renderSettingsAvatar();$("#settings-profile-message").textContent="AVATAR NOT REMOVED: "+(error.message||"Could not save change.")}};
+function events(){initCommunityGamesEvents();const avatarInput=$("#settings-avatar-file"),avatarFileName=$("#settings-avatar-file-name");if(avatarInput){avatarInput.addEventListener("click",()=>{avatarInput.value=""});avatarInput.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;const msg=$("#settings-profile-message");const previousAvatar=profileAvatarData;if(avatarFileName)avatarFileName.textContent=file.name;let instantUrl="";try{instantUrl=URL.createObjectURL(file);profileAvatarData=instantUrl;renderSettingsAvatar();msg.textContent="AVATAR PREVIEW UPDATED — CHECKING AND SAVING…";const prepared=await prepareAvatar(file);await persistAvatarImmediately(prepared);if(instantUrl)URL.revokeObjectURL(instantUrl);toast("Avatar updated.")}catch(error){msg.textContent="AVATAR SHOWN IN PREVIEW, BUT NOT SAVED: "+(error.message||"Could not save avatar.");if(avatarFileName)avatarFileName.textContent=file.name;/* Keep the selected local preview visible so image processing or cloud errors do not make the avatar appear unselected. */}})}const removeAvatarButton=$("#settings-avatar-remove");if(removeAvatarButton)removeAvatarButton.onclick=async()=>{const previousAvatar=profileAvatarData;profileAvatarData="";if(avatarFileName)avatarFileName.textContent="No image selected";if(avatarInput)avatarInput.value="";renderSettingsAvatar();try{await persistAvatarImmediately(null);toast("Avatar removed.")}catch(error){profileAvatarData=previousAvatar;renderSettingsAvatar();$("#settings-profile-message").textContent="AVATAR NOT REMOVED: "+(error.message||"Could not save change.")}};
 initAppearanceThemeSettings();initSeasonThemeSettings();
 /* Register close controls first so they still work if a later page-specific handler fails. */
 document.addEventListener("click",e=>{const button=e.target.closest("[data-close]");if(!button)return;const id=button.dataset.close;if(!id||!$("#"+id))return;e.preventDefault();e.stopImmediatePropagation();close(id)},true);
