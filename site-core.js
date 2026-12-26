@@ -3,7 +3,7 @@ const URL="https://krractyhrblivsejrpdm.supabase.co",KEY="sb_publishable_tFu5Dd0
 const $=id=>document.getElementById(id);
 const frameStyle=document.createElement("style");frameStyle.textContent=".header-profile{position:relative;isolation:isolate;overflow:visible!important}.header-profile[style*='--frame-art']::after{content:'';position:absolute;inset:-12.5%;background-image:var(--frame-art);background-position:center;background-repeat:no-repeat;background-size:contain;pointer-events:none;z-index:5;filter:drop-shadow(0 0 5px #0009)}";document.head.append(frameStyle);
 const appPage=()=>!!(document.getElementById("posts-grid")||document.getElementById("scripts-grid"));
-let db=null,currentUser=null,lookToken=0,authCallbacks=new Set();
+let db=null,currentUser=null,headerUserId=null,lookToken=0,authCallbacks=new Set();
 const api=window.DyserrealmCore=window.DyserrealmCore||{};
 api.ready=(async()=>{
  if(!window.supabase?.createClient)throw new Error("Supabase SDK unavailable");
@@ -66,42 +66,59 @@ function publish(user){
 api.onAuthChange=fn=>{authCallbacks.add(fn);return()=>authCallbacks.delete(fn)};
 api.getUser=()=>currentUser;
 function clearImage(img){if(img){img.onload=null;img.onerror=null;img.hidden=true;img.removeAttribute("src")}}
+const headerLookClasses=["frame-lime","frame-violet","frame-gold","frame-cyber","frame-crystal","frame-flame","frame-ice","frame-rose","avatar-neon","avatar-ghost","avatar-dragon","avatar-star","avatar-circuit","avatar-ember","avatar-void","avatar-frost","avatar-orbit","avatar-pixel","avatar-comet","avatar-crown","avatar-fox","effect-neon","effect-stardust","effect-electric","effect-flame","effect-frost","effect-void","effect-hearts","effect-matrix","effect-rainbow","effect-golden"];
+function lookClass(item){const key=String(item?.style_key||"");return /^[a-z0-9-]+$/.test(key)?key:""}
 async function paintHeader(user){
- const token=++lookToken,signed=!!user;let name=user?.user_metadata?.display_name||user?.user_metadata?.username||user?.email?.split("@")[0]||"";
+ const token=++lookToken,signed=!!user,previousUserId=headerUserId;headerUserId=user?.id||null;let name=user?.user_metadata?.display_name||user?.user_metadata?.username||user?.email?.split("@")[0]||"";
  const label=$("user-label"),profile=$("header-profile"),settings=$("settings-open"),login=$("login-open"),signup=$("signup-open"),logout=$("logout-button"),avatar=$("header-avatar-image"),fallback=$("header-avatar-fallback");
- if(profile){profile.classList.remove("effect-neon","effect-stardust","effect-electric","effect-flame","effect-frost","effect-void","effect-hearts","effect-matrix","effect-rainbow","effect-golden");const layer=profile.querySelector(".realm-avatar-effect-layer");if(layer)layer.className="realm-avatar-effect-layer";}
+ currentUser=user||null;
+ if(profile){profile.classList.remove(...headerLookClasses);profile.style.removeProperty("--frame-art");const layer=profile.querySelector(".realm-avatar-effect-layer");if(layer)layer.className="realm-avatar-effect-layer";}
  if(label)label.textContent=signed?name:"";
  if(settings)settings.classList.toggle("hidden",!signed);if(login)login.classList.toggle("hidden",signed);if(signup)signup.classList.toggle("hidden",signed);if(logout)logout.classList.toggle("hidden",!signed);
+ if(previousUserId!==(user?.id||null)){if(profile)profile.classList.remove("avatar-ready");if(avatar)clearImage(avatar);if(fallback)fallback.classList.remove("header-cosmetic-avatar")}
+ const reveal=()=>{if(token!==lookToken||currentUser?.id!==user?.id)return;if(profile){profile.classList.remove("hidden");profile.classList.add("avatar-ready")}document.documentElement.classList.add("avatar-session-ready")};
+ const showInitial=()=>{if(token!==lookToken||currentUser?.id!==user?.id)return;const imageLoaded=avatar&&!avatar.hidden&&avatar.complete&&avatar.naturalWidth>0;if(!imageLoaded){if(avatar)clearImage(avatar);if(fallback){fallback.textContent=(name.trim()[0]||"U").toUpperCase();fallback.hidden=false;fallback.classList.remove("header-cosmetic-avatar")}}reveal()};
  if(!signed){if(profile)profile.classList.add("hidden");if(avatar)clearImage(avatar);if(fallback){fallback.hidden=false;fallback.textContent="U"}document.documentElement.classList.add("avatar-session-ready");return}
- if(profile)profile.classList.remove("hidden");
  if(fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}
- if(profile)profile.classList.add("avatar-ready");
- document.documentElement.classList.add("avatar-session-ready");
- // Reuse the last confirmed uploaded avatar while the profile query refreshes.
- try{const cached=localStorage.getItem("dyserrealm-avatar-cache:"+user.id);if(cached&&avatar){avatar.src=cached;avatar.hidden=false;if(fallback)fallback.hidden=true}}catch{}
- if(!db||!profile)return;
+ if(!db||!profile){reveal();return}
+ try{const cached=localStorage.getItem("dyserrealm-avatar-cache:"+user.id);if(cached&&avatar){avatar.src=cached;avatar.hidden=false;if(fallback)fallback.hidden=true;if(profile)profile.classList.add("avatar-ready")}}catch(error){console.warn("Cached profile avatar unavailable:",error)}
+ reveal();
  try{
-  const [loadoutResult,catalogResult,profileResult]=await Promise.all([
+  const [profileResult,loadoutResult,catalogResult]=await Promise.all([
+   db.from("realm_profiles").select("display_name,avatar_url").eq("user_id",user.id).maybeSingle(),
    db.from("realm_cosmetic_loadouts").select("avatar_cosmetic_id,frame_cosmetic_id,effect_cosmetic_id").eq("user_id",user.id).maybeSingle(),
-   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true),
-   db.from("realm_profiles").select("display_name,avatar_url").eq("user_id",user.id).maybeSingle()
+   db.from("realm_cosmetics").select("id,category,symbol,style_key,image_url").eq("active",true).in("category",["avatar","frame","effect"])
   ]);
   if(token!==lookToken||currentUser?.id!==user.id)return;
-  const items=catalogResult.data||[],loadout=loadoutResult.data||{},savedPhoto=profileResult.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||"";if(profileResult.data?.display_name){name=String(profileResult.data.display_name).trim()||name;const currentLabel=$("user-label");if(currentLabel)currentLabel.textContent=name;if(currentUser?.id===user.id){currentUser={...currentUser,user_metadata:{...(currentUser.user_metadata||{}),display_name:name}};api.user=currentUser}}
-  try{if(savedPhoto&&(!loadout.avatar_cosmetic_id||items.find(x=>x.id===loadout.avatar_cosmetic_id)?.id==="avatar-uploaded"))localStorage.setItem("dyserrealm-avatar-cache:"+user.id,savedPhoto);else localStorage.removeItem("dyserrealm-avatar-cache:"+user.id)}catch{}
-  if(!loadoutResult.error&&!catalogResult.error){
-   const frame=items.find(x=>x.id===loadout.frame_cosmetic_id),item=items.find(x=>x.id===loadout.avatar_cosmetic_id);
-   const effect=items.find(x=>x.id===loadout.effect_cosmetic_id);if(effect?.style_key)profile.classList.add(effect.style_key);let effectLayer=profile.querySelector(".realm-avatar-effect-layer");if(!effectLayer){effectLayer=document.createElement("i");effectLayer.className="realm-avatar-effect-layer";effectLayer.setAttribute("aria-hidden","true");profile.append(effectLayer)}effectLayer.className="realm-avatar-effect-layer "+(effect?.style_key||"");
-   if(frame?.style_key)profile.classList.add(frame.style_key);if(frame?.image_url)profile.style.setProperty("--frame-art",'url("'+frame.image_url.replace(/"/g,"%22")+'")');else profile.style.removeProperty("--frame-art");
-   if(item?.style_key)profile.classList.add(item.style_key);
-   if(item&&item.id!=="avatar-uploaded"){if(avatar)clearImage(avatar);if(fallback){fallback.textContent=item.symbol||"✦";fallback.hidden=false;fallback.classList.add("header-cosmetic-avatar")}return}
+  if(profileResult.error)console.warn("Header profile lookup failed:",profileResult.error);
+  if(loadoutResult.error)console.warn("Header cosmetics loadout lookup failed:",loadoutResult.error);
+  if(catalogResult.error)console.warn("Header cosmetics catalog lookup failed:",catalogResult.error);
+  const items=!catalogResult.error?(catalogResult.data||[]):[],loadout=!loadoutResult.error?(loadoutResult.data||{}):{},savedPhoto=profileResult.data?.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||"";
+  if(profileResult.data?.display_name){name=String(profileResult.data.display_name).trim()||name;if(label)label.textContent=name}
+  const frame=items.find(x=>x.id===loadout.frame_cosmetic_id),item=items.find(x=>x.id===loadout.avatar_cosmetic_id),effect=items.find(x=>x.id===loadout.effect_cosmetic_id);
+  const frameClass=lookClass(frame),avatarClass=lookClass(item),effectClass=lookClass(effect);
+  if(frameClass)profile.classList.add(frameClass);
+  if(frame?.image_url)profile.style.setProperty("--frame-art",'url("'+frame.image_url.replace(/"/g,"%22")+'")');
+  if(avatarClass)profile.classList.add(avatarClass);
+  if(effectClass)profile.classList.add(effectClass);
+  let effectLayer=profile.querySelector(".realm-avatar-effect-layer");
+  if(!effectLayer){effectLayer=document.createElement("i");effectLayer.className="realm-avatar-effect-layer";effectLayer.setAttribute("aria-hidden","true");profile.append(effectLayer)}
+  effectLayer.className="realm-avatar-effect-layer "+effectClass;
+  try{if(savedPhoto&&(!loadout.avatar_cosmetic_id||item?.id==="avatar-uploaded"))localStorage.setItem("dyserrealm-avatar-cache:"+user.id,savedPhoto);else localStorage.removeItem("dyserrealm-avatar-cache:"+user.id)}catch(error){console.warn("Profile avatar cache update failed:",error)}
+  const imageUrl=item&&item.id!=="avatar-uploaded"?item.image_url:savedPhoto;
+  if(item&&item.id!=="avatar-uploaded"&&!imageUrl){
+   if(avatar)clearImage(avatar);
+   if(fallback){fallback.textContent=item.symbol||"✦";fallback.hidden=false;fallback.classList.add("header-cosmetic-avatar")}
+   reveal();return
   }
-  if(savedPhoto){
-   const preloader=new Image();preloader.onload=()=>{if(token!==lookToken||currentUser?.id!==user.id)return;if(avatar){avatar.src=savedPhoto;avatar.hidden=false}if(fallback)fallback.hidden=true};
-   preloader.onerror=()=>{if(token===lookToken&&fallback){fallback.hidden=false;fallback.textContent=(name.trim()[0]||"U").toUpperCase()}};
-   preloader.src=savedPhoto;
-  }else if(avatar)clearImage(avatar);
- }catch(e){console.warn("Shared profile display:",e)}
+  if(imageUrl){
+   const preloader=new Image();
+   preloader.onload=()=>{if(token!==lookToken||currentUser?.id!==user.id)return;if(avatar){avatar.src=imageUrl;avatar.hidden=false}if(fallback){fallback.hidden=true;fallback.classList.remove("header-cosmetic-avatar")}reveal()};
+   preloader.onerror=()=>{if(token!==lookToken||currentUser?.id!==user.id)return;if(item&&item.id!=="avatar-uploaded"&&fallback){if(avatar)clearImage(avatar);fallback.textContent=item.symbol||"✦";fallback.hidden=false;fallback.classList.add("header-cosmetic-avatar")}else showInitial()};
+   preloader.src=imageUrl;
+   if(preloader.complete&&preloader.naturalWidth>0)preloader.onload();
+  }else showInitial();
+ }catch(error){console.warn("Shared profile display failed:",error);showInitial()}
 }
 api.paintHeader=paintHeader;
 api.ready.then(()=>{
