@@ -181,9 +181,9 @@
       ${wake("penguin-wake--two", 720)}
       ${wake("penguin-wake--three", 870)}
       <g clip-path="url(#penguin-surface)">
-        ${penguin("penguin--one", 570, 470, .76, true)}
-        ${penguin("penguin--two", 720, 460, .9)}
-        ${penguin("penguin--three", 870, 473, .72, true)}
+        ${penguin("penguin--one", 570, 540, .76, true)}
+        ${penguin("penguin--two", 720, 520, .9)}
+        ${penguin("penguin--three", 870, 546, .72, true)}
       </g>
       ${splash("pond-splash--one", 570)}
       ${splash("pond-splash--two", 720)}
