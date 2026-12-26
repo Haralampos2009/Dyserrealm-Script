@@ -352,7 +352,7 @@ button#settings-open.header-icon-button svg,
 button#logout-button.header-icon-button svg{display:block!important;width:16px!important;height:16px!important}
 span#header-profile.account .header-profile,
 .account span#header-profile.header-profile{
- box-sizing:border-box!important;width:27px!important;height:27px!important;
- min-width:27px!important;min-height:27px!important;
- max-width:27px!important;max-height:27px!important;flex:0 0 27px!important;
+ box-sizing:border-box!important;width:38px!important;height:38px!important;
+ min-width:38px!important;min-height:38px!important;
+ max-width:38px!important;max-height:38px!important;flex:0 0 38px!important;
 }
