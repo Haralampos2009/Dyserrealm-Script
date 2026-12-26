@@ -60,19 +60,23 @@ export async function observeWithGuardian(client: GuardianClient, input: Guardia
   const result = detectSignals(input.text);
   if (result.reasons.length === 0) return;
 
-  const { error } = await client.from("guardian_review_queue").upsert({
-    content_type: input.contentType,
-    content_id: input.contentId,
-    author_id: input.authorId,
-    author_name: input.authorName.slice(0, 40),
-    content_excerpt: input.text.slice(0, 500),
-    reasons: result.reasons,
-    severity: result.severity,
-    status: "pending",
-  }, { onConflict: "content_type,content_id" });
+  try {
+    const { error } = await client.from("guardian_review_queue").upsert({
+      content_type: input.contentType,
+      content_id: input.contentId,
+      author_id: input.authorId,
+      author_name: input.authorName.slice(0, 40),
+      content_excerpt: input.text.slice(0, 500),
+      reasons: result.reasons,
+      severity: result.severity,
+      status: "pending",
+    }, { onConflict: "content_type,content_id" });
 
-  if (error) {
+    if (error) {
+      console.error("DYSER GUARDIAN could not save a review flag:", error.message);
+    }
+  } catch (error) {
     // Guardian must never interrupt a normal post/comment if its review log is unavailable.
-    console.error("DYSER GUARDIAN could not save a review flag:", error.message);
+    console.error("DYSER GUARDIAN observer failed:", error);
   }
 }
