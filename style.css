@@ -557,3 +557,44 @@ html.scroll-reveal-ready [data-scroll-reveal].scroll-reveal-visible{opacity:1;tr
  .friend-settings-tab{flex:1;justify-content:center;min-width:0;padding:0 8px;font-size:9px}
 }
 
+
+
+/* DYSER GUARDIAN review center */
+.guardian-console{margin:18px 0 24px;padding:18px;border:1px solid #9a70d655;border-radius:12px;background:linear-gradient(145deg,#170f24ee,#0b0912f5);box-shadow:0 12px 35px #0005}
+.guardian-profile{display:flex;align-items:center;gap:14px;padding:4px 0 18px;border-bottom:1px solid #b98aff2b}
+.guardian-avatar{width:68px;height:68px;flex:0 0 68px;border:1px solid #b98aff88;border-radius:16px;background:#0a0810;box-shadow:0 0 24px #9a70d622}
+.guardian-profile-copy h4{margin:5px 0 7px;color:#f5edff;font:700 19px/1.1 var(--display);letter-spacing:.5px}
+.guardian-profile-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.guardian-role,.guardian-online{font:9px var(--mono);letter-spacing:.6px}
+.guardian-role{padding:5px 7px;border:1px solid #b98aff66;color:#d9c2ff;background:#b98aff12}
+.guardian-online{display:inline-flex;align-items:center;gap:6px;color:#baff75}
+.guardian-online i{width:7px;height:7px;border-radius:50%;background:#baff49;box-shadow:0 0 9px #baff49}
+.guardian-console-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:18px 0 12px}
+.guardian-console-heading h4{margin:5px 0;color:var(--text);font:600 19px var(--display)}
+.guardian-console-heading p{max-width:620px;margin:5px 0;color:var(--muted);font:10px/1.6 var(--mono)}
+.guardian-queue-tools{display:flex;align-items:center;gap:10px;margin:12px 0}
+.guardian-queue-tools label{color:var(--muted);font:9px var(--mono)}
+.guardian-queue-tools select{max-width:220px;padding:9px 10px;border:1px solid #b98aff55;background:#100b19;color:#f1eaff;font:10px var(--mono)}
+.guardian-review-list{display:grid;gap:10px}
+.guardian-review-card{min-width:0;padding:13px;border:1px solid #b98aff35;border-radius:9px;background:#090710aa}
+.guardian-review-top,.guardian-review-top>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.guardian-type,.guardian-severity,.guardian-status{display:inline-flex;padding:5px 7px;border:1px solid #ffffff25;color:#d8d0e3;font:9px var(--mono);letter-spacing:.4px}
+.guardian-severity.medium{border-color:#ffbd6a77;color:#ffd29b}
+.guardian-severity.low{border-color:#b98aff55;color:#d9c2ff}
+.guardian-status.pending{border-color:#ffbd6a66;color:#ffd29b}
+.guardian-status.reviewed{border-color:#baff4966;color:#caff91}
+.guardian-status.dismissed{border-color:#ffffff30;color:#aaa2b2}
+.guardian-author{display:flex;align-items:center;gap:9px;margin:12px 0}
+.guardian-mini-avatar{width:34px;height:34px;border:1px solid #b98aff66;border-radius:9px;background:#100b19}
+.guardian-author strong{display:block;color:#f5edff;font:600 12px var(--display)}
+.guardian-author small,.guardian-record-id{display:block;margin-top:4px;color:#a69caf;font:8px/1.5 var(--mono)}
+.guardian-excerpt{margin:10px 0;padding:11px;border-left:2px solid #b98aff88;background:#ffffff06;color:#e8e1ef;font:10px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto}
+.guardian-reasons{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.guardian-reason{padding:5px 7px;border:1px solid #b98aff33;border-radius:5px;color:#d5c0ef;background:#b98aff0b;font:8px var(--mono)}
+.guardian-review-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.guardian-dismiss{border-color:#ff9b9b66!important;color:#ffb7b7!important}
+.guardian-empty{display:grid;justify-items:center;gap:7px;padding:24px 12px;border:1px dashed #b98aff44;color:var(--muted);text-align:center}
+.guardian-empty>span{display:grid;width:30px;height:30px;place-items:center;border:1px solid #baff4966;border-radius:50%;color:#baff75}
+.guardian-empty strong{color:var(--text);font:11px var(--mono)}
+.guardian-empty small{font:9px/1.5 var(--mono)}
+@media(max-width:600px){.guardian-console{padding:13px}.guardian-console-heading{align-items:stretch;flex-direction:column}.guardian-console-heading .btn{width:100%}.guardian-queue-tools{align-items:stretch;flex-direction:column}.guardian-queue-tools select{max-width:none;width:100%}.guardian-profile{align-items:flex-start}.guardian-avatar{width:58px;height:58px;flex-basis:58px}}
