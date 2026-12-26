@@ -382,32 +382,3 @@ button#logout-button.header-icon-button svg{display:block!important;width:16px!i
 }
 
 
-/* Script Library mobile filters: keep tabs on one line inside the section. */
-@media(max-width:680px){
- body.library-page #script-filters{
-  display:flex!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:100%!important;
-  min-width:0!important;
-  flex-wrap:nowrap!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  gap:6px!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  padding:0 0 7px!important;
-  scrollbar-width:thin;
-  overscroll-behavior-x:contain;
-  -webkit-overflow-scrolling:touch;
- }
- body.library-page #script-filters>.filter{
-  box-sizing:border-box!important;
-  flex:0 0 auto!important;
-  min-width:max-content!important;
-  max-width:none!important;
-  padding:8px 9px!important;
-  white-space:nowrap!important;
-  text-align:center!important;
- }
-}
