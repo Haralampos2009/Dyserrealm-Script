@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { observeWithGuardian } from "../_shared/guardian-observer.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -44,6 +45,13 @@ Deno.serve(async (req) => {
     }).select("id,title,body,category,author_id,author_name,created_at").single();
 
     if (error) throw error;
+    await observeWithGuardian(admin, {
+      contentType: "post",
+      contentId: data.id,
+      authorId: authData.user.id,
+      authorName,
+      text: `${title}\n${content}`,
+    });
     return json({ success: true, post: data });
   } catch (error) {
     console.error("publish-post failed:", error);
