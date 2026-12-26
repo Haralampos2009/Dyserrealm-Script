@@ -2822,7 +2822,8 @@ body:has(#settings-modal:not(.hidden)) header.topbar{display:none!important}
 @keyframes realm-scan-pass{to{transform:translateY(130vh)}}
 @media(prefers-reduced-motion:reduce){.scanlines::after{display:none;animation:none}}
 
-.topbar{
+html[data-ui-theme] body header.topbar,
+html[data-season-theme] body header.topbar{
   position:sticky!important;
   top:0!important;
   margin:0 auto 24px!important;
@@ -2906,7 +2907,8 @@ html[data-season-theme] body .topbar nav.site-tabs>a[aria-current="page"]::after
   transform:scaleX(1);
 }
 @media(max-width:760px){
-  .topbar{position:sticky!important;top:0!important;margin:0 auto 20px!important}
+  html[data-ui-theme] body header.topbar,
+  html[data-season-theme] body header.topbar{position:sticky!important;top:0!important;margin:0 auto 20px!important}
 }
 @media(prefers-reduced-motion:reduce){
   .topbar nav.site-tabs>a,
