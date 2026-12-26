@@ -1,15 +1,35 @@
 (()=>{"use strict";const SUPABASE_URL="https://krractyhrblivsejrpdm.supabase.co",KEY="sb_publishable_tFu5Dd07GWrVAS7p6_rcFQ_rgKhNqSg",REALM_DYSER_OWNER_ID="07479c2f-12b4-4292-b2d5-3675473f025b",$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let db,user=null,siteRole="user",postsFilter="All",scriptFilter="All",scripts=[],saved=new Set(),activeScript=null,editingScriptId=null,mode="signup",timer,avatarLookupToken=0,profileAvatarData="",avatarSaving=false;let commentProfileCache=new Map(),realmCosmeticsById={},realmLoadoutsByUser={},realmCosmeticsLoaded=false;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),date=v=>{let d=new Date(v);return isNaN(d)? "":d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})},name=u=>u?.user_metadata?.display_name||u?.user_metadata?.username||u?.email?.split("@")[0]||"Realm member",roblox=()=>user?.user_metadata?.roblox_username||"";
-const GAME_CHOICES=["Roblox","Minecraft","Fortnite","Blox Fruits","Arsenal","Brookhaven","Adopt Me","Murder Mystery 2","Tower of Hell","Genshin Impact","Terraria","Stardew Valley","Rocket League","Valorant","Counter-Strike 2"];
+const GAME_CHOICES=["Roblox","Minecraft","Fortnite","Blox Fruits","Arsenal","Brookhaven","Adopt Me","Murder Mystery 2","Tower of Hell","DOORS","BedWars","Jailbreak","Piggy","Welcome to Bloxburg","Royale High","Dress to Impress","Evade","The Strongest Battlegrounds","Tower Defense Simulator","3008","Bee Swarm Simulator","Natural Disaster Survival","Work at a Pizza Place","Epic Minigames","Pet Simulator 99","Blade Ball","Fisch","Build a Boat for Treasure","Theme Park Tycoon 2","Genshin Impact","Terraria","Stardew Valley","Rocket League","Valorant","Counter-Strike 2"];
 const ROBLOX_GAME_COVERS=new Map([
  ["blox fruits","https://tr.rbxcdn.com/180DAY-fe9d424e4ee9e6c60a6e9d81decaf758/256/256/Image/Png/noFilter"],
  ["arsenal","https://tr.rbxcdn.com/180DAY-804afb6ec60e88ba3567bfaf6a20e37d/256/256/Image/Png/noFilter"],
  ["brookhaven","https://tr.rbxcdn.com/180DAY-59ed9bd6343f7940fe9ad9b955977504/256/256/Image/Png/noFilter"],
  ["adopt me","https://tr.rbxcdn.com/180DAY-36b8b0ef2dc6037a4698801cc7ce4896/256/256/Image/Png/noFilter"],
  ["murder mystery 2","https://tr.rbxcdn.com/180DAY-3ac5af325970a745b0156a5358174169/256/256/Image/Png/noFilter"],
- ["tower of hell","https://tr.rbxcdn.com/180DAY-9704151d9c8a70e7ebe0ced8cb2b95c1/256/256/Image/Png/noFilter"]
+ ["tower of hell","https://tr.rbxcdn.com/180DAY-9704151d9c8a70e7ebe0ced8cb2b95c1/256/256/Image/Png/noFilter"],
+ ["doors","https://tr.rbxcdn.com/180DAY-162de85b0d395c94c02f367b52dc5ddd/256/256/Image/Png/noFilter"],
+ ["bedwars","https://tr.rbxcdn.com/180DAY-6b84dd707b7aeae097f1cd160be5d3c7/256/256/Image/Png/noFilter"],
+ ["jailbreak","https://tr.rbxcdn.com/180DAY-93f76d825c5df1a0de6803a3f8ae87e6/256/256/Image/Png/noFilter"],
+ ["piggy","https://tr.rbxcdn.com/180DAY-3fc2667cc5b4f16fb223a773a44984bf/256/256/Image/Png/noFilter"],
+ ["welcome to bloxburg","https://tr.rbxcdn.com/180DAY-f5530c603bca45490eb6de1df8defce1/256/256/Image/Png/noFilter"],
+ ["royale high","https://tr.rbxcdn.com/180DAY-580ef3420a82cfa100ff14b841000898/256/256/Image/Png/noFilter"],
+ ["dress to impress","https://tr.rbxcdn.com/180DAY-050c81749612c3f17438eba072329a5d/256/256/Image/Png/noFilter"],
+ ["evade","https://tr.rbxcdn.com/180DAY-50876bddb8bc21fbbf944825a49c9709/256/256/Image/Png/noFilter"],
+ ["the strongest battlegrounds","https://tr.rbxcdn.com/180DAY-626ff7dfa38ca3e268be77f44f70cef1/256/256/Image/Png/noFilter"],
+ ["tower defense simulator","https://tr.rbxcdn.com/180DAY-eba692935126ef4891c13d4200431109/256/256/Image/Png/noFilter"],
+ ["3008","https://tr.rbxcdn.com/180DAY-d64adc40cb8a0c4369839f5002a5e4af/256/256/Image/Png/noFilter"],
+ ["bee swarm simulator","https://tr.rbxcdn.com/180DAY-27876377608cefbf097299b332601ae6/256/256/Image/Png/noFilter"],
+ ["natural disaster survival","https://tr.rbxcdn.com/180DAY-ac1c764a99cfae201fd4fe916170a218/256/256/Image/Png/noFilter"],
+ ["work at a pizza place","https://tr.rbxcdn.com/180DAY-7a5c4c180223026b66565362f476c680/256/256/Image/Png/noFilter"],
+ ["epic minigames","https://tr.rbxcdn.com/180DAY-775796da6493cb766a7245a676387342/256/256/Image/Png/noFilter"],
+ ["pet simulator 99","https://tr.rbxcdn.com/180DAY-450dede9b3b957dc1104f9e0a1a4ac0b/256/256/Image/Png/noFilter"],
+ ["blade ball","https://tr.rbxcdn.com/180DAY-3c88eed9b1403ffbdce521cbc96745d3/256/256/Image/Png/noFilter"],
+ ["fisch","https://tr.rbxcdn.com/180DAY-10970fc95b5522474cb32b93d9973027/256/256/Image/Png/noFilter"],
+ ["build a boat for treasure","https://tr.rbxcdn.com/180DAY-88172459d6aec8bf28e99556fc0562a8/256/256/Image/Png/noFilter"],
+ ["theme park tycoon 2","https://tr.rbxcdn.com/180DAY-cdddc8bcd502f7c749cd5ea7692ba940/256/256/Image/Png/noFilter"]
 ]);
-let selectedHomeGames=new Set(),favoriteGamePicksLoaded=false,communityProfilesById=new Map(),friendships=[],friendProfilesById=new Map(),friendSearchResults=[],friendSearchTimer,friendSearchGeneration=0,communityGamesLoadedFor=null,communityGamesLoadingFor=null,communityGamesLoadPromise=null,gameCarouselScrollFrame=0;
+let selectedHomeGames=new Set(),favoriteGamePicksLoaded=false,communityProfilesById=new Map(),friendships=[],friendProfilesById=new Map(),friendSearchResults=[],friendSearchTimer,friendSearchGeneration=0,communityGamesLoadedFor=null,communityGamesLoadingFor=null,communityGamesLoadPromise=null,gameCarouselScrollFrame=0,gameCarouselDrag=null;
 const homeGameArtworkCache=new Map();
 
 async function loadRealmLooks(ids){
@@ -475,7 +495,7 @@ function renderHomeGameCarousel(){
  }
  host.innerHTML=games.map((game,index)=>'<article class="home-game-slide" role="listitem"><img src="'+esc(gameArtworkUrl(game))+'" alt="" loading="'+(index<2?"eager":"lazy")+'" decoding="async" referrerpolicy="no-referrer"><span class="home-game-slide-kicker">FAVORITE '+String(index+1).padStart(2,"0")+' / '+String(games.length).padStart(2,"0")+'</span><div class="home-game-slide-info"><span class="kicker">PLAYER PICK</span><h3>'+esc(game)+'</h3></div></article>').join("");
  host.scrollLeft=0;
- if(status)status.textContent="Swipe the cards or use the arrows to browse your public game picks.";
+ if(status)status.textContent="Drag with your mouse, swipe, or use the arrows to browse your public game picks.";
  if(previous)previous.disabled=games.length<2;if(next)next.disabled=games.length<2;
  updateHomeGameCarouselCount();
 }
@@ -483,6 +503,29 @@ function bindHomeGameCarousel(){
  const host=$("#home-game-carousel");if(!host||host.dataset.carouselBound)return;
  host.dataset.carouselBound="true";
  host.addEventListener("scroll",()=>{if(gameCarouselScrollFrame)return;gameCarouselScrollFrame=requestAnimationFrame(()=>{gameCarouselScrollFrame=0;updateHomeGameCarouselCount()})},{passive:true});
+ host.addEventListener("pointerdown",event=>{
+  if(event.pointerType!=="mouse"||event.button!==0)return;
+  gameCarouselDrag={pointerId:event.pointerId,startX:event.clientX,startScrollLeft:host.scrollLeft,moved:false};
+  host.classList.add("is-dragging");
+  host.setPointerCapture(event.pointerId);
+ });
+ host.addEventListener("pointermove",event=>{
+  if(!gameCarouselDrag||event.pointerId!==gameCarouselDrag.pointerId)return;
+  const distance=event.clientX-gameCarouselDrag.startX;
+  if(Math.abs(distance)>3)gameCarouselDrag.moved=true;
+  if(gameCarouselDrag.moved){event.preventDefault();host.scrollLeft=gameCarouselDrag.startScrollLeft-distance}
+ });
+ const endDrag=event=>{
+  if(!gameCarouselDrag||event.pointerId!==gameCarouselDrag.pointerId)return;
+  gameCarouselDrag=null;host.classList.remove("is-dragging");
+ };
+ host.addEventListener("pointerup",endDrag);
+ host.addEventListener("pointercancel",endDrag);
+ host.addEventListener("lostpointercapture",endDrag);
+ host.addEventListener("wheel",event=>{
+  if(Math.abs(event.deltaY)>Math.abs(event.deltaX)&&host.scrollWidth>host.clientWidth){host.scrollLeft+=event.deltaY;event.preventDefault()}
+ },{passive:false});
+ host.addEventListener("dragstart",event=>event.preventDefault());
 }
 function moveHomeGameCarousel(direction){
  const host=$("#home-game-carousel");if(!host)return;
@@ -520,9 +563,10 @@ function renderFriendSearchResults(){
 }
 function renderFriendships(){
  const requests=$("#friend-requests"),list=$("#friend-list");if(!requests||!list)return;
- if(!user){requests.innerHTML='<p class="friend-empty">Log in to manage requests.</p>';list.innerHTML='<p class="friend-empty">Log in to see your friends.</p>';return}
+ if(!user){updateFriendTabCounts(0,0);requests.innerHTML='<p class="friend-empty">Log in to manage requests.</p>';list.innerHTML='<p class="friend-empty">Log in to see your friends.</p>';return}
  const incoming=friendships.filter(row=>row.status==="pending"&&row.addressee_id===user.id);
  const outgoing=friendships.filter(row=>row.status==="pending"&&row.requester_id===user.id);
+ updateFriendTabCounts(incoming.length,friendships.filter(row=>row.status==="accepted").length);
  requests.innerHTML=[...incoming.map(row=>{
   const profile=friendProfilesById.get(row.requester_id),display=homeProfileName(profile);
   return '<div class="friend-request-row"><div class="friend-search-card-avatar">'+realmAvatarMarkup(row.requester_id,display,profile?.avatar_url,"friend-search-avatar")+'</div><div class="friend-request-person"><div class="friend-profile-name">'+esc(display)+'<span class="friend-profile-sub">WANTS TO CONNECT</span></div></div><div class="friend-request-actions"><button class="friend-action primary-action" type="button" data-friend-action="accept" data-request-id="'+esc(row.id)+'">ACCEPT</button><button class="friend-action" type="button" data-friend-action="decline" data-request-id="'+esc(row.id)+'">DECLINE</button></div></div>';
@@ -532,6 +576,25 @@ function renderFriendships(){
   const otherId=row.requester_id===user.id?row.addressee_id:row.requester_id,profile=friendProfilesById.get(otherId);
   return '<article class="friend-search-card"><div class="friend-search-card-avatar">'+realmAvatarMarkup(otherId,homeProfileName(profile),profile?.avatar_url,"friend-search-avatar")+'</div><div class="friend-search-card-body"><div class="friend-profile-name">'+esc(homeProfileName(profile))+'<span class="friend-profile-sub">'+(profile?.roblox_username?'ROBLOX · '+esc(profile.roblox_username):'FRIEND')+'</span></div><div class="friend-search-card-actions"><button class="friend-action" type="button" data-view-games-user="'+esc(otherId)+'">VIEW GAME PICKS</button><button class="friend-action" type="button" data-friend-action="remove" data-user-id="'+esc(otherId)+'">REMOVE FRIEND</button></div></div></article>';
  }).join("")||'<p class="friend-empty">Your accepted friends will appear here.</p>';
+}
+function updateFriendTabCounts(requestCount,friendCount){
+ const requests=$("#friend-request-count"),friends=$("#friend-count");
+ if(requests)requests.textContent=String(requestCount);
+ if(friends)friends.textContent=String(friendCount);
+}
+function activateFriendSettingsTab(tabName,focusTab=false){
+ const panel=$("#settings-friends-panel");if(!panel)return;
+ const targetPanelId=tabName==="friends"?"friend-list-panel":"friend-"+tabName+"-panel";
+ const tabs=[...panel.querySelectorAll("[data-friend-tab]")];
+ tabs.forEach(tab=>{
+  const active=tab.dataset.friendTab===tabName;
+  tab.setAttribute("aria-selected",String(active));tab.tabIndex=active?0:-1;tab.classList.toggle("active",active);
+ });
+ panel.querySelectorAll(".friend-settings-tab-panel").forEach(content=>{
+  const active=content.id===targetPanelId;
+  content.hidden=!active;content.classList.toggle("hidden",!active);
+ });
+ if(focusTab)tabs.find(tab=>tab.dataset.friendTab===tabName)?.focus();
 }
 async function loadCommunityGameMembers(){
  const host=$("#community-game-members");if(!host||!db)return;
@@ -551,7 +614,7 @@ async function loadFriendships(){
   setFriendSearchStatus(missing?"Friend features are not configured yet.":"Friend list could not be loaded.",true);
   requests.innerHTML='<p class="friend-empty">'+(missing?"The friend database setup is pending.":"Could not load friend requests.")+'</p>';
   list.innerHTML='<p class="friend-empty">'+(missing?"Apply realm-friends-setup.sql and deploy manage-friends to enable friends.":"Could not load your friends.")+'</p>';
-  console.error("Friendship query failed:",error);friendships=[];friendProfilesById=new Map();return;
+  console.error("Friendship query failed:",error);friendships=[];friendProfilesById=new Map();updateFriendTabCounts(0,0);return;
  }
  friendships=data||[];
  const ids=[...new Set(friendships.flatMap(row=>[row.requester_id,row.addressee_id]).filter(id=>id!==user.id))];
@@ -643,7 +706,7 @@ function ensureFriendSettingsPanel(){
  sidebar.insertBefore(nav,sidebarBottom||null);
  const panel=document.createElement("section");
  panel.id="settings-friends-panel";panel.className="settings-role-area settings-tab-panel settings-friends-settings-panel";panel.setAttribute("aria-labelledby","settings-friends-title");
- panel.innerHTML='<div class="kicker">COMMUNITY / FRIEND NETWORK</div><h3 id="settings-friends-title">Find your people.</h3><p>Search by display name or Roblox username. A request is only an invitation: you become friends after the other person accepts it.</p><div class="friend-request-consent"><span aria-hidden="true">↗</span><span>No one is added automatically. They can accept or decline every request.</span></div><label class="friend-search-label" for="friend-search">FIND A PLAYER<input id="friend-search" type="search" maxlength="40" placeholder="Search a display name or Roblox name"></label><div id="friend-search-status" class="form-message" role="status">Log in to search and send a friend request.</div><div id="friend-search-results" class="friend-list friend-search-results"></div><div class="friend-list-head"><div class="kicker">REQUESTS FOR YOU</div></div><div id="friend-requests" class="friend-list"><p class="friend-empty">Log in to view requests.</p></div><div class="friend-list-head"><div class="kicker">YOUR FRIENDS</div></div><div id="friend-list" class="friend-list friend-search-results"><p class="friend-empty">Log in to see your friends.</p></div><div id="settings-friend-game-view" class="friend-game-view hidden" aria-live="polite"></div>';
+ panel.innerHTML='<div class="kicker">COMMUNITY / FRIEND NETWORK</div><h3 id="settings-friends-title">Find your people.</h3><p>Search by display name or Roblox username. A request is only an invitation: you become friends after the other person accepts it.</p><div class="friend-request-consent"><span aria-hidden="true">↗</span><span>No one is added automatically. They can accept or decline every request.</span></div><div class="friend-settings-tabs" role="tablist" aria-label="Friends"><button id="friend-tab-search" class="friend-settings-tab active" type="button" role="tab" data-friend-tab="search" aria-controls="friend-search-panel" aria-selected="true" tabindex="0">FIND PLAYERS</button><button id="friend-tab-requests" class="friend-settings-tab" type="button" role="tab" data-friend-tab="requests" aria-controls="friend-requests-panel" aria-selected="false" tabindex="-1">REQUESTS <span id="friend-request-count" class="friend-tab-count" aria-live="polite">0</span></button><button id="friend-tab-friends" class="friend-settings-tab" type="button" role="tab" data-friend-tab="friends" aria-controls="friend-list-panel" aria-selected="false" tabindex="-1">FRIENDS <span id="friend-count" class="friend-tab-count" aria-live="polite">0</span></button></div><div id="friend-search-status" class="form-message" role="status">Log in to search and send a friend request.</div><section id="friend-search-panel" class="friend-settings-tab-panel" role="tabpanel" aria-labelledby="friend-tab-search"><label class="friend-search-label" for="friend-search">FIND A PLAYER<input id="friend-search" type="search" maxlength="40" placeholder="Search a display name or Roblox name"></label><div id="friend-search-results" class="friend-list friend-search-results"></div></section><section id="friend-requests-panel" class="friend-settings-tab-panel hidden" role="tabpanel" aria-labelledby="friend-tab-requests" hidden><div id="friend-requests" class="friend-list"><p class="friend-empty">Log in to view requests.</p></div></section><section id="friend-list-panel" class="friend-settings-tab-panel hidden" role="tabpanel" aria-labelledby="friend-tab-friends" hidden><div id="friend-list" class="friend-list friend-search-results"><p class="friend-empty">Log in to see your friends.</p></div></section><div id="settings-friend-game-view" class="friend-game-view hidden" aria-live="polite"></div>';
  const before=workspace.querySelector("#settings-role-area");
  workspace.insertBefore(panel,before||null);
 }
@@ -696,6 +759,8 @@ function initCommunityGamesEvents(){
   if(friendsTab)loadFriendships().catch(error=>{console.error("Friend list refresh failed:",error);setFriendSearchStatus("Friend list could not be loaded.",true)});
   const gamesTab=event.target.closest('[data-settings-jump="settings-games-panel"]');
   if(gamesTab)loadCommunityGames().catch(error=>{console.error("Favorite game data loading failed:",error);const status=$("#settings-game-picker-status");if(status)status.textContent="Favorite game data could not be loaded."});
+  const friendTab=event.target.closest("[data-friend-tab]");
+  if(friendTab){activateFriendSettingsTab(friendTab.dataset.friendTab);return}
   if(event.target.closest("#home-open-friends")){openSettingsPanel("settings-friends-panel");return}
   if(event.target.closest("#home-manage-games")){openSettingsPanel("settings-games-panel");return}
   if(event.target.closest("#home-game-prev")){moveHomeGameCarousel(-1);return}
@@ -722,6 +787,14 @@ function initCommunityGamesEvents(){
   const action=event.target.closest("[data-friend-action]");if(action)runFriendAction(action.dataset.friendAction,action);
  });
  const search=$("#friend-search");
+ const friendTabList=$("#settings-friends-panel .friend-settings-tabs");
+ if(friendTabList)friendTabList.addEventListener("keydown",event=>{
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+  const active=event.target.closest("[data-friend-tab]");if(!active)return;
+  const tabs=[...friendTabList.querySelectorAll("[data-friend-tab]")],index=tabs.indexOf(active);
+  const next=event.key==="Home"?0:event.key==="End"?tabs.length-1:(index+(event.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;
+  event.preventDefault();activateFriendSettingsTab(tabs[next].dataset.friendTab,true);
+ });
  if(search){
   search.addEventListener("input",()=>{friendSearchGeneration++;clearTimeout(friendSearchTimer);friendSearchTimer=setTimeout(searchFriendProfiles,250)});
   search.addEventListener("keydown",event=>{if(event.key==="Enter")event.preventDefault()});

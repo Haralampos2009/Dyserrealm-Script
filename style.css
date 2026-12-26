@@ -534,3 +534,26 @@ html.scroll-reveal-ready [data-scroll-reveal].scroll-reveal-visible{opacity:1;tr
 }
 @media(prefers-reduced-motion:reduce){.home-game-slide>img,.home-game-arrow,.game-pick-art{transition:none}}
 
+#settings-form .settings-workspace{box-sizing:border-box;width:100%;max-width:none;min-width:0;margin:0;padding:34px clamp(22px,3vw,48px) 48px}
+.settings-games-settings-panel,.settings-friends-settings-panel{box-sizing:border-box;width:100%;max-width:none;margin:0 0 14px;padding:14px 0 0}
+.settings-games-settings-panel .game-pick-button{min-height:112px}
+@media(min-width:1200px){.settings-games-settings-panel .game-picker-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1650px){.settings-games-settings-panel .game-picker-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.home-game-carousel{cursor:grab;user-select:none;-webkit-user-select:none}
+.home-game-carousel.is-dragging{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.home-game-carousel img{-webkit-user-drag:none;user-select:none}
+.friend-settings-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 10px;padding-bottom:7px;border-bottom:1px solid #ffffff14}
+.friend-settings-tab{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border:1px solid transparent;border-radius:6px;background:transparent;color:#aaa6b2;font:600 10px var(--mono);letter-spacing:.35px;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.friend-settings-tab:hover,.friend-settings-tab:focus-visible{border-color:#b071ff55;background:#b071ff0d;color:#fff;outline:0}
+.friend-settings-tab.active{border-color:#b071ff66;background:#b071ff18;color:#e0ccff}
+.friend-tab-count{display:inline-grid;min-width:21px;height:21px;place-items:center;padding:0 5px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff0a;color:#c7c0d0;font:10px var(--mono)}
+.friend-settings-tab.active .friend-tab-count{border-color:#b071ff55;background:#b071ff20;color:#e0ccff}
+#settings-friends-panel .friend-settings-tab-panel[hidden]{display:none!important}
+#settings-friends-panel>.form-message{min-height:1.5em;margin:8px 0;color:var(--muted)!important;font:10px/1.5 var(--mono)}
+@media(max-width:760px){
+ #settings-form .settings-workspace{padding:20px 15px 50px}
+ .settings-games-settings-panel .game-pick-button{min-height:104px}
+ .friend-settings-tabs{gap:4px}
+ .friend-settings-tab{flex:1;justify-content:center;min-width:0;padding:0 8px;font-size:9px}
+}
+
