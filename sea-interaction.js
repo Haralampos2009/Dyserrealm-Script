@@ -4,6 +4,26 @@
   const scene = document.querySelector(".sea-scene");
   if (!scene) return;
 
+  const animateTitleLetters = selector => {
+    const host = document.querySelector(selector);
+    if (!host) return;
+    const small = host.querySelector("small");
+    const main = host.querySelector("span");
+    if (main) {
+      main.innerHTML = [...main.textContent].map((letter, index) =>
+        `<i style="--letter-index:${index}">${letter}</i>`
+      ).join("");
+    }
+    if (small) {
+      small.innerHTML = [...small.textContent].map((letter, index) =>
+        `<i style="--letter-index:${index}">${letter}</i>`
+      ).join("");
+    }
+  };
+
+  animateTitleLetters(".sea-title");
+  animateTitleLetters(".sea-title-reflection");
+
   scene.addEventListener("click", event => {
     const rect = scene.getBoundingClientRect();
     const x = event.clientX - rect.left;
