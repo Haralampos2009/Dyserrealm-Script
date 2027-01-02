@@ -152,3 +152,37 @@
   .fish-hunt,.fish-free,.splash{opacity:0}
   .p-swim{left:42%}
 }
+
+/* Keep the sea as the only Hero visual and prevent the old orb grid column
+   from changing the text layout. */
+html body #home .hero{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  overflow:hidden!important
+}
+html body #home .hero>.sea-scene{
+  grid-area:1/1!important
+}
+html body #home .hero>div:not(.sea-scene):not(.orb-area){
+  grid-area:1/1!important;
+  width:min(100%,760px)!important;
+  min-width:0!important;
+  position:relative!important;
+  z-index:2!important
+}
+html body #home .hero>.orb-area,
+html body #home .hero>.hero-index{
+  display:none!important
+}
+html body #home .hero h1{
+  max-width:760px
+}
+
+@media(max-width:680px){
+  html body #home .hero{
+    display:block!important
+  }
+  html body #home .hero>div:not(.sea-scene):not(.orb-area){
+    width:100%!important
+  }
+}
