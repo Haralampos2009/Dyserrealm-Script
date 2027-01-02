@@ -1,6 +1,55 @@
 (()=>{"use strict";const SUPABASE_URL="https://krractyhrblivsejrpdm.supabase.co",KEY="sb_publishable_tFu5Dd07GWrVAS7p6_rcFQ_rgKhNqSg",REALM_DYSER_OWNER_ID="07479c2f-12b4-4292-b2d5-3675473f025b",$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];let db,user=null,siteRole="user",postsFilter="All",scriptFilter="All",scripts=[],saved=new Set(),activeScript=null,editingScriptId=null,mode="signup",timer,avatarLookupToken=0,profileAvatarData="",avatarSaving=false;let commentProfileCache=new Map(),realmCosmeticsById={},realmLoadoutsByUser={},realmCosmeticsLoaded=false;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),date=v=>{let d=new Date(v);return isNaN(d)? "":d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})},name=u=>u?.user_metadata?.display_name||u?.user_metadata?.username||u?.email?.split("@")[0]||"Realm member",roblox=()=>user?.user_metadata?.roblox_username||"";
 const GAME_CHOICES=["Roblox","Minecraft","Fortnite","Blox Fruits","Arsenal","Brookhaven","Adopt Me","Murder Mystery 2","Tower of Hell","DOORS","BedWars","Jailbreak","Piggy","Welcome to Bloxburg","Royale High","Dress to Impress","Evade","The Strongest Battlegrounds","Tower Defense Simulator","3008","Bee Swarm Simulator","Natural Disaster Survival","Work at a Pizza Place","Epic Minigames","Pet Simulator 99","Blade Ball","Fisch","Build a Boat for Treasure","Theme Park Tycoon 2","Genshin Impact","Terraria","Stardew Valley","Rocket League","Valorant","Counter-Strike 2"];
+const GAME_DESCRIPTIONS={
+ "roblox":"Create, explore and play millions of community experiences.",
+ "minecraft":"Build, survive and explore an endless block world.",
+ "fortnite":"Battle, build and discover constantly changing worlds.",
+ "blox fruits":"Train your powers, sail the seas and defeat powerful enemies.",
+ "arsenal":"Fast-paced multiplayer battles with a huge weapon arsenal.",
+ "brookhaven":"Role-play, build homes and explore a lively city.",
+ "adopt me":"Adopt pets, decorate homes and play with friends.",
+ "murder mystery 2":"Solve mysteries, survive and uncover the murderer.",
+ "tower of hell":"Climb an unpredictable obstacle tower against the clock.",
+ "doors":"Explore eerie rooms and survive the entities behind every door.",
+ "bedwars":"Protect your bed and destroy rival teams across the arena.",
+ "jailbreak":"Escape prison or protect the city in a huge open world.",
+ "piggy":"Solve puzzles and escape before Piggy finds you.",
+ "welcome to bloxburg":"Build a home, work jobs and create a life in town.",
+ "royale high":"Attend classes and explore a magical fantasy school.",
+ "dress to impress":"Create outfits and compete in themed fashion rounds.",
+ "evade":"Run, dodge and survive against unpredictable nextbots.",
+ "the strongest battlegrounds":"Fight in fast anime-inspired battles and master abilities.",
+ "tower defense simulator":"Place defenses and stop waves of enemies with your team.",
+ "3008":"Survive, build and avoid the creatures inside an endless store.",
+ "bee swarm simulator":"Collect pollen, grow your hive and discover rare bees.",
+ "natural disaster survival":"Survive hurricanes, floods, storms and disasters.",
+ "work at a pizza place":"Work together to cook, deliver and run a busy pizzeria.",
+ "epic minigames":"Try a huge collection of quick competitive challenges.",
+ "pet simulator 99":"Collect pets, unlock worlds and grow their power.",
+ "blade ball":"Deflect the ball and become the last player standing.",
+ "fisch":"Fish, discover secrets and explore the open seas.",
+ "build a boat for treasure":"Build a boat and sail through dangerous obstacles.",
+ "theme park tycoon 2":"Design rides, manage crowds and create a huge park.",
+ "genshin impact":"Explore a vast fantasy world and build a team of heroes.",
+ "terraria":"Dig, fight, craft and explore a hand-made 2D world.",
+ "stardew valley":"Farm, fish, mine and build relationships in a cozy valley.",
+ "rocket league":"Play high-speed football with rocket-powered cars.",
+ "valorant":"Compete in precise tactical 5v5 combat.",
+ "counter-strike 2":"Master tactical team combat and classic objective modes."
+};
+function gameDescription(game){return GAME_DESCRIPTIONS[String(game||"").trim().toLowerCase()]||"Explore this game, discover its world and play with the community."}
+function gameLaunchUrl(game){
+ const name=String(game||"").trim(),key=name.toLowerCase();
+ const robloxGames=["roblox","blox fruits","arsenal","brookhaven","adopt me","murder mystery 2","tower of hell","doors","bedwars","jailbreak","piggy","welcome to bloxburg","royale high","dress to impress","evade","the strongest battlegrounds","tower defense simulator","3008","bee swarm simulator","natural disaster survival","work at a pizza place","epic minigames","pet simulator 99","blade ball","fisch","build a boat for treasure","theme park tycoon 2"];
+ if(robloxGames.includes(key))return "https://www.roblox.com/search?q="+encodeURIComponent(name);
+ if(["counter-strike 2","terraria","stardew valley","rocket league"].includes(key))return "https://store.steampowered.com/search/?term="+encodeURIComponent(name);
+ if(["fortnite","rocket league"].includes(key))return "https://store.epicgames.com/en-US/browse?q="+encodeURIComponent(name)+"&sortBy=relevancy";
+ if(key==="genshin impact")return "https://genshin.hoyoverse.com/";
+ if(key==="minecraft")return "https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc";
+ if(key==="valorant")return "https://playvalorant.com/";
+ return "https://www.google.com/search?q="+encodeURIComponent(name+" game");
+}
 const ROBLOX_GAME_COVERS=new Map([
  ["blox fruits","https://tr.rbxcdn.com/180DAY-fe9d424e4ee9e6c60a6e9d81decaf758/256/256/Image/Png/noFilter"],
  ["arsenal","https://tr.rbxcdn.com/180DAY-804afb6ec60e88ba3567bfaf6a20e37d/256/256/Image/Png/noFilter"],
@@ -493,7 +542,7 @@ function renderHomeGameCarousel(){
   if(previous)previous.disabled=true;if(next)next.disabled=true;
   updateHomeGameCarouselCount();return;
  }
- host.innerHTML=games.map((game,index)=>'<article class="home-game-slide" role="listitem"><img src="'+esc(gameArtworkUrl(game))+'" alt="" loading="'+(index<2?"eager":"lazy")+'" decoding="async" referrerpolicy="no-referrer"><span class="home-game-slide-kicker">FAVORITE '+String(index+1).padStart(2,"0")+' / '+String(games.length).padStart(2,"0")+'</span><div class="home-game-slide-info"><span class="kicker">PLAYER PICK</span><h3>'+esc(game)+'</h3></div></article>').join("");
+ host.innerHTML=games.map((game,index)=>'<a class="home-game-slide" role="listitem" href="'+esc(gameLaunchUrl(game))+'" target="_blank" rel="noopener noreferrer" draggable="false"><img src="'+esc(gameArtworkUrl(game))+'" alt="'+esc(game)+' game artwork" loading="'+(index<2?"eager":"lazy")+'" decoding="async" referrerpolicy="no-referrer"><span class="home-game-slide-kicker">FAVORITE '+String(index+1).padStart(2,"0")+' / '+String(games.length).padStart(2,"0")+'</span><div class="home-game-slide-info"><span class="kicker">PLAYER PICK</span><h3>'+esc(game)+'</h3><p>'+esc(gameDescription(game))+'</p><span class="home-game-open">OPEN GAME ↗</span></div></a>').join("");
  host.scrollLeft=0;
  if(status)status.textContent="Drag with your mouse, swipe, or use the arrows to browse your public game picks.";
  if(previous)previous.disabled=games.length<2;if(next)next.disabled=games.length<2;
@@ -513,6 +562,7 @@ function bindHomeGameCarousel(){
   if(!gameCarouselDrag||event.pointerId!==gameCarouselDrag.pointerId)return;
   const distance=event.clientX-gameCarouselDrag.startX;
   if(Math.abs(distance)>3)gameCarouselDrag.moved=true;
+  if(gameCarouselDrag.moved)host.dataset.justDragged="true";
   if(gameCarouselDrag.moved){event.preventDefault();host.scrollLeft=gameCarouselDrag.startScrollLeft-distance}
  });
  const endDrag=event=>{
@@ -522,6 +572,9 @@ function bindHomeGameCarousel(){
  host.addEventListener("pointerup",endDrag);
  host.addEventListener("pointercancel",endDrag);
  host.addEventListener("lostpointercapture",endDrag);
+ host.addEventListener("click",event=>{
+  if(host.dataset.justDragged==="true"){event.preventDefault();host.dataset.justDragged="false"}
+ },true);
  host.addEventListener("wheel",event=>{
   if(Math.abs(event.deltaY)>Math.abs(event.deltaX)&&host.scrollWidth>host.clientWidth){host.scrollLeft+=event.deltaY;event.preventDefault()}
  },{passive:false});
